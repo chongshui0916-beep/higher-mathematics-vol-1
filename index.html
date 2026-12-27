@@ -865,17 +865,31 @@ html[data-theme="dark"].drawer-moving #sidebar{
     transition:transform .24s ease,visibility 0s linear .24s}
   main{transition:none}
 }
-/* ---- black/white mode gradient swap ----
-   A temporary class transitions colour-bearing properties only,
-   for ~340ms, then is removed so no resident transition taxes
-   other animations. The switch knob slides in sync. */
-html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{
-  transition:background-color .34s ease,color .34s ease,border-color .34s ease,
-    box-shadow .34s ease,fill .34s ease,stroke .34s ease,
-    background-image .34s ease!important}
-html.theme-anim .switch .knob{
-  transition:transform .34s ease,background-color .34s ease,color .34s ease,
-    border-color .34s ease,box-shadow .34s ease!important}
+/* ================================================================
+   v2026.12.27-theme — black/white swap, PC + mobile unified.
+   The old desktop pass transitioned background/color/border/
+   shadow on EVERY element for ~340ms; a chapter page has
+   hundreds of nodes (formula spans included), so each frame
+   repainted the whole tree over desktop backdrop blur — the
+   long grey intermediate state on PC, same disease mobile had.
+   Now both form factors swap the skin in one repaint and
+   crossfade a single full-screen veil (new background colour,
+   opacity only, GPU-composited, ~220ms); the knob slides in
+   sync. Backdrop blur is dropped only while the veil runs so
+   it is never recomputed per frame, then restored. No
+   per-element colour transitions remain anywhere.
+   ================================================================ */
+.switch .knob{transition:transform .24s cubic-bezier(.4,0,.2,1)}
+@media (prefers-reduced-motion:reduce){.switch .knob{transition:none}}
+html.theme-swapping .topbar,html.theme-swapping #tabbar,
+html.theme-swapping #toast,html.theme-swapping #sidebar{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* resident hover/press colour transitions would still repaint every
+   toc row and pressable during the swap; hold them to transform-only
+   for the veil's lifetime (restored after, no value changes then) */
+html.theme-swapping .pressable,html.theme-swapping .toc-sec,
+html.theme-swapping .toc-ch-btn{transition:transform .28s var(--spring)}
+html.theme-swapping .search input{transition:none}
 
 /* ================================================================
    v2026.12.27-noreflect — all specular reflection removed (PC +
@@ -918,15 +932,12 @@ main .hero{box-shadow:0 34px 64px -30px rgba(6,16,30,.70)}
     box-shadow:24px 0 48px -18px rgba(10,25,42,.45)}
   [data-theme="dark"] #sidebar{background-image:linear-gradient(162deg,rgb(44,68,98),rgb(21,34,53) 54%,rgb(29,47,72))!important;
     box-shadow:24px 0 52px -16px rgba(0,0,0,.75)}
-  /* mobile theme swap never transitions every element (that per-element
-     colour repaint was the grey, janky intermediate state): the JS veil
-     crossfades one opacity layer instead; only the knob slides. */
-  html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:none!important}
-  html.theme-anim .switch .knob{transition:transform .24s cubic-bezier(.4,0,.2,1)!important}
-  .switch .knob{transition:transform .24s cubic-bezier(.4,0,.2,1)}
+  /* theme swap is the unified veil crossfade (see v2026.12.27-theme
+     block above); no per-element colour transitions on mobile either */
 }
-/* mobile theme veil: one composited opacity layer over the content
-   (below the chrome, so the switch knob stays crisp while sliding) */
+/* theme veil (PC + mobile): one composited opacity layer over the
+   content, below the chrome so the switch knob stays crisp while
+   sliding; pointer-events none, opacity returns to 0 when done */
 #themeVeil{position:fixed;inset:0;z-index:59;pointer-events:none;opacity:0}
 /* ---- staggered rise, desktop only: blocks fade up in sequence on
    page open and on every new view; scroll-entered blocks trigger
@@ -978,7 +989,7 @@ main .hero{box-shadow:0 34px 64px -30px rgba(6,16,30,.70)}
 </aside>
 <div id="scrim"></div>
 
-<main><div class="wrap"><div id="view"><section class="hero glass" data-static-home><div class="hero-watermark" aria-hidden="true"><span>∫</span><span>lim</span><span>Σ</span><span>∂</span></div><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div></div><p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>花两分钟扫一遍“考点速览”和“核心公式”，先知道这一节允许用什么、题目在考什么。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">颜色只是导航，内容都要读。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-noreflect</span></p></div><div id="pager"></div></div></main>
+<main><div class="wrap"><div id="view"><section class="hero glass" data-static-home><div class="hero-watermark" aria-hidden="true"><span>∫</span><span>lim</span><span>Σ</span><span>∂</span></div><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div></div><p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>花两分钟扫一遍“考点速览”和“核心公式”，先知道这一节允许用什么、题目在考什么。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">颜色只是导航，内容都要读。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-theme</span></p></div><div id="pager"></div></div></main>
 
 <nav id="tabbar" class="glass" aria-label="快捷导航">
   <div id="tabLens"></div>
@@ -1058,39 +1069,55 @@ Spring.prototype.tick = function(dt){
 /* ============ theme ============ */
 var themeBtn = $("#themeBtn"), themeKnob = $("#themeKnob");
 var themeVeil = $("#themeVeil"), veilAnim = null;
-var themeAnimTimer = 0;
+var veilTimer = 0, themeSeq = 0;
 function setTheme(dark, animate){
   var root = document.documentElement;
   var apply = function(){
     root.dataset.theme = dark ? "dark" : "light";
     themeBtn.setAttribute("aria-checked", String(dark));
   };
-  if (!animate || reduced){ apply(); return; }
-  if (mobileMQ.matches){
-    /* Mobile: swap in one repaint, then crossfade a single opacity
-       veil tinted with the new background over the content (~200ms,
-       GPU-composited). No per-element colour transitions, so no
-       long grey intermediate state; the knob slides in sync. */
+  if (!animate || reduced){
+    /* instant swap; cancel any in-flight veil so nothing lingers */
+    themeSeq++;
+    if (veilAnim){ veilAnim.cancel(); veilAnim = null; }
+    clearTimeout(veilTimer);
+    root.classList.remove("theme-swapping");
     apply();
-    if (themeVeil && themeVeil.animate){
-      themeVeil.style.background = dark ? "#0a111d" : "#e9eff5";
-      if (veilAnim) veilAnim.cancel();
-      veilAnim = themeVeil.animate(
-        [{ opacity: 0.42 }, { opacity: 0 }],
-        { duration: 200, easing: "ease-out" });
-    }
     return;
   }
-  /* temporary class: colour-bearing properties crossfade ~340ms and
-     the knob slides in sync; class removed afterwards so no resident
-     transition taxes drawer/lens animations */
-  root.classList.add("theme-anim");
-  void root.offsetWidth; /* transitions live before values change */
-  requestAnimationFrame(apply);
-  clearTimeout(themeAnimTimer);
-  themeAnimTimer = setTimeout(function(){
-    root.classList.remove("theme-anim");
-  }, 440);
+  /* PC + mobile, one mechanism: swap the skin in a single repaint,
+     then crossfade one full-screen veil tinted with the new
+     background (~220ms, opacity only, GPU-composited). The old
+     desktop all-element colour transition repainted hundreds of
+     chapter/formula nodes per frame over backdrop blur — that was
+     the multi-second grey state. Backdrop blur is switched off
+     for the veil's lifetime and restored when it ends; the knob
+     slides in sync via its transform transition. Rapid re-clicks
+     cancel the running veil and restart it: last click wins,
+     veils never stack (single element). */
+  var seq = ++themeSeq;
+  root.classList.add("theme-swapping");
+  apply();
+  clearTimeout(veilTimer);
+  if (themeVeil && themeVeil.animate){
+    themeVeil.style.background = dark ? "#0a111d" : "#e9eff5";
+    if (veilAnim) veilAnim.cancel();
+    veilAnim = themeVeil.animate(
+      [{ opacity: 0.42 }, { opacity: 0 }],
+      { duration: 220, easing: "ease-out" });
+    veilAnim.onfinish = function(){
+      if (seq !== themeSeq) return;
+      veilAnim = null;
+      root.classList.remove("theme-swapping");
+    };
+    /* safety net: restore backdrop blur even if the animation is
+       interrupted by the browser and onfinish never fires */
+    veilTimer = setTimeout(function(){
+      if (seq === themeSeq) root.classList.remove("theme-swapping");
+    }, 320);
+  } else {
+    root.classList.remove("theme-swapping");
+  }
 }
 setTheme(matchMedia("(prefers-color-scheme: dark)").matches);
 themeBtn.addEventListener("click", function(){
@@ -1855,7 +1882,7 @@ function renderHome(){
     '<section class="panel glass" id="contentsPanel"><h2>全书目录</h2>' +
       '<p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p>' +
       '<div class="ch-grid">' + cards + '</div></section>' +
-    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-noreflect</span></p>';
+    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-theme</span></p>';
   pager.innerHTML = "";
   bindHome();
   armRise();
