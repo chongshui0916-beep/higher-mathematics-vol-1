@@ -1858,9 +1858,10 @@ main .hero>.hero-scroll{right:clamp(4px,1.5vw,18px);
    the sidebar — no more centred 880px column with empty bands on
    both sides. Content stretches to a 28px page margin; collapsing
    the sidebar widens it to near-full-width. The top bar aligns to
-   the same content edges. Inner grids gain columns as width grows;
-   chapter sections go two-column on very wide screens so line
-   length stays readable inside the full-width glass card. ---- */
+   the same content edges. Inner grids gain columns as width grows.
+   Chapter body stays single-column top-to-bottom at every width
+   (v2026.12.27-merge): the old two-column split hid where the
+   right column began. ---- */
 @media (min-width:1081px){
   main{margin-left:322px;padding-left:28px;padding-right:28px}
   html.sidebar-hidden main{margin-left:0}
@@ -1876,9 +1877,6 @@ main .hero>.hero-scroll{right:clamp(4px,1.5vw,18px);
 }
 @media (min-width:1600px){
   .legend{grid-template-columns:repeat(8,1fr)}
-  .section{column-count:2;column-gap:44px}
-  .section>h2,.section>.signal{column-span:all}
-  .section .box{break-inside:avoid}
 }
 
 /* ================================================================
@@ -1993,6 +1991,66 @@ main .hero>.hero-scroll{right:clamp(4px,1.5vw,18px);
   main .hero h1{font-size:31px}
   .ch-card ul{grid-template-columns:1fr 1fr;gap:0 10px}
 }
+
+/* ================================================================
+   v2026.12.27-merge — 全书地图与全书目录合并为一个板块：
+   节点链图解 + 每章一行可展开（节列表点节直达 + 进入本章），
+   附录 A/B/C 同行式；手风琴单开，默认展开第 1 章示意结构。
+   章节正文取消双列，单列顺读（见上方 1600px 段）。
+   ================================================================ */
+.map-item{border-radius:18px}
+.map-item + .map-item{border-top:1px dashed rgba(120,140,160,.26)}
+.map-item.open .map-head{background:rgba(217,168,78,.10)}
+[data-theme="dark"] .map-item.open .map-head{background:rgba(217,168,78,.12)}
+.map-cap{margin-left:9px;font-size:12px;font-weight:600;color:var(--ink3);white-space:nowrap}
+.map-chev{flex:none;width:26px;height:26px;margin-top:3px;display:grid;place-items:center;
+  border-radius:50%;color:var(--ink2);background:var(--card);border:1px solid var(--card-brd);
+  transition:transform .28s var(--spring)}
+.map-chev svg{width:14px;height:14px}
+.map-item.open .map-chev{transform:rotate(180deg)}
+.map-secs{display:none;padding:2px 12px 16px 70px}
+.map-item.open .map-secs{display:block;animation:mapIn .22s ease both}
+@keyframes mapIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.map-sec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px}
+.map-sec{display:flex;gap:9px;align-items:baseline;text-align:left;min-height:42px;
+  padding:9px 12px;border-radius:13px;background:var(--card);
+  border:1px solid var(--card-brd);font-size:13.5px;line-height:1.5;color:var(--ink)}
+.ms-no{flex:none;font-size:11.5px;font-weight:700;color:var(--gold);letter-spacing:.04em}
+.map-sec.sup .ms-name{color:var(--gold)}
+.map-go{margin-top:12px;padding:8px 18px;min-height:40px;border-radius:999px;
+  font-size:13px;font-weight:700;color:var(--teal);
+  background:var(--card);border:1px solid var(--card-brd)}
+.map-appx{margin:14px 12px 2px;font-size:11.5px;font-weight:800;
+  letter-spacing:.28em;color:var(--ink3)}
+@media (hover:hover) and (pointer:fine){
+  .map-sec:hover{background:rgba(255,255,255,.65)}
+  [data-theme="dark"] .map-sec:hover{background:rgba(255,255,255,.09)}
+  .map-go:hover{border-color:var(--teal)}
+}
+@media (min-width:1500px){
+  .map-sec-grid{grid-template-columns:repeat(3,1fr)}
+}
+/* wide screens: single-column body, wider card padding + a step up
+   in type so full-width lines stay readable without splitting */
+@media (min-width:1600px){
+  .section{padding:38px clamp(44px,4.5vw,76px)}
+  .box{padding:22px 28px 10px}
+  .box-body{font-size:16px}
+  #view p{font-size:16px}
+}
+@media (max-width:768px){
+  .map-cap{display:block;margin:1px 0 0;font-size:11.5px}
+  .map-chev{width:24px;height:24px;margin-top:2px}
+  .map-secs{padding:0 6px 12px 51px}
+  .map-sec-grid{grid-template-columns:1fr;gap:5px}
+  .map-sec{min-height:40px;padding:8px 11px;font-size:13px;border-radius:12px}
+  .map-go{margin-top:10px;font-size:12.5px}
+  .map-appx{margin:10px 6px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  .map-item.open .map-secs{animation:none}
+  .map-chev{transition:none}
+}
 </style>
 </head>
 <body>
@@ -2030,7 +2088,7 @@ main .hero>.hero-scroll{right:clamp(4px,1.5vw,18px);
 </aside>
 <div id="scrim"></div>
 
-<main><div class="wrap"><div id="view"><section class="hero" data-static-home><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div></div><p class="fine"><span>依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</span><span class="fx-tier">动画 60fps · 2x</span></p><div class="hero-scroll" aria-hidden="true">⌄</div></section><section class="panel glass spec"><h2>全书地图与复习优先级</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。点任意一行进入该章。</p><div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div><div class="map-list"><button class="map-row pressable" data-ch="0"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="1"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="2"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="3"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="4"><span class="map-num">05</span><span class="map-main"><b>定积分</b><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="5"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span></button><button class="map-row pressable" data-ch="6"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span></button></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-compact</span></p></div><div id="pager"></div></div></main>
+<main><div class="wrap"><div id="view"><section class="hero" data-static-home><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书地图</button></div></div><p class="fine"><span>依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</span><span class="fx-tier">动画 60fps · 2x</span></p><div class="hero-scroll" aria-hidden="true">⌄</div></section><section class="panel glass spec" id="contentsPanel"><h2>全书地图 · 目录</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。共 7 章、46 节（含教材补充/选学 6 处），另附录 A–C。点章名展开全部节，点节直达。</p><div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div><div class="map-list"><div class="map-item open" data-ch="0"><button class="map-row map-head pressable" data-ch="0" aria-expanded="true"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><span class="map-cap">第1章 · 10 节</span><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="0" data-sec="sec-1"><span class="ms-no">第一节</span><span class="ms-name">函数</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-2"><span class="ms-no">第二节</span><span class="ms-name">数列的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-3"><span class="ms-no">第三节</span><span class="ms-name">函数的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-4"><span class="ms-no">第四节</span><span class="ms-name">无穷小与无穷大</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-5"><span class="ms-no">第五节</span><span class="ms-name">极限的运算法则</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-6"><span class="ms-no">第六节</span><span class="ms-name">极限存在准则及两个重要极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-7"><span class="ms-no">第七节</span><span class="ms-name">无穷小的比较</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-8"><span class="ms-no">第八节</span><span class="ms-name">函数的连续性与间断点</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-9"><span class="ms-no">第九节</span><span class="ms-name">连续函数的运算与初等函数的连续性</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-10"><span class="ms-no">第十节</span><span class="ms-name">闭区间上连续函数的性质</span></button></div><button class="map-go pressable" data-ch="0">进入本章 →</button></div></div><div class="map-item" data-ch="1"><button class="map-row map-head pressable" data-ch="1" aria-expanded="false"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><span class="map-cap">第2章 · 5 节</span><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="1" data-sec="sec-11"><span class="ms-no">第一节</span><span class="ms-name">导数的基本概念</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-12"><span class="ms-no">第二节</span><span class="ms-name">函数的求导法则</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-13"><span class="ms-no">第三节</span><span class="ms-name">高阶导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-14"><span class="ms-no">第四节</span><span class="ms-name">隐函数及由参数方程确定的函数的导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-15"><span class="ms-no">第五节</span><span class="ms-name">函数的微分</span></button></div><button class="map-go pressable" data-ch="1">进入本章 →</button></div></div><div class="map-item" data-ch="2"><button class="map-row map-head pressable" data-ch="2" aria-expanded="false"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><span class="map-cap">第3章 · 8 节</span><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="2" data-sec="sec-16"><span class="ms-no">第一节</span><span class="ms-name">微分中值定理</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-17"><span class="ms-no">第二节</span><span class="ms-name">洛必达法则</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-18"><span class="ms-no">第三节</span><span class="ms-name">泰勒公式</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-19"><span class="ms-no">第四节</span><span class="ms-name">函数的单调性与曲线的凹凸性</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-20"><span class="ms-no">第五节</span><span class="ms-name">函数的极值和最值</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-21"><span class="ms-no">第六节</span><span class="ms-name">函数图形的描绘</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-22"><span class="ms-no">第七节</span><span class="ms-name">曲率</span></button><button class="map-sec pressable sup" data-ch="2" data-sec="sec-23"><span class="ms-no">第八节</span><span class="ms-name">方程的近似解（教材补充）</span></button></div><button class="map-go pressable" data-ch="2">进入本章 →</button></div></div><div class="map-item" data-ch="3"><button class="map-row map-head pressable" data-ch="3" aria-expanded="false"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><span class="map-cap">第4章 · 5 节</span><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="3" data-sec="sec-24"><span class="ms-no">第一节</span><span class="ms-name">不定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-25"><span class="ms-no">第二节</span><span class="ms-name">换元积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-26"><span class="ms-no">第三节</span><span class="ms-name">分部积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-27"><span class="ms-no">第四节</span><span class="ms-name">有理函数的积分</span></button><button class="map-sec pressable sup" data-ch="3" data-sec="sec-28"><span class="ms-no">第五节</span><span class="ms-name">积分表的使用（教材补充）</span></button></div><button class="map-go pressable" data-ch="3">进入本章 →</button></div></div><div class="map-item" data-ch="4"><button class="map-row map-head pressable" data-ch="4" aria-expanded="false"><span class="map-num">05</span><span class="map-main"><b>定积分</b><span class="map-cap">第5章 · 5 节</span><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="4" data-sec="sec-29"><span class="ms-no">第一节</span><span class="ms-name">定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-30"><span class="ms-no">第二节</span><span class="ms-name">微积分基本公式</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-31"><span class="ms-no">第三节</span><span class="ms-name">定积分的换元积分法和分部积分法</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-32"><span class="ms-no">第四节</span><span class="ms-name">反常积分</span></button><button class="map-sec pressable sup" data-ch="4" data-sec="sec-33"><span class="ms-no">第五节</span><span class="ms-name">反常积分的审敛法 Γ函数（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="4">进入本章 →</button></div></div><div class="map-item" data-ch="5"><button class="map-row map-head pressable" data-ch="5" aria-expanded="false"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><span class="map-cap">第6章 · 3 节</span><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable sup" data-ch="5" data-sec="sec-34"><span class="ms-name">定积分的元素法（教材 §6.1 前置）</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-35"><span class="ms-no">第一节</span><span class="ms-name">定积分在几何学上的应用</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-36"><span class="ms-no">第二节</span><span class="ms-name">定积分在物理学上的应用</span></button></div><button class="map-go pressable" data-ch="5">进入本章 →</button></div></div><div class="map-item" data-ch="6"><button class="map-row map-head pressable" data-ch="6" aria-expanded="false"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><span class="map-cap">第7章 · 10 节</span><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="6" data-sec="sec-37"><span class="ms-no">第一节</span><span class="ms-name">微分方程的基本概念</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-38"><span class="ms-no">第二节</span><span class="ms-name">可分离变量的微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-39"><span class="ms-no">第三节</span><span class="ms-name">齐次微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-40"><span class="ms-no">第四节</span><span class="ms-name">一阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-41"><span class="ms-no">第五节</span><span class="ms-name">可降阶的高阶微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-42"><span class="ms-no">第六节</span><span class="ms-name">高阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-43"><span class="ms-no">第七节</span><span class="ms-name">常系数齐次线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-44"><span class="ms-no">第八节</span><span class="ms-name">常系数非齐次线性微分方程</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-45"><span class="ms-no">第九节</span><span class="ms-name">欧拉方程（教材补充·选学）</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-46"><span class="ms-no">第十节</span><span class="ms-name">常系数线性微分方程组解法举例（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="6">进入本章 →</button></div></div><div class="map-appx" aria-hidden="true">附录</div><div class="map-item" data-ch="7"><button class="map-row map-head pressable" data-ch="7" aria-expanded="false"><span class="map-num">A</span><span class="map-main"><b>常用公式速查</b><span class="map-cap">附录 A · 5 节</span><small>极限、导数、积分、应用与微分方程公式，考前一页扫完。</small></span><span class="pri pri-often">速查</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="7" data-sec="sec-47"><span class="ms-no">第一节</span><span class="ms-name">极限、连续与渐近线</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-48"><span class="ms-no">第二节</span><span class="ms-name">导数、中值定理与泰勒公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-49"><span class="ms-no">第三节</span><span class="ms-name">积分</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-50"><span class="ms-no">第四节</span><span class="ms-name">定积分应用与物理公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-51"><span class="ms-no">第五节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="7">进入附录 →</button></div></div><div class="map-item" data-ch="8"><button class="map-row map-head pressable" data-ch="8" aria-expanded="false"><span class="map-num">B</span><span class="map-main"><b>高频易错点清单</b><span class="map-cap">附录 B · 7 节</span><small>按章列最常丢分点，做完题逐条对照。</small></span><span class="pri pri-often">对照</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="8" data-sec="sec-52"><span class="ms-no">第一节</span><span class="ms-name">函数与极限</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-53"><span class="ms-no">第二节</span><span class="ms-name">导数与微分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-54"><span class="ms-no">第三节</span><span class="ms-name">微分中值定理与导数的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-55"><span class="ms-no">第四节</span><span class="ms-name">不定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-56"><span class="ms-no">第五节</span><span class="ms-name">定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-57"><span class="ms-no">第六节</span><span class="ms-name">定积分的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-58"><span class="ms-no">第七节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="8">进入附录 →</button></div></div><div class="map-item" data-ch="9"><button class="map-row map-head pressable" data-ch="9" aria-expanded="false"><span class="map-num">C</span><span class="map-main"><b>解题方法总览</b><span class="map-cap">附录 C · 4 节</span><small>通用六步、看到什么想什么、证明策略与检查清单。</small></span><span class="pri pri-often">方法</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="9" data-sec="sec-59"><span class="ms-no">第一节</span><span class="ms-name">通用六步</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-60"><span class="ms-no">第二节</span><span class="ms-name">看到什么想什么</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-61"><span class="ms-no">第三节</span><span class="ms-name">证明题策略</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-62"><span class="ms-no">第四节</span><span class="ms-name">最后检查清单</span></button></div><button class="map-go pressable" data-ch="9">进入附录 →</button></div></div></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-merge</span></p></div><div id="pager"></div></div></main>
 
 <nav id="tabbar" class="glass" aria-label="快捷导航">
   <div id="tabLens"></div>
@@ -2865,7 +2923,7 @@ function armRise(){
     }, { rootMargin: "0px 0px -6% 0px", threshold: 0 });
   }
   $$("#view > section, #view > .chapter-title, #view > blockquote," +
-     " #view > .section, #view .ch-card, #view > .foot, #pager .pager-btn")
+     " #view > .section, #view > .foot, #pager .pager-btn")
     .forEach(function(el){
       if (el.dataset.rise) return;
       el.dataset.rise = "1";
@@ -2892,6 +2950,14 @@ var STEPS = [
 ];
 function esc(s){ return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 
+function setMapOpen(item, open){
+  $$(".map-item", view).forEach(function(it){
+    var on = !!open && it === item;
+    it.classList.toggle("open", on);
+    var head = $(".map-head", it);
+    if (head) head.setAttribute("aria-expanded", on ? "true" : "false");
+  });
+}
 function bindHome(){
   fxMountHome();
   var start = $("#startBtn"), toc = $("#tocBtn");
@@ -2907,48 +2973,91 @@ function bindHome(){
       if (el) el.scrollIntoView({ behavior: (reduced || mobileMQ.matches) ? "auto" : "smooth" });
     });
   }
-  $$(".map-row, .map-node", view).forEach(function(row){
-    if (row.dataset.bound) return;
-    row.dataset.bound = "1";
-    var i = +row.dataset.ch;
-    row.addEventListener("click", function(){ goChapter(i, null, true); });
-    row.addEventListener("pointerdown", function(){ prefetchChapter(i, true, true); });
+  /* merged map/directory: chain node locates + expands its chapter
+     row; the row head toggles the accordion; a section goes straight
+     to that section; 进入本章 opens the chapter head. */
+  $$(".map-node", view).forEach(function(node){
+    if (node.dataset.bound) return;
+    node.dataset.bound = "1";
+    var i = +node.dataset.ch;
+    node.addEventListener("click", function(){
+      var item = $('.map-item[data-ch="' + i + '"]', view);
+      if (!item) return;
+      setMapOpen(item, true);
+      item.scrollIntoView({ behavior: (reduced || mobileMQ.matches) ? "auto" : "smooth",
+                            block: "nearest" });
+    });
+    node.addEventListener("pointerdown", function(){ prefetchChapter(i, true, true); });
   });
-  $$(".ch-card", view).forEach(function(card){
-    if (card.dataset.bound) return;
-    card.dataset.bound = "1";
-    var i = +card.dataset.ch;
-    card.addEventListener("click", function(){ goChapter(i, null, true); });
-    card.addEventListener("pointerenter", function(){ prefetchChapter(i, true); });
-    card.addEventListener("pointerdown", function(){ prefetchChapter(i, true, true); });
+  $$(".map-head", view).forEach(function(head){
+    if (head.dataset.bound) return;
+    head.dataset.bound = "1";
+    var i = +head.dataset.ch;
+    head.addEventListener("click", function(){
+      var item = head.parentNode;
+      setMapOpen(item, !item.classList.contains("open"));
+    });
+    head.addEventListener("pointerdown", function(){ prefetchChapter(i, true, true); });
+  });
+  $$(".map-sec", view).forEach(function(sec){
+    if (sec.dataset.bound) return;
+    sec.dataset.bound = "1";
+    var i = +sec.dataset.ch, id = sec.dataset.sec;
+    sec.addEventListener("click", function(){ goChapter(i, id, true); });
+    sec.addEventListener("pointerdown", function(){ prefetchChapter(i, true, true); });
+  });
+  $$(".map-go", view).forEach(function(go){
+    if (go.dataset.bound) return;
+    go.dataset.bound = "1";
+    var i = +go.dataset.ch;
+    go.addEventListener("click", function(){ goChapter(i, null, true); });
+    go.addEventListener("pointerdown", function(){ prefetchChapter(i, true, true); });
   });
 }
 var MAP = [["01", "函数与极限", "极限计算、连续与间断点分类", "导数、积分的定义都建立在极限上，先过这一关", "必考", "must"], ["02", "导数与微分", "求导法则、隐函数与参数方程求导、微分近似", "第 3 章判单调极值、第 4 章求原函数都要用", "必考", "must"], ["03", "微分中值定理与导数的应用", "洛必达、泰勒、单调极值凹凸、作图与渐近线", "证明题与极限题的高频出口；曲率、方程近似解了解即可", "必考", "must"], ["04", "不定积分", "换元、分部、有理函数积分", "第 5 章定积分计算的工具箱，熟练度决定速度", "必考", "must"], ["05", "定积分", "基本公式、换元分部、对称性、反常积分", "连接不定积分与应用题；审敛法与 Γ 函数为选学", "必考", "must"], ["06", "定积分的应用", "面积、体积、弧长、功、水压力", "靠元素法建模，公式现推不硬背", "常考", "often"], ["07", "微分方程", "一阶三型、可降阶、常系数线性方程", "常与积分、初值条件结合出综合题；欧拉方程、方程组选学", "必考", "must"]];
+var APPX = [["A", "常用公式速查", "极限、导数、积分、应用与微分方程公式，考前一页扫完", "速查"], ["B", "高频易错点清单", "按章列最常丢分点，做完题逐条对照", "对照"], ["C", "解题方法总览", "通用六步、看到什么想什么、证明策略与检查清单", "方法"]];
 var MAP_NOTE = "复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。";
 function mapPanel(){
-  var rows = MAP.map(function(r, i){
-    return '<button class="map-row pressable" data-ch="' + i + '"><span class="map-num">' + r[0] +
-      '</span><span class="map-main"><b>' + r[1] + '</b><small>' + r[2] + "。" + r[3] + "。</small></span>" +
-      '<span class="pri pri-' + r[5] + '">' + r[4] + "</span></button>";
+  /* one navigation only: chain diagram + expandable chapter rows
+     (priority + core line from MAP, section list from META so the
+     chapter/section pairing can never drift). Chapter 1 starts open
+     to show the structure; the accordion keeps one row open. */
+  var items = META.map(function(ch, i){
+    var num = i < 7 ? MAP[i][0] : APPX[i - 7][0];
+    var desc = i < 7 ? MAP[i][2] + "。" + MAP[i][3] + "。" : APPX[i - 7][2] + "。";
+    var pri = i < 7
+      ? '<span class="pri pri-' + MAP[i][5] + '">' + MAP[i][4] + "</span>"
+      : '<span class="pri pri-often">' + APPX[i - 7][3] + "</span>";
+    var secs = ch.sections.map(function(sec){
+      var sup = /补充|选学|前置/.test(sec.name);
+      return '<button class="map-sec pressable' + (sup ? " sup" : "") +
+        '" data-ch="' + i + '" data-sec="' + sec.id + '">' +
+        (sec.no ? '<span class="ms-no">' + esc(sec.no) + "</span>" : "") +
+        '<span class="ms-name">' + esc(sec.name) + "</span></button>";
+    }).join("");
+    var open = i === 0;
+    return (i === 7 ? '<div class="map-appx" aria-hidden="true">附录</div>' : "") +
+      '<div class="map-item' + (open ? " open" : "") + '" data-ch="' + i + '">' +
+      '<button class="map-row map-head pressable" data-ch="' + i +
+      '" aria-expanded="' + open + '">' +
+      '<span class="map-num">' + num + "</span>" +
+      '<span class="map-main"><b>' + esc(ch.name) + "</b>" +
+      '<span class="map-cap">' + esc(ch.label) + " · " + ch.sections.length + " 节</span>" +
+      "<small>" + esc(desc) + "</small></span>" + pri +
+      '<span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>' +
+      "</button>" +
+      '<div class="map-secs"><div class="map-sec-grid">' + secs + "</div>" +
+      '<button class="map-go pressable" data-ch="' + i + '">' +
+      (i < 7 ? "进入本章" : "进入附录") + " →</button>" +
+      "</div></div>";
   }).join("");
-  return '<section class="panel glass spec"><h2>全书地图与复习优先级</h2>' +
-    '<p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。点任意一行进入该章。</p>' +
+  return '<section class="panel glass spec" id="contentsPanel"><h2>全书地图 · 目录</h2>' +
+    '<p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。共 7 章、46 节（含教材补充/选学 6 处），另附录 A–C。点章名展开全部节，点节直达。</p>' +
     '<div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div>' +
-    '<div class="map-list">' + rows + '</div>' +
+    '<div class="map-list">' + items + '</div>' +
     '<div class="map-note">' + MAP_NOTE + '</div></section>';
 }
 function renderHome(){
-  var cards = META.map(function(ch, i){
-    var lis = ch.sections.map(function(sec){
-      var sup = /补充|选学|前置/.test(sec.name);
-      return '<li' + (sup ? ' class="sup"' : "") + ">" + esc(sec.no + " " + sec.name) + "</li>";
-    }).join("");
-    return '<button class="ch-card glass spec pressable" data-ch="' + i + '">' +
-      '<span class="row"><span class="num">' + (i < 7 ? "0" + (i + 1) : ch.label.replace("附录 ", "")) +
-      '</span><span><h3>' + esc(ch.name) + '</h3><span class="cap">' + esc(ch.label) + " · " +
-      ch.sections.length + ' 节</span></span></span><ul>' + lis + '</ul>' +
-      '<span class="go">进入本章 →</span></button>';
-  }).join("");
   view.innerHTML =
     '<section class="hero" data-static-home>' +
       '<div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span>' +
@@ -2958,7 +3067,7 @@ function renderHome(){
       '<p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p>' +
       '<div class="hero-actions">' +
       '<button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button>' +
-      '<button class="hero-link pressable" id="tocBtn">全书目录</button></div></div>' +
+      '<button class="hero-link pressable" id="tocBtn">全书地图</button></div></div>' +
       '<p class="fine"><span>依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</span>' +
       '<span class="fx-tier">动画 60fps · 2x</span></p>' +
       '<div class="hero-scroll" aria-hidden="true">⌄</div>' +
@@ -2976,10 +3085,7 @@ function renderHome(){
       }).join("") + '</div>' +
       '<div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div>' +
     '</section>' +
-    '<section class="panel glass" id="contentsPanel"><h2>全书目录</h2>' +
-      '<p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p>' +
-      '<div class="ch-grid">' + cards + '</div></section>' +
-    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-compact</span></p>';
+    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-merge</span></p>';
   pager.innerHTML = "";
   bindHome();
   armRise();
@@ -2990,10 +3096,10 @@ function renderPager(idx){
   pager.innerHTML =
     (prev ? '<button class="pager-btn glass spec pressable" data-go="' + (idx - 1) + '"><small>← 上一章</small><b>' +
       esc(prev.label + " " + prev.name) + "</b></button>"
-          : '<button class="pager-btn glass spec pressable" data-go="home"><small>← 返回</small><b>全书目录</b></button>') +
+          : '<button class="pager-btn glass spec pressable" data-go="home"><small>← 返回</small><b>首页</b></button>') +
     (next ? '<button class="pager-btn next glass spec pressable" data-go="' + (idx + 1) + '"><small>下一章 →</small><b>' +
       esc(next.label + " " + next.name) + "</b></button>"
-          : '<button class="pager-btn next glass spec pressable" data-go="home"><small>读完了 →</small><b>回到全书目录</b></button>');
+          : '<button class="pager-btn next glass spec pressable" data-go="home"><small>读完了 →</small><b>回到首页</b></button>');
   $$(".pager-btn", pager).forEach(function(b){
     b.addEventListener("click", function(){
       if (b.dataset.go === "home") goHome(true); else goChapter(+b.dataset.go, null, true);
