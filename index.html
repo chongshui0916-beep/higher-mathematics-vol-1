@@ -954,7 +954,7 @@ main .hero{box-shadow:0 34px 64px -30px rgba(6,16,30,.70)}
   #themeVeil{display:none!important}
 }
 
-/* v2026.12.27-redesign — sidebar hierarchy, section entry strip, home map.
+/* v2026.12.27-glass2 — sidebar hierarchy, section entry strip, home map.
    Layout/type only; no new motion, no sheen/glow. */
 .side-head{padding:18px 18px 10px}
 .side-head .kicker{letter-spacing:.34em}
@@ -1015,7 +1015,7 @@ main .hero{box-shadow:0 34px 64px -30px rgba(6,16,30,.70)}
 }
 
 /* ================================================================
-   v2026.12.27-redesign — 「坐标纸上的数学出版物」
+   v2026.12.27-glass2 — 「坐标纸上的数学出版物」
    择优吸收：Hallmark 反AI味（删眉题堆叠/渐变字/徽章chips/光球）、
    Taste 以学习任务为先、Jakub 排版/触控/对比度、Diagram Design
    编辑式图解（无阴影、节点+连线）。弃 Scroll World/Frontend
@@ -1208,6 +1208,442 @@ main .hero{border-radius:16px;background-color:var(--paper)!important;
   .hero-curve{display:none}
   .hero h1{color:#173a56}.hero h1 .gold{color:#96690f}
 }
+
+/* ================================================================
+   v2026.12.27-glass2 — 圆润液态玻璃 + 放大函数图动画背景。
+   纠正 redesign 的出版物直角取向：大圆角、半透明玻璃面、细腻
+   1px 边缘高光（非粗糙 sheen 块）、柔和多层投影；封面/章首
+   函数图由单个 Canvas 动画源驱动（见脚本 fx 引擎：离屏即停、
+   手机 30fps、DPR 封顶、无 shadowBlur）。手机玻璃 alpha≥.92
+   且无 backdrop-filter；桌面 blur 只在小面积固定 chrome 上，
+   开合/换肤时临时关闭的既有机制不变。
+   ================================================================ */
+:root{
+  --ink:#16324c; --ink2:#42586c; --ink3:#71869a;
+  --gold:#a8731a; --gold2:#d9a84e; --navy:#173a56; --teal:#0e7c86;
+  --bg:#e9eff5; --paper:rgba(255,255,255,.82);
+  --line:rgba(255,255,255,.65); --line2:rgba(23,58,86,.14);
+  --glass-bg:linear-gradient(150deg,rgba(255,255,255,.84),rgba(244,249,252,.68));
+  --glass-brd:rgba(255,255,255,.75);
+  --glass-hi:rgba(255,255,255,.85); --glass-side:rgba(255,255,255,.35);
+  --card:rgba(255,255,255,.58); --card-brd:rgba(255,255,255,.72);
+  --shadow:0 18px 38px -20px rgba(23,58,86,.34),0 4px 14px -8px rgba(23,58,86,.18);
+}
+[data-theme="dark"]{
+  --ink:#e9f1f8; --ink2:#b9c9d8; --ink3:#8299ad;
+  --gold:#e0b264; --gold2:#eec27e; --navy:#d7e7f4; --teal:#4fd1d9;
+  --bg:#0a111d; --paper:rgba(24,38,57,.86);
+  --line:rgba(190,215,240,.18); --line2:rgba(190,215,240,.22);
+  --glass-bg:linear-gradient(150deg,rgba(34,52,76,.88),rgba(16,26,41,.80));
+  --glass-brd:rgba(190,215,240,.22);
+  --glass-hi:rgba(255,255,255,.28); --glass-side:rgba(190,215,240,.10);
+  --card:rgba(255,255,255,.07); --card-brd:rgba(190,215,240,.16);
+  --shadow:0 20px 42px -20px rgba(0,0,0,.66),0 5px 16px -8px rgba(0,0,0,.48);
+}
+/* backdrop: soft colour pools return under the glass + faint grid */
+.bg::before{display:block;opacity:1;
+  background:
+   radial-gradient(58vw 44vw at 88% -6%,rgba(64,145,220,.30),transparent 62%),
+   radial-gradient(46vw 40vw at -8% 30%,rgba(20,184,166,.22),transparent 62%),
+   radial-gradient(52vw 42vw at 62% 108%,rgba(234,179,8,.22),transparent 62%),
+   radial-gradient(34vw 30vw at 30% 78%,rgba(244,114,182,.13),transparent 62%);}
+[data-theme="dark"] .bg::before{background:
+   radial-gradient(58vw 44vw at 88% -6%,rgba(37,99,235,.34),transparent 62%),
+   radial-gradient(46vw 40vw at -8% 30%,rgba(13,148,136,.26),transparent 62%),
+   radial-gradient(52vw 42vw at 62% 108%,rgba(180,83,9,.26),transparent 62%),
+   radial-gradient(34vw 30vw at 30% 78%,rgba(190,24,93,.17),transparent 62%);}
+.bg::after{opacity:.5;background-size:36px 36px;
+  background-image:linear-gradient(rgba(23,58,86,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(23,58,86,.05) 1px,transparent 1px);
+  -webkit-mask-image:radial-gradient(125% 92% at 50% 0%,#000 26%,transparent 100%);
+          mask-image:radial-gradient(125% 92% at 50% 0%,#000 26%,transparent 100%);}
+[data-theme="dark"] .bg::after{
+  background-image:linear-gradient(rgba(220,235,248,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(220,235,248,.045) 1px,transparent 1px)}
+/* glass material: translucent tint + fine edge highlight + soft shadow */
+.glass{background:var(--glass-bg);border:1px solid var(--glass-brd);
+  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgba(23,58,86,.05),
+             inset 1px 0 0 var(--glass-side),inset -1px 0 0 var(--glass-side),var(--shadow)}
+[data-theme="dark"] .glass{box-shadow:inset 0 1px 0 var(--glass-hi),
+  inset 0 -1px 0 rgba(0,0,0,.32),inset 1px 0 0 var(--glass-side),
+  inset -1px 0 0 var(--glass-side),var(--shadow)}
+/* whisper-fine specular: hover-only, low alpha, feathered */
+.spec::after{display:block!important;opacity:0;transition:opacity .3s;
+  background:radial-gradient(260px circle at 50% -4%,rgba(255,255,255,.34),transparent 65%)}
+[data-theme="dark"] .spec::after{
+  background:radial-gradient(260px circle at 50% -4%,rgba(190,220,255,.13),transparent 65%)}
+@media (hover:none){.spec::after{display:none!important}}
+#sidebar::before{display:block!important;
+  background:linear-gradient(168deg,rgba(255,255,255,.30),rgba(255,255,255,.08) 34%,transparent 58%)}
+[data-theme="dark"] #sidebar::before{
+  background:linear-gradient(168deg,rgba(190,220,255,.13),rgba(190,220,255,.04) 34%,transparent 58%)}
+#sidebar::after{display:block!important;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.75),transparent)}
+[data-theme="dark"] #sidebar::after{
+  background:linear-gradient(180deg,transparent,rgba(205,232,255,.42),transparent)}
+.hero::before{display:block!important;z-index:0;
+  background:linear-gradient(168deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 36%,transparent 60%)}
+[data-theme="dark"] .hero::before{
+  background:linear-gradient(168deg,rgba(205,232,255,.12),rgba(205,232,255,.03) 36%,transparent 60%)}
+#tabLens::after,#tocLens::after{display:block!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.10) 60%,transparent)}
+[data-theme="dark"] #tabLens::after,[data-theme="dark"] #tocLens::after{
+  background:linear-gradient(180deg,rgba(225,242,255,.26),rgba(225,242,255,.05) 60%,transparent)}
+/* ---- cover: enlarged animated function graph as the background ---- */
+main .hero{border-radius:30px;overflow:hidden;isolation:isolate;
+  background-color:rgba(252,254,255,.72)!important;
+  background-image:radial-gradient(90% 85% at 92% -14%,rgba(217,168,78,.20),transparent 55%),
+    radial-gradient(85% 80% at -12% 114%,rgba(14,124,134,.16),transparent 55%),
+    linear-gradient(155deg,rgba(255,255,255,.82),rgba(238,246,252,.62))!important;
+  background-size:auto!important;color:var(--ink);
+  border:1px solid var(--glass-brd);
+  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgba(23,58,86,.06),
+    0 30px 58px -28px rgba(23,58,86,.45),0 8px 22px -12px rgba(23,58,86,.25);
+  padding:clamp(30px,5vw,52px) clamp(26px,5vw,54px) clamp(28px,4.5vw,44px)}
+[data-theme="dark"] main .hero{background-color:rgba(16,27,43,.88)!important;
+  background-image:radial-gradient(90% 85% at 92% -14%,rgba(217,168,78,.16),transparent 55%),
+    radial-gradient(85% 80% at -12% 114%,rgba(79,209,217,.12),transparent 55%),
+    linear-gradient(155deg,rgba(34,52,76,.90),rgba(13,22,37,.84))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(0,0,0,.4),
+    0 32px 62px -28px rgba(0,0,0,.78),0 8px 22px -12px rgba(0,0,0,.55)}
+.hero>canvas.hero-fx{position:absolute;inset:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;border-radius:inherit}
+.hero-top{border-bottom:0;padding-bottom:0;align-items:center}
+.hero-eyebrow,.hero-meta{padding:6px 14px;border-radius:999px;
+  background:var(--card);border:1px solid var(--card-brd);
+  box-shadow:inset 0 1px 0 var(--glass-hi);letter-spacing:.10em}
+.hero-eyebrow{color:var(--gold);font-weight:700}
+.hero-meta{color:var(--ink2)}
+.hero h1{color:var(--navy);text-shadow:0 1px 0 rgba(255,255,255,.55)}
+[data-theme="dark"] .hero h1{color:#f2f7fc;text-shadow:0 1px 10px rgba(4,10,20,.55)}
+.hero h1 .gold{color:var(--gold)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .hero h1 .gold{background:linear-gradient(92deg,#d9a84e,#a8731a 58%,#c9963c);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  [data-theme="dark"] .hero h1 .gold{
+    background:linear-gradient(92deg,#f0cd8a,#d9a84e 58%,#eec27e);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+}
+.hero-rule{width:88px;height:5px;border-radius:999px;margin-top:26px;
+  background:linear-gradient(90deg,var(--gold2),var(--teal))}
+.hero-card{margin-top:22px;padding:22px 24px;border-radius:22px;max-width:31em;
+  background:linear-gradient(155deg,rgba(255,255,255,.76),rgba(255,255,255,.54));
+  border:1px solid rgba(255,255,255,.78);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(23,58,86,.06),
+    0 16px 32px -20px rgba(23,58,86,.40)}
+[data-theme="dark"] .hero-card{
+  background:linear-gradient(155deg,rgba(120,165,215,.16),rgba(120,165,215,.06));
+  border:1px solid rgba(190,220,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(0,0,0,.35),
+    0 16px 32px -20px rgba(0,0,0,.65)}
+#view .hero .hero-card p.lead{color:var(--ink2)!important}
+.cta{border-radius:999px;padding:14px 28px;color:#3a2a08;
+  background:linear-gradient(150deg,rgba(255,238,196,.97),rgba(235,196,112,.92) 55%,rgba(216,166,72,.94));
+  border:1px solid rgba(255,244,214,.95);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(160,110,20,.30),
+    0 14px 28px -14px rgba(176,125,43,.72)}
+[data-theme="dark"] .cta{color:#2b1f05;border-color:rgba(255,240,205,.55)}
+.hero .hero-link{border-radius:999px;padding:13px 24px;color:var(--navy);
+  background:var(--card);border:1px solid var(--card-brd);
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
+[data-theme="dark"] .hero .hero-link{color:#eef4fa}
+#view .hero p.fine{color:var(--ink3)!important;border-top:1px solid var(--line2)}
+/* ---- panels & home modules: round glass cards ---- */
+.panel{border-radius:26px;margin-top:20px}
+.panel h2{border-bottom:0;padding-bottom:0;display:flex;align-items:center;gap:12px}
+.panel h2::before{content:"";flex:none;width:10px;height:26px;border-radius:999px;
+  background:linear-gradient(180deg,var(--gold2),var(--teal))}
+[data-theme="dark"] .panel h2{border-bottom:0}
+.panel .desc{margin-top:8px}
+.step{background:var(--card);border:1px solid var(--card-brd);border-radius:20px;
+  padding:20px;box-shadow:inset 0 1px 0 var(--glass-hi)}
+[data-theme="dark"] .step{border-top:1px solid var(--card-brd)}
+.step .no{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;
+  font-style:normal;font-size:14px;font-weight:700;color:var(--gold);
+  background:rgba(217,168,78,.16);border:1px solid rgba(176,125,43,.34);
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
+.legend .item{background:var(--card);border:1px solid var(--card-brd);
+  border-radius:18px;box-shadow:inset 0 1px 0 var(--glass-hi)}
+.legend .glyph-badge{border-radius:12px;box-shadow:inset 0 1px 0 var(--glass-hi)}
+.note{background:rgba(217,168,78,.13);border:1px solid rgba(176,125,43,.34);
+  border-radius:18px}
+.ch-card{border-radius:24px;box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow)}
+.ch-card .num{font-style:normal;display:inline-grid;place-items:center;
+  width:52px;height:52px;border-radius:18px;font-size:24px;color:var(--gold);
+  background:linear-gradient(150deg,rgba(217,168,78,.22),rgba(14,124,134,.12));
+  border:1px solid rgba(176,125,43,.32);box-shadow:inset 0 1px 0 var(--glass-hi)}
+.ch-card .go{color:var(--teal);font-weight:700}
+@media (hover:hover) and (pointer:fine){
+  .ch-card{transition:transform .3s var(--spring),box-shadow .3s}
+  .ch-card:hover{transform:translateY(-3px);
+    box-shadow:inset 0 1px 0 var(--glass-hi),0 24px 44px -22px rgba(23,58,86,.45)}
+  .map-row:hover{background:rgba(255,255,255,.5)}
+  [data-theme="dark"] .map-row:hover{background:rgba(255,255,255,.06)}
+}
+/* ---- book map: glass chain, round nodes, flowing light dot ---- */
+.map-chain{position:relative;align-items:flex-start;gap:2px;margin:4px 0 16px;
+  padding:20px 10px 16px;border:1px solid var(--card-brd);border-radius:22px;
+  background:linear-gradient(155deg,rgba(255,255,255,.55),rgba(255,255,255,.30));
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
+[data-theme="dark"] .map-chain{
+  background:linear-gradient(155deg,rgba(120,165,215,.13),rgba(120,165,215,.05))}
+.map-node{border-radius:18px;padding:8px 2px}
+.mn-num{width:44px;height:44px;font-size:18px;color:var(--navy);
+  background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(238,246,252,.78));
+  border:1.6px solid rgba(176,125,43,.55);
+  box-shadow:inset 0 1px 0 #fff,0 10px 20px -12px rgba(23,58,86,.5)}
+[data-theme="dark"] .mn-num{color:var(--gold2);border-color:rgba(224,178,100,.6);
+  background:linear-gradient(150deg,rgba(74,104,142,.9),rgba(40,60,86,.9));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 20px -12px rgba(0,0,0,.7)}
+.mn-arrow{margin-top:-30px}
+.map-flow{position:absolute;left:0;top:0;width:11px;height:11px;border-radius:50%;
+  pointer-events:none;opacity:0;z-index:2;
+  background:radial-gradient(circle at 38% 34%,#fff8e6,#eec27e 55%,#c9963c);
+  box-shadow:0 0 0 4px rgba(217,168,78,.22),0 0 14px 3px rgba(217,168,78,.55)}
+.map-row{border-radius:18px;padding:14px 12px}
+.map-row + .map-row{border-top:1px dashed rgba(120,140,160,.26)}
+.map-num{min-width:44px;height:32px;border-radius:999px;font-size:14px;
+  background:rgba(217,168,78,.16);border:1px solid rgba(176,125,43,.34);
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
+.pri{padding:3px 11px;border-radius:999px;border:1px solid;font-size:11.5px}
+.pri::before{content:none}
+.pri-must{color:#b03a2e;border-color:rgba(201,58,75,.42);background:rgba(201,58,75,.10)}
+.pri-often{color:var(--teal);border-color:rgba(14,124,134,.42);background:rgba(14,124,134,.10)}
+[data-theme="dark"] .pri-must{color:#ff9d9d}
+.map-note{background:rgba(217,168,78,.12);border:1px solid rgba(176,125,43,.32);
+  border-radius:18px;padding:14px 18px}
+/* ---- chapter pages: glass banner with faint function graph ---- */
+.chapter-title{position:relative;overflow:hidden;isolation:isolate;
+  margin:4px 0 24px;padding:26px 28px 24px;border-radius:26px;border-bottom:0;
+  background-image:linear-gradient(155deg,rgba(255,255,255,.80),rgba(240,247,252,.60));
+  background-color:rgba(252,254,255,.66);
+  border:1px solid var(--glass-brd);
+  box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow)}
+[data-theme="dark"] .chapter-title{
+  background-image:linear-gradient(155deg,rgba(36,54,80,.88),rgba(15,24,39,.82));
+  background-color:rgba(17,28,44,.86)}
+.chapter-title>canvas.ch-fx{position:absolute;inset:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;border-radius:inherit}
+.chapter-title .ch-label,.chapter-title .ch-name{position:relative;z-index:1}
+.chapter-title .ch-label{display:inline-block;padding:5px 14px;border-radius:999px;
+  letter-spacing:.16em;color:var(--gold);background:rgba(217,168,78,.16);
+  border:1px solid rgba(176,125,43,.36);box-shadow:inset 0 1px 0 var(--glass-hi);
+  margin-bottom:14px}
+.chapter-title .ch-name{display:block}
+#view blockquote{border-radius:22px;background:var(--glass-bg);
+  border:1px solid var(--glass-brd);
+  box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow)}
+.section>h2{border-bottom:0;padding-bottom:0;align-items:center}
+.section>h2 .sec-no{font-family:var(--sans);font-style:normal;font-size:12px;
+  letter-spacing:.14em;padding:5px 13px;border-radius:999px;color:var(--gold);
+  background:rgba(217,168,78,.15);border:1px solid rgba(176,125,43,.34);
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
+.box{border-radius:20px;padding:18px 22px 8px;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 10%,rgba(255,255,255,.72)),
+    rgba(255,255,255,.52));
+  border:1px solid color-mix(in srgb,var(--c) 30%,transparent);
+  box-shadow:inset 0 1px 0 var(--glass-hi),0 14px 28px -22px rgba(23,58,86,.4)}
+[data-theme="dark"] .box{
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 24%,rgba(20,32,49,.88)),
+    rgba(15,24,39,.86))}
+.box-title{color:#fff;padding:5px 15px;border-radius:999px;letter-spacing:.16em;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 16px -10px var(--c)}
+.box-title::before{content:none}
+[data-theme="dark"] .box-title{color:#fff}
+.signal{border-radius:16px;padding:12px 16px;align-items:center;
+  background:rgba(14,124,134,.10);border:1px solid rgba(14,124,134,.30);
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
+[data-theme="dark"] .signal{background:rgba(79,209,217,.10);
+  border-color:rgba(79,209,217,.32)}
+.signal-tag{padding:3px 12px;border-radius:999px;color:#fff;background:var(--teal);
+  letter-spacing:.14em;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+[data-theme="dark"] .signal-tag{color:#062a2e}
+.math-block{border-radius:16px;background:var(--card);border:1px solid var(--card-brd);
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
+.table-scroll{border-radius:16px;background:var(--card);border:1px solid var(--card-brd)}
+.pager-btn{border-radius:22px;box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow)}
+/* ---- chrome: pill bars, round sidebar, glass lenses ---- */
+#sidebar{border-radius:28px;border:1px solid var(--glass-brd)}
+.side-head .kicker{letter-spacing:.30em}
+.search input{border-radius:999px;background:var(--card);
+  border:1px solid var(--card-brd);
+  box-shadow:inset 0 1px 3px rgba(23,58,86,.10),inset 0 1px 0 var(--glass-hi)}
+.icon-btn{background:var(--card);border:1px solid var(--card-brd);
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
+.toc-num{min-width:34px;height:26px;border-radius:999px;
+  background:rgba(217,168,78,.15);border:1px solid rgba(176,125,43,.34);
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
+.toc-ch.open .toc-num{background:rgba(217,168,78,.30)}
+.toc-ch-btn{border-radius:14px}
+.toc-sec{border-radius:14px}
+.toc-secs{border-left:1px dashed rgba(120,140,160,.34)}
+.switch .knob{background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(255,255,255,.55));
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -3px 6px rgba(23,58,86,.14),
+    0 3px 8px rgba(23,58,86,.30)}
+[data-theme="dark"] .switch .knob{
+  background:linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.14));
+  border-color:rgba(255,255,255,.42);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -3px 6px rgba(0,0,0,.28),
+    0 3px 8px rgba(0,0,0,.42)}
+.crumb .dot{box-shadow:0 0 0 3px rgba(217,168,78,.20)}
+#tabLens{background:linear-gradient(155deg,rgba(255,255,255,.98),
+    rgba(232,242,250,.90) 58%,rgba(246,232,198,.88));
+  border:1px solid rgba(255,255,255,.96);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(176,125,43,.26),
+    0 10px 22px -12px rgba(23,58,86,.50)}
+#tocLens{background:linear-gradient(158deg,rgba(255,255,255,.97),
+    rgba(250,243,226,.88) 55%,rgba(240,220,178,.78));
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(176,125,43,.26),
+    0 10px 22px -12px rgba(23,58,86,.45)}
+[data-theme="dark"] #tabLens,[data-theme="dark"] #tocLens{
+  background:linear-gradient(155deg,rgba(150,192,234,.40),
+    rgba(150,192,234,.20) 52%,rgba(217,168,78,.26));
+  border:1px solid rgba(210,232,255,.52);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 -1px 0 rgba(0,0,0,.35),
+    0 10px 24px -10px rgba(90,160,230,.42),0 8px 18px -12px rgba(0,0,0,.65)}
+.droplet{box-shadow:inset 0 2px 0 var(--glass-hi),
+  inset 0 -10px 18px rgba(64,145,220,.35),var(--shadow)}
+@media (min-width:1081px){
+  .topbar,#tabbar,#toast{
+    background:linear-gradient(155deg,rgba(210,231,247,.76),rgba(168,202,232,.62) 55%,rgba(198,224,243,.72));
+    -webkit-backdrop-filter:blur(14px) saturate(1.65);
+    backdrop-filter:blur(14px) saturate(1.65);
+    border:1px solid rgba(255,255,255,.80);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(23,58,86,.16),
+      inset 1px 0 0 rgba(255,255,255,.5),inset -1px 0 0 rgba(23,58,86,.08),
+      0 20px 40px -16px rgba(23,58,86,.48),0 5px 16px -7px rgba(23,58,86,.32)}
+  #sidebar{
+    background:linear-gradient(165deg,rgba(206,229,246,.78),rgba(164,198,229,.64) 58%,rgba(192,219,241,.74));
+    -webkit-backdrop-filter:blur(14px) saturate(1.6);
+    backdrop-filter:blur(14px) saturate(1.6);
+    border:1px solid rgba(255,255,255,.74);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(23,58,86,.14),
+      inset -1px 0 0 rgba(255,255,255,.55),inset 1px 0 0 rgba(255,255,255,.4),
+      0 24px 48px -22px rgba(23,58,86,.52),0 6px 18px -8px rgba(23,58,86,.30)}
+  [data-theme="dark"] .topbar,[data-theme="dark"] #tabbar,[data-theme="dark"] #toast{
+    background:linear-gradient(155deg,rgba(58,86,120,.78),rgba(27,42,64,.72) 55%,rgba(44,68,98,.76));
+    border:1px solid rgba(190,215,240,.38);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.42),
+      inset 1px 0 0 rgba(190,215,240,.18),inset -1px 0 0 rgba(0,0,0,.28),
+      0 22px 44px -16px rgba(0,0,0,.72),0 6px 18px -8px rgba(0,0,0,.52)}
+  [data-theme="dark"] #sidebar{
+    background:linear-gradient(165deg,rgba(50,76,108,.82),rgba(23,37,57,.76) 58%,rgba(36,56,82,.80));
+    border:1px solid rgba(190,215,240,.34);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.40),inset 0 -1px 0 rgba(0,0,0,.42),
+      inset -1px 0 0 rgba(190,220,255,.28),inset 1px 0 0 rgba(190,215,240,.14),
+      0 26px 52px -22px rgba(0,0,0,.78),0 8px 20px -8px rgba(0,0,0,.52)}
+  html.low-power .topbar,html.low-power #tabbar,html.low-power #toast,
+  html.low-power #sidebar{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+/* ---- mobile: near-opaque glass (alpha≥.92), no blur, round ---- */
+@media (max-width:1080px){
+  :root{--card:rgba(255,255,255,.94);
+    --glass-bg:linear-gradient(150deg,rgba(255,255,255,.96),rgba(244,249,252,.93))}
+  [data-theme="dark"]{--card:rgba(34,50,72,.95);
+    --glass-bg:linear-gradient(150deg,rgba(32,48,70,.96),rgba(16,26,41,.95))}
+  .bg::before{opacity:.6}
+  .bg::after{opacity:.28}
+  main .glass{background-color:rgba(252,254,255,.95)!important;
+    background-image:linear-gradient(150deg,rgba(255,255,255,.96),rgba(244,249,252,.93))!important;
+    box-shadow:inset 0 1px 0 var(--glass-hi),0 14px 30px -20px rgba(23,58,86,.36)}
+  [data-theme="dark"] main .glass{background-color:rgba(22,35,53,.96)!important;
+    background-image:linear-gradient(150deg,rgba(32,48,70,.96),rgba(15,24,39,.95))!important;
+    box-shadow:inset 0 1px 0 var(--glass-hi),0 14px 30px -20px rgba(0,0,0,.66)}
+  main .hero{background-color:rgba(250,253,255,.94)!important;
+    background-image:radial-gradient(90% 85% at 92% -14%,rgba(217,168,78,.18),transparent 55%),
+      radial-gradient(85% 80% at -12% 114%,rgba(14,124,134,.14),transparent 55%),
+      linear-gradient(155deg,rgba(255,255,255,.95),rgba(240,248,252,.93))!important;
+    background-size:auto!important}
+  [data-theme="dark"] main .hero{background-color:rgba(18,29,45,.96)!important;
+    background-image:radial-gradient(90% 85% at 92% -14%,rgba(217,168,78,.15),transparent 55%),
+      radial-gradient(85% 80% at -12% 114%,rgba(79,209,217,.11),transparent 55%),
+      linear-gradient(155deg,rgba(34,52,76,.96),rgba(14,23,38,.95))!important;
+    background-size:auto!important}
+  .hero-card{background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(255,255,255,.92))}
+  [data-theme="dark"] .hero-card{
+    background:linear-gradient(155deg,rgba(48,70,98,.94),rgba(32,48,70,.93))}
+  .chapter-title{background-color:rgba(250,253,255,.94);
+    background-image:linear-gradient(155deg,rgba(255,255,255,.95),rgba(242,248,252,.93))}
+  [data-theme="dark"] .chapter-title{background-color:rgba(19,30,47,.96);
+    background-image:linear-gradient(155deg,rgba(36,54,80,.96),rgba(16,26,41,.95))}
+  .box{background-color:rgba(252,254,255,.95)!important;
+    background-image:linear-gradient(150deg,
+      color-mix(in srgb,var(--c) 11%,rgba(255,255,255,.96)),rgba(255,255,255,.94))!important}
+  [data-theme="dark"] .box{background-color:rgba(19,30,47,.96)!important;
+    background-image:linear-gradient(150deg,
+      color-mix(in srgb,var(--c) 26%,rgba(20,32,49,.96)),rgba(16,26,41,.95))!important}
+  .step,.legend .item,.math-block,.table-scroll,#view blockquote,.hero-link,
+  .icon-btn,.switch,.search input{background-color:rgba(255,255,255,.94)}
+  [data-theme="dark"] .step,[data-theme="dark"] .legend .item,
+  [data-theme="dark"] .math-block,[data-theme="dark"] .table-scroll,
+  [data-theme="dark"] #view blockquote,[data-theme="dark"] .icon-btn,
+  [data-theme="dark"] .switch,[data-theme="dark"] .search input,
+  [data-theme="dark"] .hero-link{background-color:rgba(34,50,72,.95)}
+  .topbar,#tabbar,#toast{background-color:rgba(252,254,255,.96)!important;
+    background-image:linear-gradient(155deg,rgba(255,255,255,.97),rgba(226,239,250,.95))!important;
+    border:1px solid rgba(255,255,255,.85);
+    box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(23,58,86,.12),
+      0 16px 34px -16px rgba(23,58,86,.44),0 4px 14px -6px rgba(23,58,86,.26)}
+  [data-theme="dark"] .topbar,[data-theme="dark"] #tabbar,[data-theme="dark"] #toast{
+    background-color:rgba(24,38,58,.97)!important;
+    background-image:linear-gradient(155deg,rgba(48,72,102,.97),rgba(23,37,57,.96))!important;
+    border:1px solid rgba(190,220,255,.40);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.40),inset 0 -1px 0 rgba(0,0,0,.42),
+      0 18px 38px -16px rgba(0,0,0,.72),0 5px 16px -7px rgba(0,0,0,.52)}
+  #sidebar{border-radius:0 28px 28px 0;opacity:1!important;
+    background-color:rgba(250,253,255,.98)!important;
+    background-image:linear-gradient(162deg,rgba(255,255,255,.98),
+      rgba(236,245,251,.97) 52%,rgba(216,233,246,.97))!important;
+    box-shadow:inset 0 1px 0 #fff,24px 0 48px -18px rgba(10,25,42,.45)}
+  [data-theme="dark"] #sidebar{background-color:rgba(19,30,47,.98)!important;
+    background-image:linear-gradient(162deg,rgba(46,70,100,.98),
+      rgba(22,35,54,.98) 54%,rgba(31,49,74,.98))!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.40),24px 0 52px -16px rgba(0,0,0,.72)}
+  #tabLens{background-color:rgba(255,255,255,.98);
+    background-image:linear-gradient(155deg,rgba(255,255,255,.99),
+      rgba(226,239,250,.97) 58%,rgba(246,232,198,.96))}
+  [data-theme="dark"] #tabLens{background-color:rgba(62,88,120,.98);
+    background-image:linear-gradient(155deg,rgba(76,106,144,.98),
+      rgba(54,78,110,.98) 55%,rgba(86,76,58,.98))}
+  #tocLens{background-color:rgba(255,255,255,.98);
+    background-image:linear-gradient(158deg,rgba(255,255,255,.99),rgba(248,238,216,.97))}
+  [data-theme="dark"] #tocLens{background-color:rgba(62,88,120,.98);
+    background-image:linear-gradient(158deg,rgba(74,104,142,.98),
+      rgba(56,80,112,.98) 55%,rgba(88,78,60,.98))}
+  .map-chain{background:linear-gradient(155deg,rgba(255,255,255,.92),rgba(255,255,255,.86))}
+  [data-theme="dark"] .map-chain{
+    background:linear-gradient(155deg,rgba(48,70,98,.92),rgba(34,50,72,.90))}
+  .glass,.topbar,#tabbar,#toast,#sidebar,#scrim{
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+@media (max-width:640px){
+  main .hero{border-radius:26px;padding:26px 20px 24px}
+  .panel{border-radius:24px;padding:22px 18px}
+  .hero-card{padding:18px;border-radius:20px}
+  .chapter-title{border-radius:24px;padding:22px 20px 20px}
+  .box{border-radius:18px}
+  .ch-card{border-radius:22px}
+  .map-chain{padding:14px 12px}
+  .map-node{padding:6px 8px}
+  .mn-num{width:38px;height:38px}
+  .mn-arrow{margin:0 0 0 24px}
+}
+@media (max-width:560px){
+  .hero-meta{display:none}
+  .hero-eyebrow{padding:5px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .map-flow{display:none}
+  .ch-card{transition:none}
+}
+@media print{
+  canvas.hero-fx,canvas.ch-fx,.map-flow{display:none!important}
+  main .hero,.chapter-title{background:#fff!important;box-shadow:none}
+  .hero h1{color:#173a56}.hero h1 .gold{color:#a8731a;background:none}
+}
 </style>
 </head>
 <body>
@@ -1245,7 +1681,7 @@ main .hero{border-radius:16px;background-color:var(--paper)!important;
 </aside>
 <div id="scrim"></div>
 
-<main><div class="wrap"><div id="view"><section class="hero glass" data-static-home><svg class="hero-curve" viewBox="0 0 560 300" aria-hidden="true" focusable="false"><g class="hc-grid"><path d="M40 20v260M100 20v260M160 20v260M220 20v260M280 20v260M340 20v260M400 20v260M460 20v260M520 20v260M20 60h520M20 110h520M20 160h520M20 210h520M20 260h520"/></g><path class="hc-axis" d="M20 210h520M280 20v260"/><path class="hc-sine" d="M20 210 C70 110 120 110 170 210 S270 310 320 210 S420 110 470 210 S530 290 545 235"/><path class="hc-para" d="M330 275 C390 275 430 190 455 60"/><circle class="hc-dot" cx="170" cy="210" r="5"/><circle class="hc-dot" cx="320" cy="210" r="5"/><text class="hc-lab" x="428" y="52">y = f(x)</text><text class="hc-lab" x="176" y="118">lim</text><text class="hc-lab" x="352" y="262">∫ f(x) dx</text></svg><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div></div><p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p></section><section class="panel glass spec"><h2>全书地图与复习优先级</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。点任意一行进入该章。</p><div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div><div class="map-list"><button class="map-row pressable" data-ch="0"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="1"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="2"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="3"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="4"><span class="map-num">05</span><span class="map-main"><b>定积分</b><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="5"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span></button><button class="map-row pressable" data-ch="6"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span></button></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-redesign</span></p></div><div id="pager"></div></div></main>
+<main><div class="wrap"><div id="view"><section class="hero glass" data-static-home><canvas class="hero-fx" aria-hidden="true"></canvas><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div></div><p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p></section><section class="panel glass spec"><h2>全书地图与复习优先级</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。点任意一行进入该章。</p><div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div><div class="map-list"><button class="map-row pressable" data-ch="0"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="1"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="2"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="3"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="4"><span class="map-num">05</span><span class="map-main"><b>定积分</b><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="5"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span></button><button class="map-row pressable" data-ch="6"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span></button></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-glass2</span></p></div><div id="pager"></div></div></main>
 
 <nav id="tabbar" class="glass" aria-label="快捷导航">
   <div id="tabLens"></div>
@@ -2101,6 +2537,7 @@ var STEPS = [
 function esc(s){ return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 
 function bindHome(){
+  fxMountHome();
   var start = $("#startBtn"), toc = $("#tocBtn");
   if (start && !start.dataset.bound){
     start.dataset.bound = "1";
@@ -2158,7 +2595,7 @@ function renderHome(){
   }).join("");
   view.innerHTML =
     '<section class="hero glass" data-static-home>' +
-      '<svg class="hero-curve" viewBox="0 0 560 300" aria-hidden="true" focusable="false"><g class="hc-grid"><path d="M40 20v260M100 20v260M160 20v260M220 20v260M280 20v260M340 20v260M400 20v260M460 20v260M520 20v260M20 60h520M20 110h520M20 160h520M20 210h520M20 260h520"/></g><path class="hc-axis" d="M20 210h520M280 20v260"/><path class="hc-sine" d="M20 210 C70 110 120 110 170 210 S270 310 320 210 S420 110 470 210 S530 290 545 235"/><path class="hc-para" d="M330 275 C390 275 430 190 455 60"/><circle class="hc-dot" cx="170" cy="210" r="5"/><circle class="hc-dot" cx="320" cy="210" r="5"/><text class="hc-lab" x="428" y="52">y = f(x)</text><text class="hc-lab" x="176" y="118">lim</text><text class="hc-lab" x="352" y="262">∫ f(x) dx</text></svg>' +
+      '<canvas class="hero-fx" aria-hidden="true"></canvas>' +
       '<div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span>' +
       '<span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div>' +
       '<h1>高等数学<span class="gold">上册解题技巧大全</span></h1>' +
@@ -2185,7 +2622,7 @@ function renderHome(){
     '<section class="panel glass" id="contentsPanel"><h2>全书目录</h2>' +
       '<p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p>' +
       '<div class="ch-grid">' + cards + '</div></section>' +
-    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-redesign</span></p>';
+    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-glass2</span></p>';
   pager.innerHTML = "";
   bindHome();
   armRise();
@@ -2356,7 +2793,7 @@ function renderChapter(idx, secId, token){
     if (view.replaceChildren) view.replaceChildren(firstFrag);
     else { view.innerHTML = ""; view.appendChild(firstFrag); }
     if (pager.replaceChildren) pager.replaceChildren(); else pager.innerHTML = "";
-    renderPager(idx); setupSpy(true);
+    renderPager(idx); setupSpy(true); fxMountChapter();
     if (secId && document.getElementById(secId)){
       var btn = secBtns[secId];
       if (btn){ setActiveSecBtn(btn); moveTocLens(btn); }
@@ -2404,6 +2841,315 @@ function renderChapter(idx, secId, token){
     toast("\u8f7d\u5165\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5");
   });
 }
+/* ============ function-graph animation (single resident source) ============
+   One rAF drives every animated scene: the enlarged hero graph (point
+   travelling the curve + rotating tangent + integral area filling),
+   the faint chapter-banner graph, and the light dot flowing along
+   the book-map chain. The loop runs ONLY while a scene is on screen
+   (IntersectionObserver), the tab is visible, and the mobile drawer
+   is closed; leaving home / scrolling away / switching tabs stops
+   it outright — no resident rAF. Canvas DPR is capped (1.5 desktop,
+   1.25 mobile), mobile draws at ~30fps with half the curve samples,
+   glow is a pre-rendered sprite (no shadowBlur, no per-frame blur).
+   prefers-reduced-motion paints one static frame and never loops. */
+var fxScenes = [], fxRaf = 0, fxLast = 0, fxTime = 0, fxLastDraw = 0;
+var fxIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    fxScenes.forEach(function(s){ if (s.el === en.target) s.visible = en.isIntersecting; });
+  });
+  fxSync();
+}, { rootMargin: "90px 0px", threshold: 0.01 }) : null;
+function fxDark(){ return document.documentElement.dataset.theme === "dark"; }
+function fxGlowSprite(dark){
+  var c = document.createElement("canvas"); c.width = c.height = 96;
+  var g = c.getContext("2d");
+  var grad = g.createRadialGradient(48, 48, 2, 48, 48, 48);
+  grad.addColorStop(0, dark ? "rgba(255,224,160,.95)" : "rgba(255,214,130,.9)");
+  grad.addColorStop(0.35, dark ? "rgba(238,194,126,.42)" : "rgba(217,168,78,.38)");
+  grad.addColorStop(1, "rgba(217,168,78,0)");
+  g.fillStyle = grad; g.fillRect(0, 0, 96, 96);
+  return c;
+}
+var fxGlow = { light: null, dark: null };
+function fxSizeScene(s){
+  var w = s.el.clientWidth, h = s.el.clientHeight;
+  if (!w || !h) return false;
+  var cap = mobileMQ.matches ? 1.25 : 1.5;
+  var dpr = Math.min(window.devicePixelRatio || 1, cap);
+  if (s.w === w && s.h === h && s.dpr === dpr) return true;
+  s.w = w; s.h = h; s.dpr = dpr;
+  if (s.canvas){
+    s.canvas.width = Math.round(w * dpr);
+    s.canvas.height = Math.round(h * dpr);
+  }
+  if (s.kind === "map") fxMeasureMap(s);
+  return true;
+}
+function fxMeasureMap(s){
+  var chain = s.el, cr = chain.getBoundingClientRect();
+  s.points = $$(".map-node .mn-num", chain).map(function(n){
+    var r = n.getBoundingClientRect();
+    return { x: r.left - cr.left + r.width / 2, y: r.top - cr.top + r.height / 2 };
+  });
+}
+function fxRegister(s){
+  fxScenes = fxScenes.filter(function(x){
+    if (!x.el.isConnected){ if (fxIO) fxIO.unobserve(x.el); return false; }
+    return x.el !== s.el;
+  });
+  s.visible = false;
+  fxScenes.push(s);
+  if (fxIO) fxIO.observe(s.el); else s.visible = true;
+  if (fxSizeScene(s)) fxDrawScene(s, reduced ? 2.6 : fxTime);
+  fxSync();
+}
+function fxShouldRun(){
+  if (reduced || document.hidden) return false;
+  if (document.documentElement.classList.contains("drawer-lock")) return false;
+  return fxScenes.some(function(s){ return s.visible && s.el.isConnected; });
+}
+function fxSync(){
+  if (fxShouldRun()){
+    if (!fxRaf){ fxLast = performance.now(); fxRaf = requestAnimationFrame(fxTick); }
+  } else if (fxRaf){
+    cancelAnimationFrame(fxRaf); fxRaf = 0;
+  }
+}
+function fxTick(now){
+  fxRaf = 0;
+  if (!fxShouldRun()) return;
+  var dt = Math.min(0.05, (now - fxLast) / 1000 || 0.016);
+  fxLast = now;
+  fxTime += dt;
+  if (!isFinite(fxTime)) fxTime = 0;
+  /* mobile ~30fps; a jank-triggered low-power desktop also drops to 30 */
+  var interval = (mobileMQ.matches || lowPower) ? 32 : 0;
+  if (!interval || now - fxLastDraw >= interval){
+    fxLastDraw = now;
+    fxScenes.forEach(function(s){
+      if (s.visible && s.el.isConnected && fxSizeScene(s)) fxDrawScene(s, fxTime);
+    });
+  }
+  fxRaf = requestAnimationFrame(fxTick);
+}
+document.addEventListener("visibilitychange", fxSync);
+/* theme swap / drawer open-close re-evaluate + repaint static frames */
+new MutationObserver(function(){
+  fxScenes.forEach(function(s){
+    if (s.el.isConnected && fxSizeScene(s)) fxDrawScene(s, reduced ? 2.6 : fxTime);
+  });
+  fxSync();
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+var fxResizeQueued = false;
+addEventListener("resize", function(){
+  if (fxResizeQueued) return;
+  fxResizeQueued = true;
+  requestAnimationFrame(function(){
+    fxResizeQueued = false;
+    fxScenes.forEach(function(s){
+      s.w = 0; /* force re-measure */
+      if (s.el.isConnected && fxSizeScene(s)) fxDrawScene(s, reduced ? 2.6 : fxTime);
+    });
+    fxSync();
+  });
+});
+function fxEase(u){ return 0.5 - 0.5 * Math.cos(Math.PI * u); }
+/* ping-pong position 0..1 with eased turnarounds; dir = travel sign */
+function fxPing(t, period){
+  var u = (t / period) % 2;
+  if (u < 1) return { p: fxEase(u), dir: 1 };
+  return { p: fxEase(2 - u), dir: -1 };
+}
+function fxDrawScene(s, t){
+  if (s.kind === "map") return fxDrawMap(s, t);
+  var ctx = s.ctx, w = s.w, h = s.h, dark = fxDark();
+  var hero = s.kind === "hero";
+  ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  var axisY = h * (hero ? (mobileMQ.matches ? 0.71 : 0.64) : 0.60);
+  var amp = Math.min(h * (hero ? 0.34 : 0.36),
+                     hero ? (mobileMQ.matches ? 104 : 150) : 64);
+  var phase = t * (hero ? 0.32 : 0.18);
+  var step = mobileMQ.matches ? 7 : 4;
+  function f(x){
+    var u = x / w;
+    var env = hero ? (0.38 + 0.62 * Math.max(0, Math.min(1, u))) : 1;
+    return axisY - amp * env * (Math.sin(u * Math.PI * 2.25 - phase) +
+      0.32 * Math.sin(u * Math.PI * 5.3 - phase * 1.7 + 1.2));
+  }
+  function fp(x){ return (f(x + 2) - f(x - 2)) / 4; }
+  /* grid */
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = dark ? "rgba(190,220,255,.07)" : "rgba(23,58,86,.07)";
+  ctx.beginPath();
+  var gs = hero ? 46 : 38, gx, gy;
+  for (gx = gs; gx < w; gx += gs){ ctx.moveTo(gx + .5, 0); ctx.lineTo(gx + .5, h); }
+  for (gy = gs; gy < h; gy += gs){ ctx.moveTo(0, gy + .5); ctx.lineTo(w, gy + .5); }
+  ctx.stroke();
+  /* axes with arrowheads */
+  ctx.strokeStyle = dark ? "rgba(205,232,255,.38)" : "rgba(23,58,86,.30)";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(10, axisY + .5); ctx.lineTo(w - 14, axisY + .5);
+  ctx.moveTo(w - 22, axisY - 4); ctx.lineTo(w - 13, axisY + .5); ctx.lineTo(w - 22, axisY + 5);
+  var oy = h * 0.16;
+  ctx.moveTo(oy + .5, h - 12); ctx.lineTo(oy + .5, 14);
+  ctx.moveTo(oy - 4, 22); ctx.lineTo(oy + .5, 13); ctx.lineTo(oy + 5, 22);
+  ctx.stroke();
+  ctx.fillStyle = dark ? "rgba(205,232,255,.55)" : "rgba(23,58,86,.5)";
+  ctx.font = "italic 14px Georgia, serif";
+  ctx.fillText("x", w - 26, axisY + 20);
+  ctx.fillText("y", oy + 9, 24);
+  /* secondary dashed curve */
+  ctx.strokeStyle = dark ? "rgba(79,209,217,.34)" : "rgba(14,124,134,.34)";
+  ctx.lineWidth = 1.6;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  for (var x2 = -10; x2 <= w + 10; x2 += step * 2){
+    var u2 = x2 / w;
+    var y2 = axisY - amp * 0.72 * Math.cos(u2 * Math.PI * 1.7 - phase * 0.6 + 0.6);
+    if (x2 === -10) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  /* travelling point */
+  var travel = fxPing(t, hero ? 11 : 15);
+  var xa = w * (hero ? 0.20 : 0.16), xb = w * (hero ? 0.88 : 0.90);
+  var xp = xa + (xb - xa) * travel.p, yp = f(xp);
+  /* integral area a..x under the curve */
+  if (xp > xa + 4){
+    var area = ctx.createLinearGradient(0, axisY - amp, 0, axisY);
+    area.addColorStop(0, dark ? "rgba(238,194,126,.30)" : "rgba(217,168,78,.34)");
+    area.addColorStop(1, dark ? "rgba(238,194,126,.03)" : "rgba(217,168,78,.04)");
+    ctx.fillStyle = area;
+    ctx.beginPath();
+    ctx.moveTo(xa, axisY);
+    for (var x3 = xa; x3 <= xp; x3 += step) ctx.lineTo(x3, f(x3));
+    ctx.lineTo(xp, axisY);
+    ctx.closePath();
+    ctx.fill();
+  }
+  /* main curve */
+  var grad = ctx.createLinearGradient(0, 0, w, 0);
+  if (dark){ grad.addColorStop(0, "#4fd1d9"); grad.addColorStop(0.55, "#9fd8c9"); grad.addColorStop(1, "#eec27e"); }
+  else { grad.addColorStop(0, "#0e7c86"); grad.addColorStop(0.55, "#7fae7a"); grad.addColorStop(1, "#c9963c"); }
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = hero ? 3.2 : 2.6;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath();
+  for (var x4 = -10; x4 <= w + 10; x4 += step){
+    if (x4 === -10) ctx.moveTo(x4, f(x4)); else ctx.lineTo(x4, f(x4));
+  }
+  ctx.stroke();
+  /* dashed drop line + axis ticks */
+  ctx.strokeStyle = dark ? "rgba(238,194,126,.55)" : "rgba(168,115,26,.55)";
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([4, 5]);
+  ctx.beginPath();
+  ctx.moveTo(xp, yp); ctx.lineTo(xp, axisY);
+  ctx.moveTo(xa, f(xa)); ctx.lineTo(xa, axisY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = dark ? "rgba(238,194,126,.9)" : "rgba(168,115,26,.95)";
+  ctx.font = "italic 14px Georgia, serif";
+  ctx.fillText("a", xa - 4, axisY + 20);
+  ctx.fillText("x", xp - 4, axisY + 20);
+  /* tangent (derivative) rotating with the point */
+  var m = fp(xp), inv = 1 / Math.sqrt(1 + m * m);
+  var half = hero ? 84 : 56;
+  var tx1 = xp - half * inv, ty1 = yp - half * m * inv;
+  var tx2 = xp + half * inv, ty2 = yp + half * m * inv;
+  ctx.strokeStyle = dark ? "rgba(79,209,217,.95)" : "rgba(14,124,134,.95)";
+  ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(tx1, ty1); ctx.lineTo(tx2, ty2); ctx.stroke();
+  ctx.fillStyle = dark ? "#4fd1d9" : "#0e7c86";
+  [[tx1, ty1], [tx2, ty2]].forEach(function(p){
+    ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, Math.PI * 2); ctx.fill();
+  });
+  /* trail of fading points behind the direction of travel */
+  for (var i = 7; i >= 1; i--){
+    var xt = xp - travel.dir * i * 15;
+    if (xt < 0 || xt > w) continue;
+    ctx.fillStyle = dark ? "rgba(238,194,126," + (0.30 * (1 - i / 8)) + ")"
+                         : "rgba(201,150,60," + (0.34 * (1 - i / 8)) + ")";
+    ctx.beginPath();
+    ctx.arc(xt, f(xt), 4.6 - i * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  /* glowing point (pre-rendered sprite, no shadowBlur) */
+  var key = dark ? "dark" : "light";
+  if (!fxGlow[key]) fxGlow[key] = fxGlowSprite(dark);
+  var glowSize = (hero ? 84 : 62) * (1 + 0.08 * Math.sin(t * 2.4));
+  ctx.drawImage(fxGlow[key], xp - glowSize / 2, yp - glowSize / 2, glowSize, glowSize);
+  ctx.beginPath(); ctx.arc(xp, yp, hero ? 7.5 : 6, 0, Math.PI * 2);
+  ctx.fillStyle = "#fffdf6"; ctx.fill();
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = dark ? "#eec27e" : "#c9963c"; ctx.stroke();
+  ctx.beginPath(); ctx.arc(xp, yp, 2.6, 0, Math.PI * 2);
+  ctx.fillStyle = dark ? "#d9a84e" : "#a8731a"; ctx.fill();
+  /* labels */
+  ctx.font = "italic " + (hero ? 16 : 14) + "px Georgia, serif";
+  ctx.fillStyle = dark ? "rgba(233,241,248,.85)" : "rgba(22,50,76,.78)";
+  var lx = w * 0.80;
+  ctx.fillText("y = f(x)", Math.min(lx, w - 78), Math.max(24, f(lx) - 20));
+  ctx.fillStyle = dark ? "rgba(79,209,217,.95)" : "rgba(14,124,134,.95)";
+  ctx.fillText("f′(x)", Math.max(8, Math.min(w - 44, tx2 + 8)), Math.max(20, ty2 - 8));
+  if (hero && xp - xa > 130){
+    ctx.fillStyle = dark ? "rgba(238,194,126,.9)" : "rgba(168,115,26,.92)";
+    ctx.font = "italic 15px Georgia, serif";
+    ctx.fillText("∫ f(x) dx", xa + (xp - xa) / 2 - 30, axisY - 14);
+  }
+  /* drifting formula glyphs, desktop hero only */
+  if (hero && w > 640){
+    ctx.fillStyle = dark ? "rgba(205,232,255,.16)" : "rgba(23,58,86,.15)";
+    var glyphs = [["∫", 0.60, 0.20, 44], ["lim", 0.40, 0.16, 24],
+                  ["π", 0.92, 0.30, 30], ["√", 0.30, 0.82, 30]];
+    glyphs.forEach(function(g, gi){
+      ctx.font = "italic " + g[3] + "px Georgia, serif";
+      ctx.fillText(g[0], w * g[1], h * g[2] + Math.sin(t * 0.5 + gi * 1.7) * 6);
+    });
+  }
+}
+function fxDrawMap(s, t){
+  if (!s.points || s.points.length < 2) return;
+  var seg = 1.25, total = seg * (s.points.length - 1) + 0.9;
+  var u = t % total, idx = Math.min(s.points.length - 2, Math.floor(u / seg));
+  var frac = (u - idx * seg) / seg;
+  var a = s.points[idx], b = s.points[idx + 1];
+  if (!a || !b){ fxMeasureMap(s); return; }
+  var p = frac < 0.72 ? fxEase(frac / 0.72) : 1;
+  var x = a.x + (b.x - a.x) * p, y = a.y + (b.y - a.y) * p;
+  var fade = u > total - 0.45 ? Math.max(0, (total - u) / 0.45)
+           : Math.min(1, u / 0.3);
+  s.dot.style.opacity = reduced ? 0 : fade.toFixed(2);
+  s.dot.style.transform = "translate(" + (x - 5.5) + "px," + (y - 5.5) + "px)";
+}
+function fxMountHome(){
+  var canvas = $(".hero canvas.hero-fx", view);
+  if (canvas && !canvas.dataset.fx){
+    canvas.dataset.fx = "1";
+    fxRegister({ kind: "hero", el: canvas, canvas: canvas,
+                 ctx: canvas.getContext("2d"), w: 0, h: 0 });
+  }
+  var chain = $(".map-chain", view);
+  if (chain && !chain.dataset.fx){
+    chain.dataset.fx = "1";
+    var dot = document.createElement("span");
+    dot.className = "map-flow"; dot.setAttribute("aria-hidden", "true");
+    chain.appendChild(dot);
+    fxRegister({ kind: "map", el: chain, dot: dot, points: null, w: 0, h: 0 });
+  }
+}
+function fxMountChapter(){
+  var title = $(".chapter-title", view);
+  if (!title || title.querySelector("canvas.ch-fx")) return;
+  var canvas = document.createElement("canvas");
+  canvas.className = "ch-fx"; canvas.setAttribute("aria-hidden", "true");
+  title.insertBefore(canvas, title.firstChild);
+  fxRegister({ kind: "chapter", el: canvas, canvas: canvas,
+               ctx: canvas.getContext("2d"), w: 0, h: 0 });
+}
+
 /* in-content links */
 view.addEventListener("click", function(e){
   var a = e.target.closest ? e.target.closest("[data-nav]") : null;
