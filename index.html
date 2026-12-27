@@ -637,6 +637,205 @@ html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{tra
   .section,.box{content-visibility:visible}
   body{background:#fff}
 }
+
+/* ================================================================
+   v2026.12.27-glass — visible liquid-glass overhaul.
+   Static gradients / edge highlights / inner shadows carry the
+   effect; animation stays transform+opacity only, blur only on
+   the small fixed chrome (desktop), none on mobile.
+   ================================================================ */
+
+/* ---- bottom tab bar: five equal cells, icon+label centred in
+   each cell, lens exactly the cell's width and centre.
+   (Lens left was 6px while tab offsetLeft already includes the
+   bar padding — that double offset pushed the lens off-centre.) */
+#tabbar{width:min(540px,calc(100vw - 24px));padding:6px;gap:2px}
+.tab{flex:1 1 0;min-width:0;padding:7px 0 6px;align-items:center;justify-content:center;
+  text-align:center;letter-spacing:.02em;color:#33506b}
+.tab svg{display:block;margin:0 auto;flex:none}
+.tab .tab-label{display:block;text-align:center;line-height:1.15}
+.tab.active{color:var(--navy);font-weight:700}
+[data-theme="dark"] .tab{color:#a9c0d6}
+[data-theme="dark"] .tab.active{color:#ffffff}
+#tabLens{left:0;top:6px;height:calc(100% - 12px)}
+#tabLens::after{content:"";position:absolute;left:9%;right:30%;top:1px;height:46%;
+  border-radius:999px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.18) 60%,rgba(255,255,255,0))}
+[data-theme="dark"] #tabLens::after{
+  background:linear-gradient(180deg,rgba(225,242,255,.42),rgba(225,242,255,.10) 60%,rgba(225,242,255,0))}
+
+/* ---- desktop chrome: deep tinted liquid glass, readable outline.
+   Blur+saturate over scrolling text; tint is blue-grey, not white,
+   so the capsule reads as glass against the pale page. ---- */
+@media (min-width:1081px){
+  .topbar,#tabbar,#toast{
+    background:linear-gradient(155deg,rgba(203,226,245,.78),rgba(158,194,227,.62) 55%,rgba(190,217,240,.72));
+    -webkit-backdrop-filter:blur(12px) saturate(1.65);backdrop-filter:blur(12px) saturate(1.65);
+    border:1px solid rgba(255,255,255,.78);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(23,58,86,.20),
+      inset 1px 0 0 rgba(255,255,255,.55),inset -1px 0 0 rgba(23,58,86,.10),
+      inset 0 -14px 22px -16px rgba(23,58,86,.35),
+      0 20px 40px -16px rgba(23,58,86,.50),0 5px 16px -7px rgba(23,58,86,.34)}
+  #sidebar{
+    background:linear-gradient(165deg,rgba(198,223,244,.80),rgba(156,192,226,.64) 58%,rgba(184,213,238,.74));
+    -webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
+    border:1px solid rgba(255,255,255,.72);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(23,58,86,.18),
+      inset -1px 0 0 rgba(255,255,255,.60),inset 1px 0 0 rgba(255,255,255,.45),
+      0 24px 48px -22px rgba(23,58,86,.55),0 6px 18px -8px rgba(23,58,86,.32)}
+  #sidebar::before{background:linear-gradient(168deg,rgba(255,255,255,.55),rgba(255,255,255,.16) 30%,rgba(255,255,255,.04) 50%,transparent 64%),
+    radial-gradient(120% 42% at 18% -6%,rgba(255,255,255,.50),transparent 60%)}
+  #sidebar::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.30) 60%,rgba(255,255,255,.72))}
+  #tabLens{background:linear-gradient(155deg,rgba(255,255,255,.99),rgba(226,238,250,.92) 58%,rgba(245,231,196,.88));
+    border:1px solid rgba(255,255,255,.98);
+    box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(176,125,43,.30),
+      inset 0 -12px 18px -12px rgba(217,168,78,.45),0 10px 22px -12px rgba(23,58,86,.55)}
+  #tocLens{box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(176,125,43,.30),
+    inset 0 -12px 18px -12px rgba(217,168,78,.45),0 10px 22px -12px rgba(23,58,86,.50)}
+  /* night: deep blue glass, bright top edge, refraction side light */
+  [data-theme="dark"] .topbar,[data-theme="dark"] #tabbar,[data-theme="dark"] #toast{
+    background:linear-gradient(155deg,rgba(56,84,118,.78),rgba(26,41,63,.70) 55%,rgba(42,66,96,.74));
+    border:1px solid rgba(190,215,240,.38);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.45),
+      inset 1px 0 0 rgba(190,215,240,.20),inset -1px 0 0 rgba(0,0,0,.30),
+      inset 0 -14px 22px -16px rgba(0,0,0,.55),
+      0 22px 44px -16px rgba(0,0,0,.75),0 6px 18px -8px rgba(0,0,0,.55)}
+  [data-theme="dark"] #sidebar{
+    background:linear-gradient(165deg,rgba(48,74,106,.82),rgba(22,36,56,.76) 58%,rgba(34,54,80,.80));
+    border:1px solid rgba(190,215,240,.34);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.40),inset 0 -1px 0 rgba(0,0,0,.45),
+      inset -1px 0 0 rgba(190,220,255,.30),inset 1px 0 0 rgba(190,215,240,.16),
+      0 26px 52px -22px rgba(0,0,0,.80),0 8px 20px -8px rgba(0,0,0,.55)}
+  [data-theme="dark"] #sidebar::before{background:linear-gradient(168deg,rgba(190,220,255,.20),rgba(190,220,255,.07) 32%,rgba(190,220,255,.02) 52%,transparent 66%),
+    radial-gradient(120% 44% at 18% -6%,rgba(160,205,255,.22),transparent 62%)}
+  [data-theme="dark"] #sidebar::after{background:linear-gradient(90deg,transparent,rgba(190,220,255,.14) 58%,rgba(205,232,255,.42))}
+  [data-theme="dark"] #tabLens,[data-theme="dark"] #tocLens{
+    background:linear-gradient(155deg,rgba(150,192,234,.38),rgba(150,192,234,.18) 52%,rgba(217,168,78,.24));
+    border:1px solid rgba(210,232,255,.52);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 -1px 0 rgba(0,0,0,.35),
+      inset 0 -14px 20px -14px rgba(217,168,78,.40),
+      0 10px 24px -10px rgba(90,160,230,.45),0 8px 18px -12px rgba(0,0,0,.70)}
+  html.low-power .topbar,html.low-power #tabbar,html.low-power #toast,html.low-power #sidebar{
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+/* ---- cover: deep ink-navy panel in both themes, gold rule,
+   formula watermark, liquid-glass card for lead + actions ---- */
+main .hero{
+  background-color:#0b1626!important;
+  background-image:radial-gradient(90% 80% at 92% -14%,rgba(217,168,78,.28),transparent 55%),
+    radial-gradient(80% 75% at -12% 114%,rgba(20,150,160,.22),transparent 55%),
+    linear-gradient(160deg,#1a2f47,#0b1626 58%,#102238)!important;
+  color:#e9f1f8;border:1px solid rgba(217,168,78,.42);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(0,0,0,.55),
+    inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(0,0,0,.35),
+    0 34px 64px -30px rgba(6,16,30,.70)}
+.hero::before{background:linear-gradient(168deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 32%,rgba(255,255,255,.01) 50%,transparent 62%)}
+.hero-watermark{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  font-family:Georgia,"Times New Roman",serif;font-style:italic;color:rgba(233,241,248,.06)}
+.hero-watermark span{position:absolute;line-height:1}
+.hero-watermark span:nth-child(1){right:3%;top:-34px;font-size:238px}
+.hero-watermark span:nth-child(2){right:24%;top:40%;font-size:42px;letter-spacing:.04em}
+.hero-watermark span:nth-child(3){right:7%;bottom:4%;font-size:92px}
+.hero-watermark span:nth-child(4){left:47%;top:6%;font-size:52px}
+.hero-eyebrow{color:#e8bd6d}
+.hero-meta{color:#93a9be}
+.hero h1{color:#f6f0df}
+.hero h1 .gold{color:#e0b264}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .hero h1 .gold{background:linear-gradient(92deg,#f0cd8a,#c9963c 55%,#e8bd6d);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+}
+.hero-rule{height:1px;margin:26px 0 0;
+  background:linear-gradient(90deg,rgba(217,168,78,.90),rgba(217,168,78,.28) 45%,transparent)}
+.hero-card{margin-top:22px;padding:22px 24px;border-radius:20px;
+  background:linear-gradient(155deg,rgba(255,255,255,.11),rgba(255,255,255,.045) 55%,rgba(217,168,78,.07));
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.38),
+    inset 1px 0 0 rgba(255,255,255,.10),inset 0 -16px 26px -20px rgba(0,0,0,.65)}
+#view .hero .hero-card p.lead{margin:0;color:#d7e5f1!important}
+.hero-card .hero-actions{margin-top:20px}
+.hero .hero-link{color:#eef4fa;
+  background:linear-gradient(155deg,rgba(255,255,255,.15),rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.30)}
+#view .hero p.fine{color:#9db4c9!important;border-top:1px solid rgba(255,255,255,.15)}
+
+/* ---- mobile: drawer truly opaque (no text through it, ever),
+   night drawer as deep liquid glass by static gradients;
+   darker scrim so nothing behind is legible either ---- */
+@media (max-width:1080px){
+  #sidebar{opacity:1!important;isolation:isolate;
+    background-color:rgb(240,247,252)!important;
+    background-image:radial-gradient(110% 46% at 16% -8%,rgba(255,255,255,.95),transparent 60%),
+      linear-gradient(162deg,rgb(255,255,255),rgb(234,243,250) 52%,rgb(214,231,245))!important;
+    border-right:1px solid rgba(23,58,86,.18);
+    box-shadow:inset 0 1px 0 #fff,inset -1px 0 0 rgba(255,255,255,.85),
+      24px 0 48px -18px rgba(10,25,42,.45)}
+  [data-theme="dark"] #sidebar{
+    background-color:rgb(18,30,48)!important;
+    background-image:radial-gradient(110% 46% at 16% -8%,rgba(140,190,240,.30),transparent 62%),
+      radial-gradient(90% 60% at 108% 112%,rgba(217,168,78,.16),transparent 60%),
+      linear-gradient(162deg,rgb(44,68,98),rgb(21,34,53) 54%,rgb(29,47,72))!important;
+    border-right:1px solid rgba(190,220,255,.42);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset -1px 0 0 rgba(205,232,255,.38),
+      24px 0 52px -16px rgba(0,0,0,.75)}
+  #sidebar::before{opacity:1;
+    background:linear-gradient(168deg,rgba(255,255,255,.65),rgba(255,255,255,.18) 30%,rgba(255,255,255,.03) 52%,transparent 66%)}
+  [data-theme="dark"] #sidebar::before{
+    background:linear-gradient(168deg,rgba(205,232,255,.24),rgba(205,232,255,.08) 32%,rgba(205,232,255,.02) 54%,transparent 68%)}
+  #sidebar::after{opacity:1;width:18px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.45) 62%,rgba(255,255,255,.92))}
+  [data-theme="dark"] #sidebar::after{
+    background:linear-gradient(90deg,transparent,rgba(190,220,255,.18) 58%,rgba(215,238,255,.55))}
+  #scrim{background:rgba(7,15,26,.56)}
+  /* chrome capsules: solid but visibly tinted, clear outline */
+  .topbar,#tabbar,#toast{
+    background-image:linear-gradient(155deg,rgb(255,255,255),rgb(222,236,248))!important;
+    border:1px solid rgba(23,58,86,.16);
+    box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(23,58,86,.14),
+      0 16px 34px -16px rgba(23,58,86,.45),0 4px 14px -6px rgba(23,58,86,.28)}
+  [data-theme="dark"] .topbar,[data-theme="dark"] #tabbar,[data-theme="dark"] #toast{
+    background-image:linear-gradient(155deg,rgb(46,70,100),rgb(22,36,56))!important;
+    border:1px solid rgba(190,220,255,.40);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.40),inset 0 -1px 0 rgba(0,0,0,.45),
+      0 18px 38px -16px rgba(0,0,0,.75),0 5px 16px -7px rgba(0,0,0,.55)}
+  #tabbar{width:min(86vw,340px);max-width:min(86vw,340px);height:58px;padding:5px;gap:2px}
+  .tab{padding:6px 0 5px;font-size:11px;min-height:48px}
+  #tabLens{left:0;top:5px;height:calc(100% - 10px)}
+  #tabLens{background-image:linear-gradient(155deg,rgb(255,255,255),rgb(224,237,249) 58%,rgb(246,232,198));
+    border:1px solid rgba(255,255,255,.98);
+    box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(176,125,43,.30),
+      inset 0 -12px 18px -12px rgba(217,168,78,.45),0 10px 22px -12px rgba(23,58,86,.50)}
+  [data-theme="dark"] #tabLens{
+    background-image:linear-gradient(155deg,rgb(74,104,142),rgb(52,76,108) 55%,rgb(84,74,56));
+    border:1px solid rgba(215,238,255,.58);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.52),inset 0 -1px 0 rgba(0,0,0,.38),
+      0 10px 24px -10px rgba(90,160,230,.50)}
+  #tocLens{background-image:linear-gradient(158deg,rgb(255,255,255),rgb(246,236,212));
+    box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(176,125,43,.30),
+      inset 0 -12px 18px -12px rgba(217,168,78,.45),0 10px 22px -12px rgba(23,58,86,.45)}
+  [data-theme="dark"] #tocLens{
+    background-image:linear-gradient(158deg,rgb(72,102,140),rgb(54,78,110) 55%,rgb(86,76,58));
+    border:1px solid rgba(215,238,255,.55);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.52),inset 0 -1px 0 rgba(0,0,0,.38),
+      inset 0 -14px 20px -14px rgba(217,168,78,.42),
+      0 10px 24px -10px rgba(90,160,230,.48)}
+  /* no content-visibility tile ghosting on mobile chapter swaps */
+  .section{content-visibility:visible}
+  main .hero{padding:26px 20px 22px}
+  .hero-card{padding:18px}
+  .hero-watermark span:nth-child(1){font-size:168px;top:-22px}
+  .hero-watermark span:nth-child(2){display:none}
+  .hero-watermark span:nth-child(3){font-size:64px}
+  .hero-watermark span:nth-child(4){display:none}
+}
+@media print{
+  main .hero{background:#fff!important;color:#16324c;border:1px solid #ccc;box-shadow:none}
+  .hero h1{color:#173a56}.hero h1 .gold{color:#b07d2b;background:none}
+  #view .hero .hero-card p.lead{color:#43596e!important}#view .hero p.fine{color:#7c8fa3!important}
+  .hero-watermark{display:none}
+}
 </style>
 </head>
 <body>
@@ -672,11 +871,11 @@ html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{tra
 </aside>
 <div id="scrim"></div>
 
-<main><div class="wrap"><div id="view"><section class="hero glass" data-static-home><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div><p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>花两分钟扫一遍“考点速览”和“核心公式”，先知道这一节允许用什么、题目在考什么。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">颜色只是导航，内容都要读。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-cover</span></p></div><div id="pager"></div></div></main>
+<main><div class="wrap"><div id="view"><section class="hero glass" data-static-home><div class="hero-watermark" aria-hidden="true"><span>∫</span><span>lim</span><span>Σ</span><span>∂</span></div><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div></div><p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>花两分钟扫一遍“考点速览”和“核心公式”，先知道这一节允许用什么、题目在考什么。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">颜色只是导航，内容都要读。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-glass</span></p></div><div id="pager"></div></div></main>
 
 <nav id="tabbar" class="glass" aria-label="快捷导航">
   <div id="tabLens"></div>
-  <button class="tab active" aria-label="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>首页</button><button class="tab" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>目录</button><button class="tab" aria-label="公式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5H8l6 7-6 7h10"/></svg>公式</button><button class="tab" aria-label="易错"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 20h18z"/><path d="M12 10v4M12 17.2v.3"/></svg>易错</button><button class="tab" aria-label="方法"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>方法</button>
+  <button class="tab active" aria-label="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg><span class="tab-label">首页</span></button><button class="tab" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="tab-label">目录</span></button><button class="tab" aria-label="公式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5H8l6 7-6 7h10"/></svg><span class="tab-label">公式</span></button><button class="tab" aria-label="易错"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 20h18z"/><path d="M12 10v4M12 17.2v.3"/></svg><span class="tab-label">易错</span></button><button class="tab" aria-label="方法"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span class="tab-label">方法</span></button>
 </nav>
 <div id="toast" class="glass" role="status"></div>
 <script>
@@ -1533,13 +1732,15 @@ function renderHome(){
   }).join("");
   view.innerHTML =
     '<section class="hero glass" data-static-home>' +
+      '<div class="hero-watermark" aria-hidden="true"><span>∫</span><span>lim</span><span>Σ</span><span>∂</span></div>' +
       '<div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span>' +
       '<span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div>' +
       '<h1>高等数学<span class="gold">上册解题技巧大全</span></h1>' +
+      '<div class="hero-rule" aria-hidden="true"></div><div class="hero-card">' +
       '<p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p>' +
       '<div class="hero-actions">' +
       '<button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button>' +
-      '<button class="hero-link pressable" id="tocBtn">全书目录</button></div>' +
+      '<button class="hero-link pressable" id="tocBtn">全书目录</button></div></div>' +
       '<p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p>' +
     '</section>' +
     '<section class="panel glass spec"><h2>怎么用这份资料</h2>' +
@@ -1558,7 +1759,7 @@ function renderHome(){
     '<section class="panel glass" id="contentsPanel"><h2>全书目录</h2>' +
       '<p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p>' +
       '<div class="ch-grid">' + cards + '</div></section>' +
-    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-cover</span></p>';
+    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-glass</span></p>';
   pager.innerHTML = "";
   bindHome();
 }
@@ -1703,7 +1904,9 @@ function renderChapter(idx, secId, token){
     var nodes = parsedChapters.get(idx);
     if (nodes) parsedChapters.delete(idx);
     else nodes = parseChapterNodes(res[1]);
-    view.innerHTML = ""; pager.innerHTML = "";
+    /* atomic swap below: old chapter stays fully painted until the new
+       first chunk is built detached, then one replaceChildren — no
+       empty/partial frame, no new-over-old double layer */
     /* First paint = everything up to the target section (off-screen parts
        stay content-visibility-skipped, so their formulas never lay out);
        the remaining sections append one per idle slice after the switch. */
@@ -1719,7 +1922,11 @@ function renderChapter(idx, secId, token){
       while (i < end) frag.appendChild(nodes[i++]);
       view.appendChild(frag);
     }
-    appendUpTo(first);
+    var firstFrag = document.createDocumentFragment();
+    while (i < first) firstFrag.appendChild(nodes[i++]);
+    if (view.replaceChildren) view.replaceChildren(firstFrag);
+    else { view.innerHTML = ""; view.appendChild(firstFrag); }
+    if (pager.replaceChildren) pager.replaceChildren(); else pager.innerHTML = "";
     renderPager(idx); setupSpy(true);
     if (secId && document.getElementById(secId)){
       var btn = secBtns[secId];
@@ -1786,7 +1993,7 @@ if (tabEls.length !== TABS.length){
   TABS.forEach(function(t){
     var b = document.createElement("button"); b.className = "tab";
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
-      'stroke-linecap="round" stroke-linejoin="round">' + t.icon + "</svg>" + t.label;
+      'stroke-linecap="round" stroke-linejoin="round">' + t.icon + '</svg><span class="tab-label">' + t.label + "</span>";
     b.setAttribute("aria-label", t.label);
     tabbar.appendChild(b); tabEls.push(b);
   });
