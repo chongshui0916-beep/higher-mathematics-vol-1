@@ -954,7 +954,7 @@ main .hero{box-shadow:0 34px 64px -30px rgba(6,16,30,.70)}
   #themeVeil{display:none!important}
 }
 
-/* v2026.12.27-content — sidebar hierarchy, section entry strip, home map.
+/* v2026.12.27-redesign — sidebar hierarchy, section entry strip, home map.
    Layout/type only; no new motion, no sheen/glow. */
 .side-head{padding:18px 18px 10px}
 .side-head .kicker{letter-spacing:.34em}
@@ -1013,6 +1013,201 @@ main .hero{box-shadow:0 34px 64px -30px rgba(6,16,30,.70)}
   .pri{padding:2px 8px}
   .signal{padding:10px 12px;font-size:13px}
 }
+
+/* ================================================================
+   v2026.12.27-redesign — 「坐标纸上的数学出版物」
+   择优吸收：Hallmark 反AI味（删眉题堆叠/渐变字/徽章chips/光球）、
+   Taste 以学习任务为先、Jakub 排版/触控/对比度、Diagram Design
+   编辑式图解（无阴影、节点+连线）。弃 Scroll World/Frontend
+   Slides/Cloner/Stitch/UI-UX Pro Max（与 Taste 标准冲突）。
+   母题：坐标网格+函数曲线+公式排版；墨蓝+纸白+金一支强调色，
+   深色=黑板。全部静态 CSS/SVG，零新动画/监听/图层；动效与换肤
+   沿用 v2026.12.27-theme 基线，手机实色无 blur 不变。
+   ================================================================ */
+:root{
+  --ink:#1c2f42; --ink2:#46586a; --ink3:#6d7f90;
+  --gold:#96690f; --gold2:#c9963c; --navy:#173a56; --teal:#96690f;
+  --bg:#eef1f3;
+  --paper:#fbfcfc; --line:rgba(23,58,86,.16); --line2:rgba(23,58,86,.30);
+  --glass-bg:var(--paper); --glass-brd:var(--line);
+  --card:#f4f7f8; --card-brd:var(--line);
+  --shadow:0 1px 2px rgba(23,58,86,.05),0 10px 24px -18px rgba(23,58,86,.28);
+}
+[data-theme="dark"]{
+  --ink:#e7edf2; --ink2:#b4c2cf; --ink3:#8b9dab;
+  --gold:#e0b264; --gold2:#e8bd6d; --navy:#eef3f7; --teal:#e0b264;
+  --bg:#0d141c;
+  --paper:#141e29; --line:rgba(190,215,240,.16); --line2:rgba(190,215,240,.34);
+  --glass-bg:var(--paper); --glass-brd:var(--line);
+  --card:#1a2634; --card-brd:var(--line);
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 26px -18px rgba(0,0,0,.7);
+}
+/* backdrop: graph paper only — colour pools deleted */
+.bg::before{display:none}
+.bg::after{opacity:1;
+  background-image:linear-gradient(rgba(23,58,86,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(23,58,86,.05) 1px,transparent 1px);
+  background-size:28px 28px;
+  -webkit-mask-image:none;mask-image:none}
+[data-theme="dark"] .bg::after{
+  background-image:linear-gradient(rgba(220,235,248,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(220,235,248,.045) 1px,transparent 1px)}
+/* surfaces: flat paper, hairline rules, one small shadow */
+.glass{background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow)}
+.panel{border-radius:16px;margin-top:22px}
+.panel h2{font-size:clamp(22px,3vw,27px);padding-bottom:12px;border-bottom:2px solid var(--navy)}
+[data-theme="dark"] .panel h2{border-bottom-color:var(--gold2)}
+.panel .desc{margin-top:12px;line-height:1.75}
+/* ---- cover: coordinate paper + function curve + type ---- */
+main .hero{border-radius:16px;background-color:var(--paper)!important;
+  background-image:linear-gradient(rgba(23,58,86,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(23,58,86,.055) 1px,transparent 1px)!important;
+  background-size:28px 28px!important;
+  color:var(--ink);border:1px solid var(--line2);box-shadow:var(--shadow);
+  padding:clamp(34px,5vw,56px) clamp(26px,5vw,56px) clamp(30px,4.5vw,46px)}
+[data-theme="dark"] main .hero{background-color:#101a25!important;
+  background-image:linear-gradient(rgba(220,235,248,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(220,235,248,.05) 1px,transparent 1px)!important;
+  border-color:var(--line2)}
+.hero-curve{position:absolute;right:6px;top:50%;translate:0 -50%;
+  width:min(520px,56%);height:auto;z-index:0;pointer-events:none}
+.hc-grid path{stroke:rgba(23,58,86,.10);stroke-width:1;fill:none}
+.hc-axis{stroke:rgba(23,58,86,.24);stroke-width:1.4;fill:none}
+.hc-sine{stroke:var(--gold2);stroke-width:2.6;fill:none;stroke-linecap:round}
+.hc-para{stroke:rgba(23,58,86,.45);stroke-width:1.6;fill:none;stroke-dasharray:5 5}
+.hc-dot{fill:var(--paper);stroke:var(--gold);stroke-width:2.2}
+.hc-lab{font-family:Georgia,"Times New Roman",serif;font-style:italic;
+  font-size:17px;fill:var(--ink2)}
+[data-theme="dark"] .hc-grid path{stroke:rgba(220,235,248,.09)}
+[data-theme="dark"] .hc-axis{stroke:rgba(220,235,248,.40)}
+[data-theme="dark"] .hc-para{stroke:rgba(220,235,248,.45)}
+[data-theme="dark"] .hc-dot{fill:#101a25}
+.hero-top{border-bottom:1px solid var(--line2);padding-bottom:14px}
+.hero-eyebrow{color:var(--ink2);letter-spacing:.14em;font-size:12.5px;font-weight:600}
+.hero-meta{color:var(--ink2);letter-spacing:.04em}
+.hero h1{color:var(--navy);font-size:clamp(42px,6.6vw,68px);letter-spacing:.01em}
+.hero h1 .gold{background:none;-webkit-background-clip:initial;background-clip:initial;
+  color:var(--gold);font-size:.72em}
+.hero-rule{background:var(--gold2);height:2px;width:72px;margin-top:28px}
+.hero-card{margin-top:20px;padding:0;background:none;border:0;box-shadow:none;max-width:30em}
+#view .hero .hero-card p.lead{color:var(--ink2)!important;line-height:1.8}
+.cta{border-radius:10px;color:#fbfcfc;background:var(--navy);
+  border:1px solid var(--navy);box-shadow:none;padding:13px 26px}
+[data-theme="dark"] .cta{background:var(--gold2);border-color:var(--gold2);color:#241a05}
+.hero .hero-link{border-radius:10px;color:var(--navy);background:none;
+  border:1px solid var(--line2);box-shadow:none;padding:12px 22px}
+#view .hero p.fine{color:var(--ink3)!important;border-top:1px solid var(--line)}
+/* ---- home map: editorial node chain (Diagram) + detail rows ---- */
+.map-chain{display:flex;align-items:flex-start;gap:2px;margin:6px 0 20px;
+  padding:18px 6px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.map-node{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;
+  gap:8px;padding:6px 2px;border-radius:10px;min-height:44px}
+.mn-num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  font-family:Georgia,serif;font-size:17px;font-weight:700;color:var(--navy);
+  border:1.6px solid var(--navy);background:var(--paper)}
+[data-theme="dark"] .mn-num{color:var(--gold2);border-color:var(--gold2)}
+.mn-name{font-size:13px;font-weight:600;color:var(--ink);line-height:1.35;text-align:center}
+.mn-arrow{flex:none;align-self:center;margin-top:-26px;color:var(--gold);
+  font-size:15px;font-weight:700}
+.map-row{border-radius:8px}
+.map-num{background:none;border:0;color:var(--gold);font-size:17px;min-width:30px}
+.pri{border:0;background:none;padding:2px 0;font-size:12.5px}
+.pri::before{content:"●";font-size:8px;margin-right:5px;vertical-align:2px}
+.pri-must{color:#a93226}.pri-often{color:var(--ink2)}
+[data-theme="dark"] .pri-must{color:#ff9d9d}
+.map-note{background:none;border:0;border-top:1px dashed var(--line2);
+  border-radius:0;padding:14px 2px 0}
+/* ---- steps / legend / chapter cards: rules, not samey cards ---- */
+.step{background:none;border:0;border-top:2px solid var(--navy);
+  border-radius:0;padding:16px 4px 4px;box-shadow:none}
+[data-theme="dark"] .step{border-top-color:var(--gold2)}
+.step .no{font-size:19px;font-style:italic}
+.legend .item{background:none;border:1px solid var(--line);border-radius:10px;box-shadow:none}
+.legend .glyph-badge{border-radius:6px;box-shadow:none}
+.note{background:none;border:1px dashed var(--line2);border-radius:10px}
+.ch-card{border-radius:12px;box-shadow:none}
+.ch-card .num{font-style:italic}
+.ch-card .go{color:var(--gold)}
+/* ---- chapter pages: publication head + calm body ---- */
+.chapter-title{position:relative;margin:10px 0 26px;padding-bottom:20px;
+  border-bottom:3px double var(--line2)}
+.chapter-title{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 90'%3E%3Cpath d='M4 62h232M120 6v78' stroke='%23173a56' stroke-opacity='.22'/%3E%3Cpath d='M4 62 C34 18 58 18 84 62 S134 104 160 62 S210 24 236 44' fill='none' stroke='%23c9963c' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='84' cy='62' r='3.4' fill='%23fbfcfc' stroke='%2396690f' stroke-width='1.8'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 4px bottom 10px;
+  background-size:230px auto}
+[data-theme="dark"] .chapter-title{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 90'%3E%3Cpath d='M4 62h232M120 6v78' stroke='%23dcebf8' stroke-opacity='.25'/%3E%3Cpath d='M4 62 C34 18 58 18 84 62 S134 104 160 62 S210 24 236 44' fill='none' stroke='%23e0b264' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='84' cy='62' r='3.4' fill='%230d141c' stroke='%23e0b264' stroke-width='1.8'/%3E%3C/svg%3E")}
+.chapter-title .ch-label{letter-spacing:.18em;color:var(--gold)}
+#view blockquote{border-radius:12px;background:var(--card);
+  border:1px solid var(--line);box-shadow:none;line-height:1.8}
+.section>h2{margin-top:46px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.section>h2 .sec-no{font-family:Georgia,serif;font-style:italic;
+  letter-spacing:.06em;font-size:15px;color:var(--gold)}
+#view p{line-height:1.8}
+.box{border-radius:12px;box-shadow:none;
+  background:color-mix(in srgb,var(--c) 5%,var(--paper));
+  border:1px solid color-mix(in srgb,var(--c) 24%,transparent)}
+[data-theme="dark"] .box{background:color-mix(in srgb,var(--c) 14%,var(--paper))}
+.box-title{background:none;box-shadow:none;padding:0;border-radius:0;
+  letter-spacing:.12em;color:var(--c)}
+.box-title::before{content:"";width:8px;height:8px;flex:none;background:var(--c)}
+[data-theme="dark"] .box-title{color:color-mix(in srgb,var(--c) 45%,#fff)}
+.box-body{line-height:1.8}
+.math-block{border-radius:10px;background:var(--card);box-shadow:none}
+.table-scroll{border-radius:10px;background:var(--paper)}
+.signal{background:none;border:0;border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);border-radius:0;padding:11px 2px}
+.signal-tag{background:none;color:var(--gold);padding:0;letter-spacing:.12em}
+[data-theme="dark"] .signal-tag{color:var(--gold2)}
+.pager-btn{border-radius:12px;box-shadow:none}
+/* ---- chrome: same geometry/lens, paper-ink finish ---- */
+.topbar,#tabbar,#toast{border:1px solid var(--line2)}
+#sidebar{border:1px solid var(--line2)}
+.side-head .kicker{letter-spacing:.18em;color:var(--gold)}
+.toc-num{background:none;border:1px solid var(--line2);border-radius:6px}
+.toc-ch.open .toc-num{background:color-mix(in srgb,var(--gold2) 18%,transparent)}
+.search input{border-radius:10px;box-shadow:none}
+.icon-btn{box-shadow:none}
+#tabLens,#tocLens{box-shadow:none}
+@media (min-width:1081px){
+  .topbar,#tabbar,#toast,#sidebar{
+    background:color-mix(in srgb,var(--paper) 82%,transparent)}
+}
+@media (max-width:1080px){
+  /* mobile stays solid (alpha 1), no blur — unchanged red line */
+  main .glass{background-color:var(--paper)!important;background-image:none!important;
+    box-shadow:var(--shadow)}
+  main .hero{background-color:var(--paper)!important;
+    background-image:linear-gradient(rgba(23,58,86,.05) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(23,58,86,.05) 1px,transparent 1px)!important;
+    background-size:24px 24px!important}
+  [data-theme="dark"] main .hero{background-color:#101a25!important;
+    background-image:linear-gradient(rgba(220,235,248,.045) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(220,235,248,.045) 1px,transparent 1px)!important}
+  .box{background-color:var(--paper)!important;
+    background-image:none!important}
+  .step,.legend .item,.math-block,.table-scroll,#view blockquote,
+  .icon-btn,.switch,.search input{background-color:var(--card)}
+  .hero-curve{width:88%;right:0;opacity:.38}
+  .bg::after{background-size:24px 24px}
+}
+@media (max-width:640px){
+  main .hero{border-radius:14px;padding:26px 20px 24px}
+  .hero h1{font-size:36px}
+  .panel{border-radius:14px;padding:22px 18px}
+  .map-chain{flex-direction:column;align-items:stretch;gap:0;padding:10px 2px}
+  .map-node{flex-direction:row;justify-content:flex-start;gap:12px;
+    padding:5px 6px;min-height:48px;text-align:left}
+  .mn-num{width:32px;height:32px;font-size:15px;flex:none}
+  .mn-name{font-size:14.5px;text-align:left}
+  .mn-arrow{align-self:flex-start;margin:0 0 0 20px;transform:rotate(90deg);
+    font-size:13px;line-height:1.2}
+  .chapter-title{background-size:150px auto}
+  .section>h2{margin-top:36px}
+}
+@media print{
+  main .hero{background:#fff!important}
+  .hero-curve{display:none}
+  .hero h1{color:#173a56}.hero h1 .gold{color:#96690f}
+}
 </style>
 </head>
 <body>
@@ -1050,7 +1245,7 @@ main .hero{box-shadow:0 34px 64px -30px rgba(6,16,30,.70)}
 </aside>
 <div id="scrim"></div>
 
-<main><div class="wrap"><div id="view"><section class="hero glass" data-static-home><div class="hero-watermark" aria-hidden="true"><span>∫</span><span>lim</span><span>Σ</span><span>∂</span></div><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div></div><p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p></section><section class="panel glass spec"><h2>全书地图与复习优先级</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。点任意一行进入该章。</p><div class="map-list"><button class="map-row pressable" data-ch="0"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="1"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="2"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="3"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="4"><span class="map-num">05</span><span class="map-main"><b>定积分</b><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="5"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span></button><button class="map-row pressable" data-ch="6"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span></button></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-content</span></p></div><div id="pager"></div></div></main>
+<main><div class="wrap"><div id="view"><section class="hero glass" data-static-home><svg class="hero-curve" viewBox="0 0 560 300" aria-hidden="true" focusable="false"><g class="hc-grid"><path d="M40 20v260M100 20v260M160 20v260M220 20v260M280 20v260M340 20v260M400 20v260M460 20v260M520 20v260M20 60h520M20 110h520M20 160h520M20 210h520M20 260h520"/></g><path class="hc-axis" d="M20 210h520M280 20v260"/><path class="hc-sine" d="M20 210 C70 110 120 110 170 210 S270 310 320 210 S420 110 470 210 S530 290 545 235"/><path class="hc-para" d="M330 275 C390 275 430 190 455 60"/><circle class="hc-dot" cx="170" cy="210" r="5"/><circle class="hc-dot" cx="320" cy="210" r="5"/><text class="hc-lab" x="428" y="52">y = f(x)</text><text class="hc-lab" x="176" y="118">lim</text><text class="hc-lab" x="352" y="262">∫ f(x) dx</text></svg><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div></div><p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p></section><section class="panel glass spec"><h2>全书地图与复习优先级</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。点任意一行进入该章。</p><div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div><div class="map-list"><button class="map-row pressable" data-ch="0"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="1"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="2"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="3"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="4"><span class="map-num">05</span><span class="map-main"><b>定积分</b><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="5"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span></button><button class="map-row pressable" data-ch="6"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span></button></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-redesign</span></p></div><div id="pager"></div></div></main>
 
 <nav id="tabbar" class="glass" aria-label="快捷导航">
   <div id="tabLens"></div>
@@ -1919,7 +2114,7 @@ function bindHome(){
       if (el) el.scrollIntoView({ behavior: (reduced || mobileMQ.matches) ? "auto" : "smooth" });
     });
   }
-  $$(".map-row", view).forEach(function(row){
+  $$(".map-row, .map-node", view).forEach(function(row){
     if (row.dataset.bound) return;
     row.dataset.bound = "1";
     var i = +row.dataset.ch;
@@ -1945,6 +2140,7 @@ function mapPanel(){
   }).join("");
   return '<section class="panel glass spec"><h2>全书地图与复习优先级</h2>' +
     '<p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。点任意一行进入该章。</p>' +
+    '<div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div>' +
     '<div class="map-list">' + rows + '</div>' +
     '<div class="map-note">' + MAP_NOTE + '</div></section>';
 }
@@ -1962,7 +2158,7 @@ function renderHome(){
   }).join("");
   view.innerHTML =
     '<section class="hero glass" data-static-home>' +
-      '<div class="hero-watermark" aria-hidden="true"><span>∫</span><span>lim</span><span>Σ</span><span>∂</span></div>' +
+      '<svg class="hero-curve" viewBox="0 0 560 300" aria-hidden="true" focusable="false"><g class="hc-grid"><path d="M40 20v260M100 20v260M160 20v260M220 20v260M280 20v260M340 20v260M400 20v260M460 20v260M520 20v260M20 60h520M20 110h520M20 160h520M20 210h520M20 260h520"/></g><path class="hc-axis" d="M20 210h520M280 20v260"/><path class="hc-sine" d="M20 210 C70 110 120 110 170 210 S270 310 320 210 S420 110 470 210 S530 290 545 235"/><path class="hc-para" d="M330 275 C390 275 430 190 455 60"/><circle class="hc-dot" cx="170" cy="210" r="5"/><circle class="hc-dot" cx="320" cy="210" r="5"/><text class="hc-lab" x="428" y="52">y = f(x)</text><text class="hc-lab" x="176" y="118">lim</text><text class="hc-lab" x="352" y="262">∫ f(x) dx</text></svg>' +
       '<div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span>' +
       '<span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div>' +
       '<h1>高等数学<span class="gold">上册解题技巧大全</span></h1>' +
@@ -1989,7 +2185,7 @@ function renderHome(){
     '<section class="panel glass" id="contentsPanel"><h2>全书目录</h2>' +
       '<p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p>' +
       '<div class="ch-grid">' + cards + '</div></section>' +
-    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-content</span></p>';
+    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-redesign</span></p>';
   pager.innerHTML = "";
   bindHome();
   armRise();
