@@ -559,7 +559,7 @@ html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{tra
   .tab svg{width:20px;height:20px}
   #tabLens{top:5px;left:5px;width:calc((100% - 18px)/5);height:calc(100% - 10px);border-radius:999px}
   #toast{bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  main{padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  main{padding-bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
 /* ---------- phone type scale + block sizing ----------
    Title 36 / chapter 28 / section 22 / panel 23 / body 15 (lh 1.85) /
@@ -1644,6 +1644,100 @@ main .hero{border-radius:30px;overflow:hidden;isolation:isolate;
   main .hero,.chapter-title{background:#fff!important;box-shadow:none}
   .hero h1{color:#173a56}.hero h1 .gold{color:#a8731a;background:none}
 }
+
+/* ================================================================
+   v2026.12.27-hero — 全覆盖无缝沉浸封面 + 60fps 分层动画。
+   首页首屏整视口边到边：函数图背景铺满屏幕并延伸到顶栏/底栏/
+   侧栏之下，玻璃 chrome 悬浮其上；底部渐隐到正文底色，无硬切边。
+   章节页不带全屏背景。动画引擎见脚本 fx 段（静态层预渲染 +
+   动态层逐帧 + 帧率监测自动降级）。
+   ================================================================ */
+main .hero{width:100vw;margin-left:calc(50% - 50vw);margin-top:-96px;
+  min-height:100vh;min-height:100dvh;border-radius:0!important;border:0!important;
+  box-shadow:none!important;display:flex;flex-direction:column;
+  padding:calc(104px + env(safe-area-inset-top,0px)) clamp(28px,5vw,72px)
+          calc(126px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))
+          calc(348px + clamp(20px,3.5vw,56px));
+  transition:padding-left .24s ease,margin-left .24s ease;
+  background-color:var(--bg)!important;
+  background-image:radial-gradient(72% 58% at 88% -8%,rgba(217,168,78,.24),transparent 58%),
+    radial-gradient(64% 56% at -6% 108%,rgba(14,124,134,.20),transparent 58%),
+    radial-gradient(50% 42% at 58% 30%,rgba(64,145,220,.14),transparent 62%),
+    linear-gradient(158deg,#f6fafd 0%,#ecf2f8 52%,var(--bg) 100%)!important;
+  background-size:auto!important}
+[data-theme="dark"] main .hero{
+  background-image:radial-gradient(72% 58% at 88% -8%,rgba(217,168,78,.17),transparent 58%),
+    radial-gradient(64% 56% at -6% 108%,rgba(79,209,217,.14),transparent 58%),
+    radial-gradient(50% 42% at 58% 30%,rgba(37,99,235,.18),transparent 62%),
+    linear-gradient(158deg,#122036 0%,#0d1728 52%,var(--bg) 100%)!important}
+@media (min-width:1081px){
+  main .hero{margin-left:calc(50% - 50vw - 162px)}
+  html.sidebar-hidden main .hero{margin-left:calc(50% - 50vw)}
+}
+html.sidebar-hidden main .hero{padding-left:clamp(28px,6vw,88px)}
+/* seamless bottom fade into the reading background */
+main .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24vh;
+  z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,transparent,var(--bg) 88%)}
+main .hero>*{position:relative;z-index:2}
+main .hero>canvas.hero-fx,main .hero>.hero-static{position:absolute;inset:0;
+  width:100%;height:100%;z-index:0;pointer-events:none;border-radius:0}
+.hero-static .hs-main{fill:none;stroke:rgba(14,124,134,.55);stroke-width:3;
+  stroke-linecap:round}
+.hero-static .hs-dash{fill:none;stroke:rgba(14,124,134,.32);stroke-width:2;
+  stroke-dasharray:7 7}
+.hero-static .hs-axis{stroke:rgba(23,58,86,.28);stroke-width:1.5}
+[data-theme="dark"] .hero-static .hs-main{stroke:rgba(79,209,217,.55)}
+[data-theme="dark"] .hero-static .hs-dash{stroke:rgba(79,209,217,.32)}
+[data-theme="dark"] .hero-static .hs-axis{stroke:rgba(205,232,255,.32)}
+main .hero h1{margin-top:auto;font-size:clamp(54px,6.8vw,92px);line-height:1.16;
+  letter-spacing:.01em}
+main .hero .hero-rule{margin-top:30px}
+main .hero .hero-card{max-width:32em;
+  background:linear-gradient(155deg,rgba(255,255,255,.68),rgba(255,255,255,.46));
+  border:1px solid rgba(255,255,255,.82)}
+[data-theme="dark"] main .hero .hero-card{
+  background:linear-gradient(155deg,rgba(120,165,215,.20),rgba(120,165,215,.08));
+  border:1px solid rgba(190,220,255,.30)}
+main .hero p.fine{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;
+  gap:6px 18px;align-items:center;justify-content:space-between}
+.fx-tier{flex:none;padding:3px 12px;border-radius:999px;font-size:11.5px;
+  letter-spacing:.06em;color:var(--ink2);background:var(--card);
+  border:1px solid var(--card-brd);box-shadow:inset 0 1px 0 var(--glass-hi);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+main .hero>.hero-scroll{position:absolute;right:clamp(22px,4vw,56px);
+  bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  color:var(--ink2);font-size:20px;background:var(--card);
+  border:1px solid var(--card-brd);box-shadow:inset 0 1px 0 var(--glass-hi);
+  animation:heroScroll 2.2s ease-in-out infinite;pointer-events:none}
+@keyframes heroScroll{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@media (prefers-reduced-motion:reduce){.hero-scroll{animation:none}}
+@media (max-width:1080px){
+  main .hero{margin-top:-86px;
+    padding:calc(92px + env(safe-area-inset-top,0px)) 22px
+            calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  html.sidebar-hidden main .hero{padding-left:22px}
+  main .hero h1{font-size:clamp(40px,11vw,54px);padding-left:3px}
+  main .hero h1 .gold{font-size:.74em;letter-spacing:.03em}
+  main .hero .hero-card{background:linear-gradient(155deg,rgba(255,255,255,.93),rgba(255,255,255,.90))}
+  [data-theme="dark"] main .hero .hero-card{
+    background:linear-gradient(155deg,rgba(48,70,98,.93),rgba(32,48,70,.92))}
+  /* floating chrome lets the cover animation show through the tint;
+     no backdrop blur on mobile (frame cost), alpha keeps labels readable */
+  .topbar,#tabbar{background-color:rgba(250,253,255,.86)!important;
+    background-image:linear-gradient(155deg,rgba(255,255,255,.88),rgba(226,239,250,.84))!important}
+  [data-theme="dark"] .topbar,[data-theme="dark"] #tabbar{
+    background-color:rgba(24,38,58,.88)!important;
+    background-image:linear-gradient(155deg,rgba(48,72,102,.88),rgba(23,37,57,.86))!important}
+  main .hero p.fine>span:first-child{padding-right:44px}
+  .hero-scroll{right:18px;
+    bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media print{
+  main .hero{width:auto;margin:0;min-height:0;padding:24px 20px}
+  main .hero::after,.hero-scroll,.hero-static{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -1681,7 +1775,7 @@ main .hero{border-radius:30px;overflow:hidden;isolation:isolate;
 </aside>
 <div id="scrim"></div>
 
-<main><div class="wrap"><div id="view"><section class="hero glass" data-static-home><canvas class="hero-fx" aria-hidden="true"></canvas><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div></div><p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p></section><section class="panel glass spec"><h2>全书地图与复习优先级</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。点任意一行进入该章。</p><div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div><div class="map-list"><button class="map-row pressable" data-ch="0"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="1"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="2"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="3"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="4"><span class="map-num">05</span><span class="map-main"><b>定积分</b><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="5"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span></button><button class="map-row pressable" data-ch="6"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span></button></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-glass2</span></p></div><div id="pager"></div></div></main>
+<main><div class="wrap"><div id="view"><section class="hero glass" data-static-home><svg class="hero-static" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="none"><path class="hs-axis" d="M0 594 H1440"/><path class="hs-dash" d="M-20 520 C 260 380, 480 660, 760 540 S 1220 380, 1460 500"/><path class="hs-main" d="M-20 640 C 220 640, 320 400, 560 460 S 940 700, 1140 540 S 1360 380, 1460 440"/></svg><canvas class="hero-fx" aria-hidden="true"></canvas><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div></div><p class="fine"><span>依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</span><span class="fx-tier">动画 60fps · 2x</span></p><div class="hero-scroll" aria-hidden="true">⌄</div></section><section class="panel glass spec"><h2>全书地图与复习优先级</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。点任意一行进入该章。</p><div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div><div class="map-list"><button class="map-row pressable" data-ch="0"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="1"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="2"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="3"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="4"><span class="map-num">05</span><span class="map-main"><b>定积分</b><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span></button><button class="map-row pressable" data-ch="5"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span></button><button class="map-row pressable" data-ch="6"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span></button></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-hero</span></p></div><div id="pager"></div></div></main>
 
 <nav id="tabbar" class="glass" aria-label="快捷导航">
   <div id="tabLens"></div>
@@ -2595,6 +2689,7 @@ function renderHome(){
   }).join("");
   view.innerHTML =
     '<section class="hero glass" data-static-home>' +
+      '<svg class="hero-static" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="none"><path class="hs-axis" d="M0 594 H1440"/><path class="hs-dash" d="M-20 520 C 260 380, 480 660, 760 540 S 1220 380, 1460 500"/><path class="hs-main" d="M-20 640 C 220 640, 320 400, 560 460 S 940 700, 1140 540 S 1360 380, 1460 440"/></svg>' +
       '<canvas class="hero-fx" aria-hidden="true"></canvas>' +
       '<div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span>' +
       '<span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div>' +
@@ -2604,7 +2699,9 @@ function renderHome(){
       '<div class="hero-actions">' +
       '<button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button>' +
       '<button class="hero-link pressable" id="tocBtn">全书目录</button></div></div>' +
-      '<p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p>' +
+      '<p class="fine"><span>依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</span>' +
+      '<span class="fx-tier">动画 60fps · 2x</span></p>' +
+      '<div class="hero-scroll" aria-hidden="true">⌄</div>' +
     '</section>' + mapPanel() +
     '<section class="panel glass spec"><h2>怎么用这份资料</h2>' +
       '<p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p>' +
@@ -2622,7 +2719,7 @@ function renderHome(){
     '<section class="panel glass" id="contentsPanel"><h2>全书目录</h2>' +
       '<p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p>' +
       '<div class="ch-grid">' + cards + '</div></section>' +
-    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-glass2</span></p>';
+    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-hero</span></p>';
   pager.innerHTML = "";
   bindHome();
   armRise();
@@ -2842,16 +2939,27 @@ function renderChapter(idx, secId, token){
   });
 }
 /* ============ function-graph animation (single resident source) ============
-   One rAF drives every animated scene: the enlarged hero graph (point
-   travelling the curve + rotating tangent + integral area filling),
-   the faint chapter-banner graph, and the light dot flowing along
-   the book-map chain. The loop runs ONLY while a scene is on screen
-   (IntersectionObserver), the tab is visible, and the mobile drawer
-   is closed; leaving home / scrolling away / switching tabs stops
-   it outright — no resident rAF. Canvas DPR is capped (1.5 desktop,
-   1.25 mobile), mobile draws at ~30fps with half the curve samples,
-   glow is a pre-rendered sprite (no shadowBlur, no per-frame blur).
+   v2026.12.27-hero — layered rendering at 60fps, sharp on mobile:
+   the static layer (grid / axes / dashed curve / glyphs / labels) is
+   pre-rendered once to an offscreen canvas; each frame only blits it
+   and draws the dynamic layer (integral area via precomputed Path2D
+   + clip, main curve Path2D, tangent, trail, glowing point sprite).
+   Canvas renders at device DPR capped at 2 on phone and desktop.
+   Frame monitor auto-degrades when jank is sustained (rAF interval
+   >20ms at 60fps, >28ms at 30fps, accumulating ~0.9s of bad frames,
+   scroll frames and a 1.2s grace after start/resize/theme excluded):
+   60fps·2x -> 30fps·2x -> 30fps·1.5x -> 30fps·1.25x, silently, with
+   the current tier shown in the cover fine print. The loop runs ONLY
+   while a scene is on screen, the tab is visible and the drawer is
+   closed. No shadowBlur anywhere; glow is a pre-rendered sprite.
    prefers-reduced-motion paints one static frame and never loops. */
+var FX_TIERS = [
+  { fps: 60, dpr: 2 },
+  { fps: 30, dpr: 2 },
+  { fps: 30, dpr: 1.5 },
+  { fps: 30, dpr: 1.25 }
+];
+var fxTier = 0, fxBadMs = 0, fxGraceUntil = 0, fxLastScrollY = 0;
 var fxScenes = [], fxRaf = 0, fxLast = 0, fxTime = 0, fxLastDraw = 0;
 var fxIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
   entries.forEach(function(en){
@@ -2860,6 +2968,25 @@ var fxIO = ("IntersectionObserver" in window) ? new IntersectionObserver(functio
   fxSync();
 }, { rootMargin: "90px 0px", threshold: 0.01 }) : null;
 function fxDark(){ return document.documentElement.dataset.theme === "dark"; }
+function fxTierLabel(){
+  if (reduced) return "动画 静态帧";
+  var d = Math.min(window.devicePixelRatio || 1, FX_TIERS[fxTier].dpr);
+  var ds = String(Math.round(d * 100) / 100);
+  return "动画 " + FX_TIERS[fxTier].fps + "fps · " + ds + "x" +
+    (fxTier ? " · 已自动降级" : "");
+}
+function fxUpdateTierBadge(){
+  var label = fxTierLabel();
+  $$(".fx-tier").forEach(function(el){ el.textContent = label; });
+}
+function fxDegrade(){
+  if (fxTier >= FX_TIERS.length - 1) return;
+  fxTier++;
+  fxBadMs = 0;
+  fxGraceUntil = performance.now() + 1500;
+  fxScenes.forEach(function(s){ if (s.canvas) s.w = 0; /* re-size at new DPR cap */ });
+  fxUpdateTierBadge();
+}
 function fxGlowSprite(dark){
   var c = document.createElement("canvas"); c.width = c.height = 96;
   var g = c.getContext("2d");
@@ -2874,10 +3001,9 @@ var fxGlow = { light: null, dark: null };
 function fxSizeScene(s){
   var w = s.el.clientWidth, h = s.el.clientHeight;
   if (!w || !h) return false;
-  var cap = mobileMQ.matches ? 1.25 : 1.5;
-  var dpr = Math.min(window.devicePixelRatio || 1, cap);
+  var dpr = Math.min(window.devicePixelRatio || 1, FX_TIERS[fxTier].dpr);
   if (s.w === w && s.h === h && s.dpr === dpr) return true;
-  s.w = w; s.h = h; s.dpr = dpr;
+  s.w = w; s.h = h; s.dpr = dpr; s.dirty = true;
   if (s.canvas){
     s.canvas.width = Math.round(w * dpr);
     s.canvas.height = Math.round(h * dpr);
@@ -2897,9 +3023,10 @@ function fxRegister(s){
     if (!x.el.isConnected){ if (fxIO) fxIO.unobserve(x.el); return false; }
     return x.el !== s.el;
   });
-  s.visible = false;
+  s.visible = false; s.dirty = true;
   fxScenes.push(s);
   if (fxIO) fxIO.observe(s.el); else s.visible = true;
+  fxGraceUntil = Math.max(fxGraceUntil, performance.now() + 1200);
   if (fxSizeScene(s)) fxDrawScene(s, reduced ? 2.6 : fxTime);
   fxSync();
 }
@@ -2918,13 +3045,30 @@ function fxSync(){
 function fxTick(now){
   fxRaf = 0;
   if (!fxShouldRun()) return;
-  var dt = Math.min(0.05, (now - fxLast) / 1000 || 0.016);
+  var rawMs = now - fxLast;
+  var dt = Math.min(0.05, rawMs / 1000 || 0.016);
   fxLast = now;
   fxTime += dt;
   if (!isFinite(fxTime)) fxTime = 0;
-  /* mobile ~30fps; a jank-triggered low-power desktop also drops to 30 */
-  var interval = (mobileMQ.matches || lowPower) ? 32 : 0;
-  if (!interval || now - fxLastDraw >= interval){
+  /* jank monitor: only while a canvas scene is actually drawing,
+     never during scroll (scroll jank is not the animation's fault) */
+  var drawing = fxScenes.some(function(s){
+    return s.canvas && s.visible && s.el.isConnected; });
+  var scrolled = Math.abs(window.scrollY - fxLastScrollY) > 1;
+  fxLastScrollY = window.scrollY;
+  if (drawing && !scrolled && now > fxGraceUntil && rawMs > 0 && rawMs < 250){
+    var limit = FX_TIERS[fxTier].fps >= 60 ? 20 : 28;
+    if (rawMs > limit){
+      fxBadMs += rawMs;
+      if (fxBadMs > 900) fxDegrade();
+    } else {
+      fxBadMs = Math.max(0, fxBadMs - rawMs * 2);
+    }
+  }
+  /* 60fps tier draws every rAF (15ms gate caps 120Hz screens at ~60);
+     degraded tiers draw at ~30fps */
+  var interval = FX_TIERS[fxTier].fps >= 60 ? 15 : 32;
+  if (now - fxLastDraw >= interval){
     fxLastDraw = now;
     fxScenes.forEach(function(s){
       if (s.visible && s.el.isConnected && fxSizeScene(s)) fxDrawScene(s, fxTime);
@@ -2932,25 +3076,43 @@ function fxTick(now){
   }
   fxRaf = requestAnimationFrame(fxTick);
 }
-document.addEventListener("visibilitychange", fxSync);
+document.addEventListener("visibilitychange", function(){
+  fxGraceUntil = performance.now() + 1200;
+  fxSync();
+});
 /* theme swap / drawer open-close re-evaluate + repaint static frames */
 new MutationObserver(function(){
+  fxGraceUntil = performance.now() + 1200;
   fxScenes.forEach(function(s){
+    s.dirty = true;
     if (s.el.isConnected && fxSizeScene(s)) fxDrawScene(s, reduced ? 2.6 : fxTime);
   });
   fxSync();
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
-var fxResizeQueued = false;
+var fxResizeQueued = false, fxResizeTimer = 0, fxLastWinW = window.innerWidth;
+function fxHandleResize(){
+  fxGraceUntil = performance.now() + 1200;
+  fxScenes.forEach(function(s){
+    s.w = 0; /* force re-measure */
+    if (s.el.isConnected && fxSizeScene(s)) fxDrawScene(s, reduced ? 2.6 : fxTime);
+  });
+  fxSync();
+}
 addEventListener("resize", function(){
+  /* mobile URL-bar show/hide changes height only (100dvh hero):
+     debounce those so scrolling never rebuilds the static layer */
+  var widthChanged = window.innerWidth !== fxLastWinW;
+  fxLastWinW = window.innerWidth;
+  if (!widthChanged && mobileMQ.matches){
+    clearTimeout(fxResizeTimer);
+    fxResizeTimer = setTimeout(fxHandleResize, 220);
+    return;
+  }
   if (fxResizeQueued) return;
   fxResizeQueued = true;
   requestAnimationFrame(function(){
     fxResizeQueued = false;
-    fxScenes.forEach(function(s){
-      s.w = 0; /* force re-measure */
-      if (s.el.isConnected && fxSizeScene(s)) fxDrawScene(s, reduced ? 2.6 : fxTime);
-    });
-    fxSync();
+    fxHandleResize();
   });
 });
 function fxEase(u){ return 0.5 - 0.5 * Math.cos(Math.PI * u); }
@@ -2960,24 +3122,49 @@ function fxPing(t, period){
   if (u < 1) return { p: fxEase(u), dir: 1 };
   return { p: fxEase(2 - u), dir: -1 };
 }
-function fxDrawScene(s, t){
-  if (s.kind === "map") return fxDrawMap(s, t);
-  var ctx = s.ctx, w = s.w, h = s.h, dark = fxDark();
-  var hero = s.kind === "hero";
-  ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-  var axisY = h * (hero ? (mobileMQ.matches ? 0.71 : 0.64) : 0.60);
-  var amp = Math.min(h * (hero ? 0.34 : 0.36),
-                     hero ? (mobileMQ.matches ? 104 : 150) : 64);
-  var phase = t * (hero ? 0.32 : 0.18);
-  var step = mobileMQ.matches ? 7 : 4;
+/* geometry + precomputed paths, rebuilt only on resize/theme/tier */
+function fxGeom(s){
+  var w = s.w, h = s.h, hero = s.kind === "hero";
+  var mobile = mobileMQ.matches;
+  var axisY = h * (hero ? (mobile ? 0.70 : 0.66) : 0.60);
+  var amp = Math.min(h * (hero ? 0.30 : 0.36),
+                     hero ? (mobile ? 150 : 215) : 64);
+  var phase = 1.1;
   function f(x){
     var u = x / w;
     var env = hero ? (0.38 + 0.62 * Math.max(0, Math.min(1, u))) : 1;
     return axisY - amp * env * (Math.sin(u * Math.PI * 2.25 - phase) +
       0.32 * Math.sin(u * Math.PI * 5.3 - phase * 1.7 + 1.2));
   }
-  function fp(x){ return (f(x + 2) - f(x - 2)) / 4; }
+  var step = w > 900 ? 4 : 3;
+  var curve = new Path2D(), pts = [];
+  for (var x = -10; x <= w + 10; x += step){
+    var y = f(x);
+    pts.push([x, y]);
+    if (x === -10) curve.moveTo(x, y); else curve.lineTo(x, y);
+  }
+  var xa = w * (hero ? 0.05 : 0.16), xb = w * (hero ? 0.95 : 0.90);
+  var area = new Path2D();
+  area.moveTo(xa, axisY);
+  for (var x3 = xa; x3 <= xb; x3 += step) area.lineTo(x3, f(x3));
+  area.lineTo(xb, axisY);
+  area.closePath();
+  return { hero: hero, axisY: axisY, amp: amp, f: f, curve: curve,
+           area: area, xa: xa, xb: xb,
+           oy: hero ? w * (mobile ||
+             document.documentElement.classList.contains("sidebar-hidden")
+             ? 0.06 : 0.24) : h * 0.16 };
+}
+/* static layer: grid, axes, dashed curve, glyphs, fixed labels */
+function fxBuildStatic(s){
+  var w = s.w, h = s.h, dark = fxDark(), g = s.geom, hero = g.hero;
+  if (!s.staticCanvas) s.staticCanvas = document.createElement("canvas");
+  var c = s.staticCanvas;
+  c.width = Math.round(w * s.dpr);
+  c.height = Math.round(h * s.dpr);
+  var ctx = c.getContext("2d");
+  ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
   /* grid */
   ctx.lineWidth = 1;
   ctx.strokeStyle = dark ? "rgba(190,220,255,.07)" : "rgba(23,58,86,.07)";
@@ -2990,72 +3177,94 @@ function fxDrawScene(s, t){
   ctx.strokeStyle = dark ? "rgba(205,232,255,.38)" : "rgba(23,58,86,.30)";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
-  ctx.moveTo(10, axisY + .5); ctx.lineTo(w - 14, axisY + .5);
-  ctx.moveTo(w - 22, axisY - 4); ctx.lineTo(w - 13, axisY + .5); ctx.lineTo(w - 22, axisY + 5);
-  var oy = h * 0.16;
-  ctx.moveTo(oy + .5, h - 12); ctx.lineTo(oy + .5, 14);
-  ctx.moveTo(oy - 4, 22); ctx.lineTo(oy + .5, 13); ctx.lineTo(oy + 5, 22);
+  ctx.moveTo(10, g.axisY + .5); ctx.lineTo(w - 14, g.axisY + .5);
+  ctx.moveTo(w - 22, g.axisY - 4); ctx.lineTo(w - 13, g.axisY + .5); ctx.lineTo(w - 22, g.axisY + 5);
+  ctx.moveTo(g.oy + .5, h - 12); ctx.lineTo(g.oy + .5, 14);
+  ctx.moveTo(g.oy - 4, 22); ctx.lineTo(g.oy + .5, 13); ctx.lineTo(g.oy + 5, 22);
   ctx.stroke();
   ctx.fillStyle = dark ? "rgba(205,232,255,.55)" : "rgba(23,58,86,.5)";
   ctx.font = "italic 14px Georgia, serif";
-  ctx.fillText("x", w - 26, axisY + 20);
-  ctx.fillText("y", oy + 9, 24);
+  ctx.fillText("x", w - 26, g.axisY + 20);
+  ctx.fillText("y", g.oy + 9, 24);
   /* secondary dashed curve */
   ctx.strokeStyle = dark ? "rgba(79,209,217,.34)" : "rgba(14,124,134,.34)";
   ctx.lineWidth = 1.6;
   ctx.setLineDash([6, 6]);
   ctx.beginPath();
-  for (var x2 = -10; x2 <= w + 10; x2 += step * 2){
+  for (var x2 = -10; x2 <= w + 10; x2 += 8){
     var u2 = x2 / w;
-    var y2 = axisY - amp * 0.72 * Math.cos(u2 * Math.PI * 1.7 - phase * 0.6 + 0.6);
+    var y2 = g.axisY - g.amp * 0.72 * Math.cos(u2 * Math.PI * 1.7 + 0.24);
     if (x2 === -10) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
   }
   ctx.stroke();
   ctx.setLineDash([]);
-  /* travelling point */
-  var travel = fxPing(t, hero ? 11 : 15);
-  var xa = w * (hero ? 0.20 : 0.16), xb = w * (hero ? 0.88 : 0.90);
-  var xp = xa + (xb - xa) * travel.p, yp = f(xp);
-  /* integral area a..x under the curve */
-  if (xp > xa + 4){
-    var area = ctx.createLinearGradient(0, axisY - amp, 0, axisY);
-    area.addColorStop(0, dark ? "rgba(238,194,126,.30)" : "rgba(217,168,78,.34)");
-    area.addColorStop(1, dark ? "rgba(238,194,126,.03)" : "rgba(217,168,78,.04)");
-    ctx.fillStyle = area;
-    ctx.beginPath();
-    ctx.moveTo(xa, axisY);
-    for (var x3 = xa; x3 <= xp; x3 += step) ctx.lineTo(x3, f(x3));
-    ctx.lineTo(xp, axisY);
-    ctx.closePath();
-    ctx.fill();
+  /* fixed labels + formula glyphs (desktop hero) */
+  ctx.font = "italic " + (hero ? 16 : 14) + "px Georgia, serif";
+  ctx.fillStyle = dark ? "rgba(233,241,248,.85)" : "rgba(22,50,76,.78)";
+  var lx = w * 0.80;
+  ctx.fillText("y = f(x)", Math.min(lx, w - 78), Math.max(24, g.f(lx) - 20));
+  if (hero && w > 640){
+    ctx.fillStyle = dark ? "rgba(205,232,255,.16)" : "rgba(23,58,86,.15)";
+    var glyphs = [["∫", 0.82, 0.20, 54], ["lim", 0.62, 0.14, 26],
+                  ["π", 0.93, 0.34, 34], ["√", 0.55, 0.86, 32]];
+    glyphs.forEach(function(gl){
+      ctx.font = "italic " + gl[3] + "px Georgia, serif";
+      ctx.fillText(gl[0], w * gl[1], h * gl[2]);
+    });
   }
-  /* main curve */
+  /* cached gradients for the dynamic layer */
+  var area = ctx.createLinearGradient(0, g.axisY - g.amp, 0, g.axisY);
+  area.addColorStop(0, dark ? "rgba(238,194,126,.30)" : "rgba(217,168,78,.34)");
+  area.addColorStop(1, dark ? "rgba(238,194,126,.03)" : "rgba(217,168,78,.04)");
+  s.areaGrad = area;
   var grad = ctx.createLinearGradient(0, 0, w, 0);
   if (dark){ grad.addColorStop(0, "#4fd1d9"); grad.addColorStop(0.55, "#9fd8c9"); grad.addColorStop(1, "#eec27e"); }
   else { grad.addColorStop(0, "#0e7c86"); grad.addColorStop(0.55, "#7fae7a"); grad.addColorStop(1, "#c9963c"); }
-  ctx.strokeStyle = grad;
+  s.curveGrad = grad;
+  s.dirty = false;
+}
+function fxDrawScene(s, t){
+  if (s.kind === "map") return fxDrawMap(s, t);
+  var ctx = s.ctx, w = s.w, h = s.h, dark = fxDark();
+  if (s.dirty || !s.geom){ s.geom = fxGeom(s); fxBuildStatic(s); }
+  var g = s.geom, hero = g.hero, f = g.f;
+  ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(s.staticCanvas, 0, 0, w, h);
+  /* travelling point */
+  var travel = fxPing(t, hero ? 11 : 15);
+  var xa = g.xa, xb = g.xb;
+  var xp = xa + (xb - xa) * travel.p, yp = f(xp);
+  /* integral area a..x: precomputed path, clipped to the point */
+  if (xp > xa + 4){
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(xa, 0, xp - xa, h);
+    ctx.clip();
+    ctx.fillStyle = s.areaGrad;
+    ctx.fill(g.area);
+    ctx.restore();
+  }
+  /* main curve (precomputed Path2D) */
+  ctx.strokeStyle = s.curveGrad;
   ctx.lineWidth = hero ? 3.2 : 2.6;
   ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.beginPath();
-  for (var x4 = -10; x4 <= w + 10; x4 += step){
-    if (x4 === -10) ctx.moveTo(x4, f(x4)); else ctx.lineTo(x4, f(x4));
-  }
-  ctx.stroke();
-  /* dashed drop line + axis ticks */
+  ctx.stroke(g.curve);
+  /* dashed drop lines + axis labels */
   ctx.strokeStyle = dark ? "rgba(238,194,126,.55)" : "rgba(168,115,26,.55)";
   ctx.lineWidth = 1.4;
   ctx.setLineDash([4, 5]);
   ctx.beginPath();
-  ctx.moveTo(xp, yp); ctx.lineTo(xp, axisY);
-  ctx.moveTo(xa, f(xa)); ctx.lineTo(xa, axisY);
+  ctx.moveTo(xp, yp); ctx.lineTo(xp, g.axisY);
+  ctx.moveTo(xa, f(xa)); ctx.lineTo(xa, g.axisY);
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = dark ? "rgba(238,194,126,.9)" : "rgba(168,115,26,.95)";
   ctx.font = "italic 14px Georgia, serif";
-  ctx.fillText("a", xa - 4, axisY + 20);
-  ctx.fillText("x", xp - 4, axisY + 20);
+  ctx.fillText("a", xa - 4, g.axisY + 20);
+  ctx.fillText("x", xp - 4, g.axisY + 20);
   /* tangent (derivative) rotating with the point */
-  var m = fp(xp), inv = 1 / Math.sqrt(1 + m * m);
+  var m = (f(xp + 2) - f(xp - 2)) / 4, inv = 1 / Math.sqrt(1 + m * m);
   var half = hero ? 84 : 56;
   var tx1 = xp - half * inv, ty1 = yp - half * m * inv;
   var tx2 = xp + half * inv, ty2 = yp + half * m * inv;
@@ -3087,27 +3296,14 @@ function fxDrawScene(s, t){
   ctx.strokeStyle = dark ? "#eec27e" : "#c9963c"; ctx.stroke();
   ctx.beginPath(); ctx.arc(xp, yp, 2.6, 0, Math.PI * 2);
   ctx.fillStyle = dark ? "#d9a84e" : "#a8731a"; ctx.fill();
-  /* labels */
+  /* dynamic labels */
   ctx.font = "italic " + (hero ? 16 : 14) + "px Georgia, serif";
-  ctx.fillStyle = dark ? "rgba(233,241,248,.85)" : "rgba(22,50,76,.78)";
-  var lx = w * 0.80;
-  ctx.fillText("y = f(x)", Math.min(lx, w - 78), Math.max(24, f(lx) - 20));
   ctx.fillStyle = dark ? "rgba(79,209,217,.95)" : "rgba(14,124,134,.95)";
   ctx.fillText("f′(x)", Math.max(8, Math.min(w - 44, tx2 + 8)), Math.max(20, ty2 - 8));
   if (hero && xp - xa > 130){
     ctx.fillStyle = dark ? "rgba(238,194,126,.9)" : "rgba(168,115,26,.92)";
     ctx.font = "italic 15px Georgia, serif";
-    ctx.fillText("∫ f(x) dx", xa + (xp - xa) / 2 - 30, axisY - 14);
-  }
-  /* drifting formula glyphs, desktop hero only */
-  if (hero && w > 640){
-    ctx.fillStyle = dark ? "rgba(205,232,255,.16)" : "rgba(23,58,86,.15)";
-    var glyphs = [["∫", 0.60, 0.20, 44], ["lim", 0.40, 0.16, 24],
-                  ["π", 0.92, 0.30, 30], ["√", 0.30, 0.82, 30]];
-    glyphs.forEach(function(g, gi){
-      ctx.font = "italic " + g[3] + "px Georgia, serif";
-      ctx.fillText(g[0], w * g[1], h * g[2] + Math.sin(t * 0.5 + gi * 1.7) * 6);
-    });
+    ctx.fillText("∫ f(x) dx", xa + (xp - xa) / 2 - 30, g.axisY - 14);
   }
 }
 function fxDrawMap(s, t){
@@ -3125,6 +3321,9 @@ function fxDrawMap(s, t){
   s.dot.style.transform = "translate(" + (x - 5.5) + "px," + (y - 5.5) + "px)";
 }
 function fxMountHome(){
+  var stat = $(".hero .hero-static", view);
+  if (stat) stat.remove();
+  fxUpdateTierBadge();
   var canvas = $(".hero canvas.hero-fx", view);
   if (canvas && !canvas.dataset.fx){
     canvas.dataset.fx = "1";
