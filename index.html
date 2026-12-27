@@ -8,17 +8,20 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>高等数学上册解题技巧大全 · 同济第八版</title>
+<script>document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";</script>
 <style>
 :root{
   --ink:#16324c; --ink2:#43596e; --ink3:#7c8fa3;
   --gold:#b07d2b; --gold2:#d9a84e; --navy:#173a56; --teal:#0e7c86;
   --bg:#e9eff5;
-  --glass-bg:linear-gradient(135deg,rgba(255,255,255,.70),rgba(255,255,255,.34) 42%,rgba(255,255,255,.18));
-  --glass-brd:rgba(255,255,255,.75);
-  --glass-hi:rgba(255,255,255,.95);
+  --glass-bg:linear-gradient(150deg,rgba(255,255,255,.86),rgba(247,251,253,.72));
+  --glass-brd:rgba(255,255,255,.8);
+  --glass-hi:rgba(255,255,255,.92);
+  --glass-side:rgba(255,255,255,.42);
+  --glass-lo:rgba(23,58,86,.06);
   --card:rgba(255,255,255,.55);
   --card-brd:rgba(255,255,255,.7);
-  --shadow:0 16px 34px -22px rgba(23,58,86,.34),0 3px 10px -6px rgba(23,58,86,.16);
+  --shadow:0 12px 26px -18px rgba(23,58,86,.30),0 2px 8px -5px rgba(23,58,86,.14);
   --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
   --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   --spring:cubic-bezier(.34,1.45,.64,1);
@@ -27,12 +30,14 @@
   --ink:#e8f0f7; --ink2:#b7c7d6; --ink3:#7e93a8;
   --gold:#e0b264; --gold2:#eec27e; --navy:#cfe2f2; --teal:#4fd1d9;
   --bg:#0a111d;
-  --glass-bg:linear-gradient(135deg,rgba(255,255,255,.19),rgba(255,255,255,.09) 42%,rgba(255,255,255,.05));
-  --glass-brd:rgba(255,255,255,.22);
-  --glass-hi:rgba(255,255,255,.45);
-  --card:rgba(255,255,255,.055);
-  --card-brd:rgba(255,255,255,.13);
-  --shadow:0 24px 48px -24px rgba(0,0,0,.7),0 4px 14px -6px rgba(0,0,0,.5);
+  --glass-bg:linear-gradient(150deg,rgba(30,45,66,.92),rgba(15,23,37,.88));
+  --glass-brd:rgba(190,215,240,.16);
+  --glass-hi:rgba(255,255,255,.26);
+  --glass-side:rgba(190,215,240,.09);
+  --glass-lo:rgba(0,0,0,.30);
+  --card:rgba(255,255,255,.06);
+  --card-brd:rgba(255,255,255,.11);
+  --shadow:0 16px 34px -20px rgba(0,0,0,.62),0 3px 10px -6px rgba(0,0,0,.45);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;
@@ -55,20 +60,21 @@ input[type="search"]::-webkit-search-decoration{display:none}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:2px;border-radius:8px}
 ::selection{background:rgba(217,168,78,.35)}
 
-/* ---------- backdrop: graph paper + colour pools + drifting glyphs ---------- */
+/* ---------- backdrop: graph paper + soft colour pools (static: an
+   endlessly drifting layer under blurred chrome repaints every frame) --- */
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
 .bg::before{content:"";position:absolute;inset:0;
   background:
-   radial-gradient(58vw 44vw at 88% -6%,rgba(64,145,220,.42),transparent 62%),
-   radial-gradient(46vw 40vw at -8% 30%,rgba(20,184,166,.34),transparent 62%),
-   radial-gradient(52vw 42vw at 62% 108%,rgba(234,179,8,.34),transparent 62%),
-   radial-gradient(34vw 30vw at 30% 78%,rgba(244,114,182,.22),transparent 62%);}
+   radial-gradient(58vw 44vw at 88% -6%,rgba(64,145,220,.26),transparent 62%),
+   radial-gradient(46vw 40vw at -8% 30%,rgba(20,184,166,.20),transparent 62%),
+   radial-gradient(52vw 42vw at 62% 108%,rgba(234,179,8,.20),transparent 62%),
+   radial-gradient(34vw 30vw at 30% 78%,rgba(244,114,182,.12),transparent 62%);}
 [data-theme="dark"] .bg::before{background:
-   radial-gradient(58vw 44vw at 88% -6%,rgba(37,99,235,.5),transparent 62%),
-   radial-gradient(46vw 40vw at -8% 30%,rgba(13,148,136,.42),transparent 62%),
-   radial-gradient(52vw 42vw at 62% 108%,rgba(180,83,9,.42),transparent 62%),
-   radial-gradient(34vw 30vw at 30% 78%,rgba(190,24,93,.3),transparent 62%);}
-.bg::after{content:"";position:absolute;inset:0;opacity:.5;
+   radial-gradient(58vw 44vw at 88% -6%,rgba(37,99,235,.30),transparent 62%),
+   radial-gradient(46vw 40vw at -8% 30%,rgba(13,148,136,.24),transparent 62%),
+   radial-gradient(52vw 42vw at 62% 108%,rgba(180,83,9,.24),transparent 62%),
+   radial-gradient(34vw 30vw at 30% 78%,rgba(190,24,93,.16),transparent 62%);}
+.bg::after{content:"";position:absolute;inset:0;opacity:.34;
   background-image:linear-gradient(rgba(23,58,86,.055) 1px,transparent 1px),
                    linear-gradient(90deg,rgba(23,58,86,.055) 1px,transparent 1px);
   background-size:34px 34px;
@@ -76,22 +82,22 @@ input[type="search"]::-webkit-search-decoration{display:none}
           mask-image:radial-gradient(120% 90% at 50% 0%,#000 30%,transparent 100%);}
 [data-theme="dark"] .bg::after{background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
   linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px)}
-.glyph{position:absolute;font-family:Georgia,serif;color:var(--navy);opacity:.07;user-select:none;
-  animation:drift 26s ease-in-out infinite alternate}
-html.nav-busy .glyph,html.scrolling .glyph,html.drawer-moving .glyph{animation-play-state:paused}
-[data-theme="dark"] .glyph{opacity:.13}
-@keyframes drift{from{transform:translate3d(0,0,0) rotate(-2deg)}to{transform:translate3d(-26px,34px,0) rotate(3deg)}}
 
 /* ---------- liquid glass material ----------
-   Frame rate first: a small-radius backdrop blur on the fixed chrome only.
-   No SVG displacement (it re-rasterises the whole bar while content scrolls
-   beneath it) and no blur on scrolling cards. */
+   Frame rate first: backdrop blur lives ONLY on the small fixed chrome
+   (top bar / tab bar / toast / sidebar edge). Scrolling panels and cards
+   are near-opaque tinted glass with a 1px edge highlight — blurring a
+   large panel over the fixed backdrop was the desktop frame-drop.
+   Dark specular is a hairline + low-alpha feathered sheen, never a
+   solid white patch. */
 .glass{position:relative;background:var(--glass-bg);
-  -webkit-backdrop-filter:blur(10px) saturate(1.35);backdrop-filter:blur(10px) saturate(1.35);
   border:1px solid var(--glass-brd);
-  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 rgba(255,255,255,.22),
-             inset 1px 0 0 rgba(255,255,255,.28),inset -1px 0 0 rgba(255,255,255,.12),var(--shadow)}
-.refract{-webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:blur(8px) saturate(1.4)}
+  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 var(--glass-lo),
+             inset 1px 0 0 var(--glass-side),inset -1px 0 0 var(--glass-side),var(--shadow)}
+.topbar,#tabbar,#toast{-webkit-backdrop-filter:blur(8px) saturate(1.25);
+  backdrop-filter:blur(8px) saturate(1.25)}
+#sidebar{-webkit-backdrop-filter:blur(6px) saturate(1.2);
+  backdrop-filter:blur(6px) saturate(1.2)}
 /* Fixed chrome sits over scrolling text, so it must be near-opaque: at the
    old .18-.70 alpha the body copy showed through and collided with the
    chrome labels. The liquid-glass read now comes from the edge highlight,
@@ -102,13 +108,15 @@ html.nav-busy .glyph,html.scrolling .glyph,html.drawer-moving .glyph{animation-p
 #sidebar{background:linear-gradient(160deg,rgba(255,255,255,.91),rgba(239,246,251,.86))}
 [data-theme="dark"] #sidebar{background:linear-gradient(160deg,rgba(27,41,61,.93),rgba(14,22,36,.90))}
 .spec::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
-  background:radial-gradient(220px circle at 50% 0%,rgba(255,255,255,.45),transparent 65%);
+  background:radial-gradient(220px circle at 50% 0%,rgba(255,255,255,.26),transparent 65%);}
+[data-theme="dark"] .spec::after{
+  background:radial-gradient(220px circle at 50% 0%,rgba(190,215,240,.12),transparent 65%);
   transition:opacity .18s}
 .pressable{transition:transform .28s var(--spring),background-color .12s}
 .pressable:active{transform:scale(.94);transition-duration:.12s}
 @media (hover:hover) and (pointer:fine){
   .spec:hover::after{opacity:1}
-  .pressable:hover{transform:scale(1.035)}
+  .pressable:hover{transform:scale(1.02)}
   .toc-sec:hover{color:var(--navy);transform:translateX(3px) scale(1.015)}
   .toc-ch-btn:hover{transform:translateX(2px) scale(1.012)}
 }
@@ -125,12 +133,14 @@ html.nav-busy .glyph,html.scrolling .glyph,html.drawer-moving .glyph{animation-p
   padding:6px 14px;border-radius:999px;white-space:nowrap;overflow:hidden;min-width:0}
 #crumbText{overflow:hidden;text-overflow:ellipsis}
 .crumb .dot{width:7px;height:7px;border-radius:50%;background:var(--gold2);flex:none;
-  box-shadow:0 0 0 3px rgba(217,168,78,.25)}
+  box-shadow:0 0 0 3px rgba(217,168,78,.18)}
 .topbar .spacer{flex:1}
 .icon-btn{width:44px;height:44px;min-height:44px;border-radius:50%;display:grid;place-items:center;flex:none;
   background:var(--card);border:1px solid var(--card-brd);
   box-shadow:inset 0 1px 0 var(--glass-hi)}
 .icon-btn svg{width:19px;height:19px}
+[data-theme="dark"] .icon-btn,[data-theme="dark"] .switch,[data-theme="dark"] .search input{
+  background:rgba(255,255,255,.08)}
 #menuBtn{display:none}
 #progress{position:absolute;left:18px;right:18px;bottom:-1px;height:3px;border-radius:3px;overflow:hidden}
 #progress i{display:block;height:100%;border-radius:3px;transform-origin:0 50%;transform:scaleX(0);
@@ -138,42 +148,47 @@ html.nav-busy .glyph,html.scrolling .glyph,html.drawer-moving .glyph{animation-p
 /* theme switch — knob swells into clear glass as it crosses (Flip) */
 .switch{width:58px;height:34px;min-height:34px;border-radius:999px;flex:none;position:relative;
   background:var(--card);border:1px solid var(--card-brd);box-shadow:inset 0 1px 3px rgba(23,58,86,.18),inset 0 1px 0 var(--glass-hi)}
-.switch .knob{position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;
+.switch .knob{position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;font-size:0}
+.switch .knob::after{content:"☀";font-size:13px;line-height:1}
+[data-theme="dark"] .switch .knob::after{content:"☾"}
+.switch .knob{
   background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.45));
   border:1px solid rgba(255,255,255,.9);
   box-shadow:inset 0 1px 0 #fff,inset 0 -3px 6px rgba(23,58,86,.15),0 3px 8px rgba(23,58,86,.3);
   display:grid;place-items:center;font-size:13px;color:var(--gold);
   transition:transform .55s var(--spring)}
 [data-theme="dark"] .switch .knob{transform:translateX(24px);color:#f5d78e;
-  background:linear-gradient(145deg,rgba(255,255,255,.5),rgba(255,255,255,.14))}
+  background:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.12));
+  border-color:rgba(255,255,255,.38);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -3px 6px rgba(0,0,0,.28),0 3px 8px rgba(0,0,0,.4)}
 .switch:active .knob{scale:1.22 .88}
 .switch::after{content:"";position:absolute;inset:-8px -4px;border-radius:999px}
 
 /* ---------- sidebar / drawer ---------- */
 #sidebar{position:fixed;z-index:55;left:14px;top:76px;bottom:14px;width:296px;border-radius:26px;
   display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y;
-  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -18px 34px -22px rgba(64,145,220,.45),
-             inset -1px 0 0 rgba(255,255,255,.55),inset 1px 0 0 rgba(255,255,255,.3),var(--shadow)}
+  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 var(--glass-lo),
+             inset -1px 0 0 var(--glass-side),inset 1px 0 0 var(--glass-side),var(--shadow)}
 /* specular sheet across the top + a bright refraction edge down the right side */
 #sidebar::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
-  background:linear-gradient(168deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 34%,transparent 55%),
-             radial-gradient(120% 42% at 18% -6%,rgba(255,255,255,.55),transparent 60%)}
+  background:linear-gradient(168deg,rgba(255,255,255,.34),rgba(255,255,255,.10) 30%,rgba(255,255,255,.03) 48%,transparent 62%),
+             radial-gradient(120% 42% at 18% -6%,rgba(255,255,255,.32),transparent 60%)}
 #sidebar::after{content:"";position:absolute;top:0;right:0;bottom:0;width:14px;pointer-events:none;z-index:0;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.34) 72%,rgba(255,255,255,.75));
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 62%,rgba(255,255,255,.42));
   border-radius:0 26px 26px 0}
-[data-theme="dark"] #sidebar::before{background:linear-gradient(168deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 34%,transparent 55%),
-             radial-gradient(120% 42% at 18% -6%,rgba(160,205,255,.2),transparent 60%)}
-[data-theme="dark"] #sidebar::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.12) 72%,rgba(255,255,255,.34))}
+[data-theme="dark"] #sidebar::before{background:linear-gradient(168deg,rgba(190,215,240,.09),rgba(190,215,240,.04) 30%,rgba(190,215,240,.015) 48%,transparent 62%),
+             radial-gradient(120% 42% at 18% -6%,rgba(160,205,255,.09),transparent 60%)}
+[data-theme="dark"] #sidebar::after{background:linear-gradient(90deg,transparent,rgba(190,215,240,.05) 58%,rgba(190,215,240,.15))}
 .side-head,.side-foot{position:relative;z-index:1}
 .side-head{padding:20px 20px 12px}
-.side-head .kicker{font-size:10.5px;letter-spacing:.34em;color:var(--gold);font-weight:700}
+.side-head .kicker{font-size:11px;letter-spacing:.42em;color:var(--gold);font-weight:700}
 .side-head h2{margin:6px 0 14px;font-family:var(--serif);font-size:20px;color:var(--navy)}
 .search{position:relative}
 .search input{width:100%;height:42px;border-radius:999px;border:1px solid var(--card-brd);
   background:var(--card);box-shadow:inset 0 1px 3px rgba(23,58,86,.1),inset 0 1px 0 var(--glass-hi);
   padding:0 42px 0 16px;font:inherit;font-size:16px;color:var(--ink);outline:none;
-  transition:box-shadow .3s,transform .45s var(--spring)}
-.search input:focus{transform:scale(1.02);box-shadow:0 0 0 3px rgba(217,168,78,.35),inset 0 1px 0 var(--glass-hi)}
+  transition:box-shadow .25s}
+.search input:focus{box-shadow:0 0 0 3px rgba(217,168,78,.35),inset 0 1px 0 var(--glass-hi)}
 .search input::placeholder{color:var(--ink3)}
 .search .clear{position:absolute;right:2px;top:50%;translate:0 -50%;width:40px;height:40px;min-height:40px;
   border-radius:50%;display:none;place-items:center;color:var(--ink2);font-size:16px}
@@ -184,14 +199,22 @@ html.nav-busy .glyph,html.scrolling .glyph,html.drawer-moving .glyph{animation-p
 #toc::-webkit-scrollbar{width:5px}#toc::-webkit-scrollbar-thumb{background:rgba(120,140,160,.45);border-radius:5px}
 #tocLens{position:absolute;left:6px;right:6px;top:0;height:44px;border-radius:14px;pointer-events:none;opacity:0;
   transform-origin:50% 0;
-  background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,255,255,.66) 46%,rgba(217,168,78,.42));
-  border:1px solid rgba(255,255,255,.92);
-  box-shadow:inset 0 1px 0 #fff,inset 0 -10px 16px -8px rgba(217,168,78,.5),
-             inset 1px 0 0 rgba(255,255,255,.6),inset -1px 0 0 rgba(255,255,255,.35),
-             0 10px 20px -10px rgba(23,58,86,.45)}
-#tocLens::after{content:"";position:absolute;left:10%;right:34%;top:2px;height:42%;border-radius:999px;
-  background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));pointer-events:none}
-[data-theme="dark"] #tocLens{background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.12) 46%,rgba(217,168,78,.22));border-color:rgba(255,255,255,.42)}
+  background:linear-gradient(158deg,rgba(255,255,255,.96),rgba(252,248,238,.82) 52%,rgba(240,220,178,.66));
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(176,125,43,.22),
+             inset 0 -12px 18px -12px rgba(217,168,78,.38),
+             0 8px 18px -12px rgba(23,58,86,.42)}
+#tocLens::after{content:"";position:absolute;left:7%;right:26%;top:1px;height:44%;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.14) 55%,rgba(255,255,255,0));
+  pointer-events:none}
+[data-theme="dark"] #tocLens{
+  background:linear-gradient(158deg,rgba(150,192,234,.17),rgba(150,192,234,.08) 48%,rgba(217,168,78,.14));
+  border-color:rgba(190,215,240,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(0,0,0,.30),
+             inset 0 -14px 20px -14px rgba(217,168,78,.30),
+             0 8px 18px -12px rgba(0,0,0,.65)}
+[data-theme="dark"] #tocLens::after{
+  background:linear-gradient(180deg,rgba(220,238,255,.14),rgba(220,238,255,.05) 55%,rgba(220,238,255,0))}
 .toc-ch{border-bottom:1px dashed rgba(120,140,160,.28);padding:6px 0}
 .toc-ch-btn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:11px 10px;border-radius:12px;min-height:48px;
   position:relative;z-index:1;transform-origin:0 50%;
@@ -234,35 +257,51 @@ main{margin-left:324px;padding:96px 26px calc(122px + max(env(safe-area-inset-bo
   box-shadow:inset 0 2px 0 var(--glass-hi),inset 0 -10px 18px rgba(64,145,220,.35),var(--shadow);
   animation:squish 1.1s ease-in-out infinite}
 @keyframes squish{0%,100%{transform:scale(1,1)}30%{transform:scale(1.16,.84)}55%{transform:scale(.9,1.12)}75%{transform:scale(1.05,.95)}}
-/* ---------- home ---------- */
-.hero{border-radius:34px;padding:clamp(30px,5.5vw,58px);overflow:hidden}
-.hero .kicker{font-size:11px;letter-spacing:.32em;color:var(--gold);font-weight:700}
-.hero .vol{position:absolute;top:26px;right:26px;font-size:12px;color:var(--gold);
-  border:1px solid rgba(176,125,43,.55);border-radius:999px;padding:5px 13px;background:var(--card)}
-.hero .sub{margin:34px 0 10px;color:var(--ink2);letter-spacing:.14em;font-size:14px}
-.hero h1{margin:0;font-family:var(--serif);line-height:1.18;color:var(--navy);
-  font-size:clamp(42px,7.2vw,72px);font-weight:900}
-.hero h1 .gold{display:block;color:var(--gold);font-size:.82em;margin-top:6px}
-.hero p.lead{margin:24px 0 0;font-size:16.5px;line-height:1.85;color:var(--ink2);max-width:34em}
-.chips{display:flex;flex-wrap:wrap;gap:9px;margin:26px 0 30px}
-.chip{font-size:13px;padding:7px 15px;border-radius:999px;background:var(--card);
-  border:1px solid var(--card-brd);box-shadow:inset 0 1px 0 var(--glass-hi);color:var(--ink2)}
-.cta{display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:999px;
+/* ---------- home / cover ----------
+   Restrained liquid-glass cover: one panel, a hairline top edge, a
+   feathered sheen and two whisper-quiet tints. No badges, no stat
+   counters, no colour orbs — the type carries it. */
+main .hero{border-radius:30px;overflow:hidden;
+  padding:clamp(30px,5vw,52px) clamp(26px,5vw,56px) clamp(28px,4.5vw,44px);
+  background:
+   radial-gradient(120% 90% at 88% -12%,rgba(217,168,78,.15),transparent 55%),
+   radial-gradient(90% 80% at -10% 112%,rgba(14,124,134,.11),transparent 55%),
+   linear-gradient(155deg,rgba(255,255,255,.90),rgba(246,250,253,.74))}
+[data-theme="dark"] main .hero{
+  background:
+   radial-gradient(120% 90% at 88% -12%,rgba(217,168,78,.11),transparent 55%),
+   radial-gradient(90% 80% at -10% 112%,rgba(79,209,217,.08),transparent 55%),
+   linear-gradient(155deg,rgba(29,43,63,.93),rgba(15,23,37,.89))}
+.hero::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(168deg,rgba(255,255,255,.36),rgba(255,255,255,.07) 32%,rgba(255,255,255,.02) 48%,transparent 60%)}
+[data-theme="dark"] .hero::before{
+  background:linear-gradient(168deg,rgba(210,232,255,.08),rgba(210,232,255,.03) 32%,rgba(210,232,255,.01) 48%,transparent 60%)}
+.hero>*{position:relative;z-index:1}
+.hero-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.hero-eyebrow{font-size:12px;letter-spacing:.30em;color:var(--gold);font-weight:700;white-space:nowrap}
+.hero-meta{font-size:12.5px;letter-spacing:.08em;color:var(--ink3);white-space:nowrap}
+.hero h1{margin:clamp(28px,4.5vw,44px) 0 0;font-family:var(--serif);line-height:1.22;color:var(--navy);
+  font-size:clamp(40px,6.4vw,64px);font-weight:800;letter-spacing:.015em}
+.hero h1 .gold{display:block;color:var(--gold);font-size:.76em;font-weight:700;
+  letter-spacing:.045em;margin-top:10px}
+.hero p.lead{margin:24px 0 0;font-size:16px;line-height:1.85;color:var(--ink2);max-width:32em}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;align-items:center}
+.cta{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;min-height:50px;border-radius:999px;
   font-weight:700;font-size:15.5px;color:#3a2a08;overflow:hidden;
-  background:linear-gradient(145deg,rgba(255,236,190,.92),rgba(233,190,102,.78) 55%,rgba(212,160,64,.85));
+  background:linear-gradient(150deg,rgba(255,238,196,.96),rgba(235,196,112,.88) 55%,rgba(216,166,72,.90));
   border:1px solid rgba(255,244,214,.95);
-  box-shadow:inset 0 1px 0 #fff,inset 0 -8px 16px rgba(160,110,20,.35),0 16px 32px -14px rgba(176,125,43,.75)}
-[data-theme="dark"] .cta{color:#2b1f05}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px;
-  padding-top:28px;border-top:1px solid var(--card-brd)}
-.stat b{display:block;font-family:Georgia,serif;font-size:clamp(30px,4.4vw,44px);font-weight:500;color:var(--gold)}
-.stat b small{font-size:.42em;margin-left:3px;color:var(--ink2);font-family:var(--sans)}
-.stat>span{display:block;margin-top:5px;font-size:12.5px;color:var(--ink2)}
-.hero .fine{margin-top:26px;font-size:12.5px;color:var(--ink2);line-height:1.75}
-.panel{border-radius:30px;padding:clamp(24px,4vw,40px);margin-top:22px}
-.panel .kicker{font-size:11px;letter-spacing:.32em;color:var(--gold);font-weight:700}
-.panel h2{margin:8px 0 6px;font-family:var(--serif);font-size:clamp(24px,3.4vw,32px);color:var(--navy)}
-.panel .desc{color:var(--ink2);line-height:1.8;margin:0 0 22px;font-size:15px}
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(160,110,20,.28),
+             inset 0 -10px 16px -10px rgba(160,110,20,.35),0 14px 28px -16px rgba(176,125,43,.7)}
+[data-theme="dark"] .cta{color:#2b1f05;border-color:rgba(255,240,205,.55)}
+.hero-link{display:inline-flex;align-items:center;padding:13px 24px;min-height:50px;border-radius:999px;
+  font-weight:600;font-size:15px;color:var(--navy);
+  background:var(--card);border:1px solid var(--card-brd);
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
+.hero .fine{margin:34px 0 0;padding-top:18px;border-top:1px solid var(--card-brd);
+  font-size:12.5px;color:var(--ink3);line-height:1.75}
+.panel{border-radius:26px;padding:clamp(24px,4vw,38px);margin-top:18px;scroll-margin-top:92px}
+.panel h2{margin:0 0 6px;font-family:var(--serif);font-size:clamp(23px,3.2vw,30px);color:var(--navy);letter-spacing:.01em}
+.panel .desc{color:var(--ink2);line-height:1.8;margin:0 0 20px;font-size:15px}
 .steps{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .step{background:var(--card);border:1px solid var(--card-brd);border-radius:20px;padding:20px;
   box-shadow:inset 0 1px 0 var(--glass-hi)}
@@ -273,7 +312,12 @@ main{margin-left:324px;padding:96px 26px calc(122px + max(env(safe-area-inset-bo
 .legend .item{display:flex;align-items:center;gap:10px;background:var(--card);min-width:0;
   border:1px solid var(--card-brd);border-radius:16px;padding:12px;box-shadow:inset 0 1px 0 var(--glass-hi)}
 .legend .glyph-badge{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;
-  font-family:var(--serif);font-weight:700;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -6px 10px rgba(0,0,0,.18)}
+  font-family:var(--serif);font-weight:700;color:var(--c,#173a56);
+  background:color-mix(in srgb,var(--c,#173a56) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--c,#173a56) 30%,transparent);
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
+[data-theme="dark"] .legend .glyph-badge{color:color-mix(in srgb,var(--c,#173a56) 55%,#fff);
+  background:color-mix(in srgb,var(--c,#173a56) 26%,transparent)}
 .legend .item>span:last-child{min-width:0}
 .legend b{font-size:14.5px;color:var(--navy);display:block;line-height:1.35;white-space:nowrap}
 .legend small{font-size:12.5px;color:var(--ink2);display:block;line-height:1.45;margin-top:2px}
@@ -290,7 +334,7 @@ main{margin-left:324px;padding:96px 26px calc(122px + max(env(safe-area-inset-bo
 .ch-card li.sup{color:var(--gold)}
 .ch-card .go{margin-top:14px;font-size:13px;font-weight:700;color:var(--teal)}
 .foot{margin:34px 0 6px;text-align:center;color:var(--ink2);font-size:13px;line-height:1.95}
-.foot .ver{display:none}
+.foot .ver{color:var(--ink3)}
 
 /* ---------- chapter content ---------- */
 .chapter-title{margin:6px 0 22px;font-family:var(--serif);color:var(--navy);line-height:1.3}
@@ -311,8 +355,7 @@ main{margin-left:324px;padding:96px 26px calc(122px + max(env(safe-area-inset-bo
 .box{--c:#173a56;border-radius:20px;padding:18px 22px 8px;margin:16px 0;
   background:linear-gradient(150deg,color-mix(in srgb,var(--c) 9%,transparent),rgba(255,255,255,.28));
   border:1px solid color-mix(in srgb,var(--c) 26%,transparent);
-  box-shadow:inset 0 1px 0 var(--glass-hi);
-  content-visibility:auto;contain-intrinsic-size:auto 260px}
+  box-shadow:inset 0 1px 0 var(--glass-hi)}
 [data-theme="dark"] .box{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(255,255,255,.03))}
 .box.key{--c:#1d5fa8}.box.form{--c:#0e7c86}.box.method{--c:#4f46c8}.box.example{--c:#b07d2b}
 .box.tip{--c:#1c8a4d}.box.warn{--c:#c93a4b}.box.note{--c:#64748b}.box.summary{--c:#8b3fa8}
@@ -351,11 +394,16 @@ mjx-container svg{fill:currentColor;stroke:currentColor}
 #tabbar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);max-width:min(560px,calc(100vw - 16px));
   bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   display:flex;gap:4px;padding:6px;border-radius:999px;touch-action:none;user-select:none;-webkit-user-select:none}
-#tabLens{position:absolute;top:6px;left:0;width:72px;height:calc(100% - 12px);border-radius:999px;pointer-events:none;transform-origin:0 50%;
-  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(255,255,255,.72));
-  border:1px solid rgba(255,255,255,.9);
-  box-shadow:inset 0 1px 0 #fff,inset 0 -8px 14px rgba(64,145,220,.22),0 10px 22px -10px rgba(23,58,86,.5)}
-[data-theme="dark"] #tabLens{background:linear-gradient(145deg,rgba(255,255,255,.40),rgba(255,255,255,.20));border-color:rgba(255,255,255,.45)}
+#tabLens{position:absolute;top:6px;left:6px;width:64px;height:calc(100% - 12px);border-radius:999px;pointer-events:none;transform-origin:0 50%;
+  background:linear-gradient(155deg,rgba(255,255,255,.97),rgba(238,245,251,.85));
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(23,58,86,.08),
+             inset 0 -10px 16px -10px rgba(64,145,220,.20),0 8px 18px -12px rgba(23,58,86,.45)}
+[data-theme="dark"] #tabLens{
+  background:linear-gradient(155deg,rgba(150,192,234,.20),rgba(150,192,234,.10) 55%,rgba(217,168,78,.12));
+  border-color:rgba(190,215,240,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(0,0,0,.30),
+             0 8px 18px -12px rgba(0,0,0,.6)}
 .tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;
   padding:8px 17px;border-radius:999px;font-size:12px;line-height:1.25;letter-spacing:.04em;white-space:nowrap;font-weight:600;color:var(--ink2);min-height:52px}
 .tab svg{width:21px;height:21px}
@@ -367,9 +415,9 @@ mjx-container svg{fill:currentColor;stroke:currentColor}
 
 /* adaptive low-power tier: switched on automatically when frame sampling
    sees sustained jank (or on very small devices / reduced motion) */
-html.low-power .glass,html.low-power .refract,html.low-power #sidebar,html.low-power #scrim{
+html.low-power .glass,html.low-power .topbar,html.low-power #tabbar,
+html.low-power #toast,html.low-power #sidebar,html.low-power #scrim{
   -webkit-backdrop-filter:none;backdrop-filter:none}
-html.low-power .glyph{animation:none}
 html.low-power .spec::after{display:none}
 html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{transition-duration:.14s}
 
@@ -393,7 +441,7 @@ html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{tra
      In the WeChat WebView a backdrop blur over scrolling text is both the
      frame-drop and the ghosting/叠字 source. Near-solid surfaces (alpha
      .94-.97) + edge highlight + shadow keep the liquid-glass read. */
-  .glass,.refract,#sidebar,#scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .glass,.topbar,#tabbar,#toast,#sidebar,#scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
   :root{--card:rgba(255,255,255,.90)}
   [data-theme="dark"]{--card:rgba(32,47,68,.94)}
   .topbar,#tabbar,#toast{background:linear-gradient(150deg,rgb(255,255,255),rgb(243,248,252))}
@@ -413,7 +461,6 @@ html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{tra
     box-shadow:inset 0 1px 0 var(--glass-hi),0 14px 30px -20px rgba(23,58,86,.35)}
   [data-theme="dark"] main .glass{background:linear-gradient(150deg,rgba(24,37,55,.96),rgba(13,21,35,.94));
     box-shadow:inset 0 1px 0 var(--glass-hi),0 14px 30px -20px rgba(0,0,0,.65)}
-  .glyph{display:none} /* drifting glyphs removed on mobile: pure paint cost, and they showed through the glass */
   /* Drawer is modal: it and its scrim sit above the top bar and tab bar,
      so the top-bar capsule never straddles the drawer edge. */
   #scrim{z-index:65}
@@ -444,7 +491,7 @@ html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{tra
     --glass-bg:linear-gradient(150deg,rgb(255,255,255),rgb(243,248,252))}
   [data-theme="dark"]{--card:rgb(32,47,68);
     --glass-bg:linear-gradient(150deg,rgb(27,41,61),rgb(13,21,35))}
-  .glass,.refract,#sidebar,#scrim,.topbar,#tabbar,#toast,main .glass{
+  .glass,#sidebar,#scrim,.topbar,#tabbar,#toast,main .glass{
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .topbar,#tabbar,#toast{background-color:rgb(255,255,255)!important;
     background-image:linear-gradient(150deg,rgb(255,255,255),rgb(243,248,252))!important}
@@ -461,26 +508,36 @@ html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{tra
   [data-theme="dark"] main .glass{background-color:rgb(24,37,55)!important;
     background-image:linear-gradient(150deg,rgb(24,37,55),rgb(13,21,35))!important;
     box-shadow:inset 0 1px 0 var(--glass-hi),0 8px 18px -14px rgba(0,0,0,.65)}
+  /* cover tints sit over an opaque base: composite alpha stays 1 */
+  main .hero{background-color:rgb(252,253,255)!important;
+    background-image:radial-gradient(120% 90% at 88% -12%,rgba(217,168,78,.16),transparent 55%),
+      radial-gradient(90% 80% at -10% 112%,rgba(14,124,134,.12),transparent 55%),
+      linear-gradient(155deg,rgb(255,255,255),rgb(244,249,252))!important}
+  [data-theme="dark"] main .hero{background-color:rgb(24,37,55)!important;
+    background-image:radial-gradient(120% 90% at 88% -12%,rgba(217,168,78,.13),transparent 55%),
+      radial-gradient(90% 80% at -10% 112%,rgba(79,209,217,.09),transparent 55%),
+      linear-gradient(155deg,rgb(29,43,63),rgb(15,23,37))!important}
   .box{background-color:rgb(255,255,255)!important;
     background-image:linear-gradient(150deg,color-mix(in srgb,var(--c) 10%,rgb(255,255,255)),rgb(255,255,255))!important}
   [data-theme="dark"] .box{background-color:rgb(18,29,45)!important;
     background-image:linear-gradient(150deg,color-mix(in srgb,var(--c) 24%,rgb(18,29,45)),rgb(16,26,41))!important}
-  .step,.legend .item,.chip,.math-block,.table-scroll,#view blockquote,
-  .icon-btn,.switch,.search input,.hero .vol{background-color:rgb(255,255,255)}
-  [data-theme="dark"] .step,[data-theme="dark"] .legend .item,[data-theme="dark"] .chip,
+  .step,.legend .item,.math-block,.table-scroll,#view blockquote,.hero-link,
+  .icon-btn,.switch,.search input{background-color:rgb(255,255,255)}
+  [data-theme="dark"] .step,[data-theme="dark"] .legend .item,
   [data-theme="dark"] .math-block,[data-theme="dark"] .table-scroll,
   [data-theme="dark"] #view blockquote,[data-theme="dark"] .icon-btn,
   [data-theme="dark"] .switch,[data-theme="dark"] .search input,
-  [data-theme="dark"] .hero .vol{background-color:rgb(32,47,68)}
+  [data-theme="dark"] .hero-link{background-color:rgb(32,47,68)}
   #tabLens{background-color:rgb(255,255,255);
     background-image:linear-gradient(145deg,rgb(255,255,255),rgb(231,239,247))}
-  [data-theme="dark"] #tabLens{background-color:rgb(58,78,102);
-    background-image:linear-gradient(145deg,rgb(62,82,106),rgb(44,62,84))}
+  [data-theme="dark"] #tabLens{background-color:rgb(48,66,90);
+    background-image:linear-gradient(155deg,rgb(52,71,96),rgb(42,56,76));
+    border-color:rgba(190,215,240,.35)}
   #tocLens{background-color:rgb(255,255,255);
-    background-image:linear-gradient(150deg,rgb(255,255,255),rgb(250,243,226))}
-  [data-theme="dark"] #tocLens{background-color:rgb(52,70,92);
-    background-image:linear-gradient(150deg,rgb(58,78,102),rgb(66,58,40))}
-  .glyph{display:none!important}
+    background-image:linear-gradient(158deg,rgb(255,255,255),rgb(250,243,226))}
+  [data-theme="dark"] #tocLens{background-color:rgb(42,58,80);
+    background-image:linear-gradient(158deg,rgb(45,62,84),rgb(48,56,64));
+    border-color:rgba(190,215,240,.35)}
   .bg::before{opacity:.3}
   .bg::after{opacity:.14}
   #sidebar::before{opacity:.22}
@@ -499,32 +556,27 @@ html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{tra
   .tab{flex:1 1 0;min-width:0;min-height:48px;padding:6px 0 5px;gap:2px;
     font-size:11px;line-height:1.2;border-radius:999px}
   .tab svg{width:20px;height:20px}
-  #tabLens{top:5px;height:calc(100% - 10px);border-radius:999px}
+  #tabLens{top:5px;left:5px;width:calc((100% - 18px)/5);height:calc(100% - 10px);border-radius:999px}
   #toast{bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   main{padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .foot .ver{display:inline}
 }
 /* ---------- phone type scale + block sizing ----------
    Title 36 / chapter 28 / section 22 / panel 23 / body 15 (lh 1.85) /
    card title 16-18 / subtitle 12.5-13 / tab 11.5. One 16px page gutter,
    18px panel padding, 24-26px radii throughout. */
 @media (max-width:640px){
-  .hero{border-radius:26px;padding:28px 20px 24px}
-  .hero .kicker,.panel .kicker{font-size:10px;letter-spacing:.26em}
-  .hero .vol{display:none}
-  .hero .sub{margin:20px 0 8px;font-size:13px;letter-spacing:.1em}
-  .hero h1{font-size:36px;line-height:1.22}
-  .hero h1 .gold{font-size:.86em;margin-top:4px}
+  main .hero{border-radius:24px;padding:24px 20px 22px}
+  .hero-eyebrow{font-size:11px;letter-spacing:.24em}
+  .hero-meta{font-size:11.5px}
+  .hero h1{font-size:34px;line-height:1.24;margin-top:26px}
+  .hero h1 .gold{font-size:.82em;margin-top:7px}
   .hero p.lead{margin-top:18px;font-size:15px;line-height:1.8}
-  .hero p.lead br{display:none}
-  .chips{gap:8px;margin:20px 0 24px}
-  .chip{font-size:12.5px;padding:6px 12px}
-  .cta{padding:14px 26px;font-size:15px}
-  .stats{grid-template-columns:repeat(2,1fr);gap:18px 12px;margin-top:32px;padding-top:22px}
-  .stat b{font-size:30px}
-  .hero .fine{margin-top:20px;font-size:12px}
-  .panel{border-radius:24px;padding:22px 18px;margin-top:16px}
-  .panel h2{font-size:23px;margin:7px 0 5px}
+  .hero-actions{gap:10px;margin-top:24px}
+  .cta{padding:13px 22px;font-size:15px;min-height:48px}
+  .hero-link{padding:12px 20px;font-size:14.5px;min-height:48px}
+  .hero .fine{margin-top:24px;padding-top:14px;font-size:12px}
+  .panel{border-radius:22px;padding:22px 18px;margin-top:14px}
+  .panel h2{font-size:22px;margin:0 0 5px}
   .panel .desc{font-size:14.5px;line-height:1.8;margin-bottom:18px}
   .steps,.ch-grid{grid-template-columns:1fr;gap:12px}
   .step{border-radius:18px;padding:16px 18px}
@@ -570,13 +622,13 @@ html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{tra
 }
 @media (max-width:380px){
   .tab{padding:6px 0 5px;font-size:11px}
-  .hero h1{font-size:33px}
-  .stat b{font-size:27px}
+  .hero h1{font-size:31px}
+  .hero-meta{display:none}
   .topbar .crumb{font-size:12.5px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .glyph,.droplet{animation:none}
+  .droplet{animation:none}
   .pressable,.switch .knob,.toc-chev,.toc-sec,.toc-ch-btn{transition:none}
 }
 @media print{
@@ -588,16 +640,10 @@ html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{tra
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true">
-  <span class="glyph" style="font-size:340px;right:2%;top:6%">∫</span>
-  <span class="glyph" style="font-size:150px;left:34%;top:12%;animation-delay:-8s">lim</span>
-  <span class="glyph" style="font-size:200px;left:26%;bottom:8%;animation-delay:-16s">Σ</span>
-  <span class="glyph" style="font-size:170px;right:14%;bottom:16%;animation-delay:-4s">∞</span>
-  <span class="glyph" style="font-size:120px;right:38%;top:52%;animation-delay:-20s">∂</span>
-</div>
+<div class="bg" aria-hidden="true"></div>
 <div id="glyphHost" hidden aria-hidden="true"></div>
 
-<header class="topbar glass refract">
+<header class="topbar glass">
   <button id="menuBtn" class="icon-btn pressable" aria-label="打开目录" aria-expanded="false" aria-controls="sidebar">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg>
   </button>
@@ -607,14 +653,14 @@ html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{tra
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>
   </button>
   <button id="themeBtn" class="switch" role="switch" aria-checked="false" aria-label="深色模式">
-    <span class="knob" id="themeKnob">☀</span>
+    <span class="knob" id="themeKnob" aria-hidden="true"></span>
   </button>
   <div id="progress"><i></i></div>
 </header>
 
 <aside id="sidebar" class="glass" aria-label="全书目录">
   <div class="side-head">
-    <div class="kicker">CONTENTS</div>
+    <div class="kicker">目录</div>
     <h2>高数上册 · 解题技巧</h2>
     <div class="search" id="searchBox">
       <input id="searchInput" type="search" placeholder="搜索章节 / 知识点…" aria-label="搜索章节或知识点" autocomplete="off">
@@ -626,12 +672,13 @@ html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{tra
 </aside>
 <div id="scrim"></div>
 
-<main><div class="wrap"><div id="view"></div><div id="pager"></div></div></main>
+<main><div class="wrap"><div id="view"><section class="hero glass" data-static-home><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div><p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>花两分钟扫一遍“考点速览”和“核心公式”，先知道这一节允许用什么、题目在考什么。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">颜色只是导航，内容都要读。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-cover</span></p></div><div id="pager"></div></div></main>
 
-<nav id="tabbar" class="glass refract" aria-label="快捷导航">
+<nav id="tabbar" class="glass" aria-label="快捷导航">
   <div id="tabLens"></div>
+  <button class="tab active" aria-label="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>首页</button><button class="tab" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>目录</button><button class="tab" aria-label="公式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5H8l6 7-6 7h10"/></svg>公式</button><button class="tab" aria-label="易错"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 20h18z"/><path d="M12 10v4M12 17.2v.3"/></svg>易错</button><button class="tab" aria-label="方法"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>方法</button>
 </nav>
-<div id="toast" class="glass refract" role="status"></div>
+<div id="toast" class="glass" role="status"></div>
 <script>
 "use strict";
 var META = [{"file": "ch1", "label": "第1章", "name": "函数与极限", "sections": [{"id": "sec-1", "no": "第一节", "name": "函数"}, {"id": "sec-2", "no": "第二节", "name": "数列的极限"}, {"id": "sec-3", "no": "第三节", "name": "函数的极限"}, {"id": "sec-4", "no": "第四节", "name": "无穷小与无穷大"}, {"id": "sec-5", "no": "第五节", "name": "极限的运算法则"}, {"id": "sec-6", "no": "第六节", "name": "极限存在准则及两个重要极限"}, {"id": "sec-7", "no": "第七节", "name": "无穷小的比较"}, {"id": "sec-8", "no": "第八节", "name": "函数的连续性与间断点"}, {"id": "sec-9", "no": "第九节", "name": "连续函数的运算与初等函数的连续性"}, {"id": "sec-10", "no": "第十节", "name": "闭区间上连续函数的性质"}]}, {"file": "ch2", "label": "第2章", "name": "导数与微分", "sections": [{"id": "sec-11", "no": "第一节", "name": "导数的基本概念"}, {"id": "sec-12", "no": "第二节", "name": "函数的求导法则"}, {"id": "sec-13", "no": "第三节", "name": "高阶导数"}, {"id": "sec-14", "no": "第四节", "name": "隐函数及由参数方程确定的函数的导数"}, {"id": "sec-15", "no": "第五节", "name": "函数的微分"}]}, {"file": "ch3", "label": "第3章", "name": "微分中值定理与导数的应用", "sections": [{"id": "sec-16", "no": "第一节", "name": "微分中值定理"}, {"id": "sec-17", "no": "第二节", "name": "洛必达法则"}, {"id": "sec-18", "no": "第三节", "name": "泰勒公式"}, {"id": "sec-19", "no": "第四节", "name": "函数的单调性与曲线的凹凸性"}, {"id": "sec-20", "no": "第五节", "name": "函数的极值和最值"}, {"id": "sec-21", "no": "第六节", "name": "函数图形的描绘"}, {"id": "sec-22", "no": "第七节", "name": "曲率"}, {"id": "sec-23", "no": "第八节", "name": "方程的近似解（教材补充）"}]}, {"file": "ch4", "label": "第4章", "name": "不定积分", "sections": [{"id": "sec-24", "no": "第一节", "name": "不定积分的概念与性质"}, {"id": "sec-25", "no": "第二节", "name": "换元积分法"}, {"id": "sec-26", "no": "第三节", "name": "分部积分法"}, {"id": "sec-27", "no": "第四节", "name": "有理函数的积分"}, {"id": "sec-28", "no": "第五节", "name": "积分表的使用（教材补充）"}]}, {"file": "ch5", "label": "第5章", "name": "定积分", "sections": [{"id": "sec-29", "no": "第一节", "name": "定积分的概念与性质"}, {"id": "sec-30", "no": "第二节", "name": "微积分基本公式"}, {"id": "sec-31", "no": "第三节", "name": "定积分的换元积分法和分部积分法"}, {"id": "sec-32", "no": "第四节", "name": "反常积分"}, {"id": "sec-33", "no": "第五节", "name": "反常积分的审敛法 Γ函数（教材补充·选学）"}]}, {"file": "ch6", "label": "第6章", "name": "定积分的应用", "sections": [{"id": "sec-34", "no": "", "name": "定积分的元素法（教材 §6.1 前置）"}, {"id": "sec-35", "no": "第一节", "name": "定积分在几何学上的应用"}, {"id": "sec-36", "no": "第二节", "name": "定积分在物理学上的应用"}]}, {"file": "ch7", "label": "第7章", "name": "微分方程", "sections": [{"id": "sec-37", "no": "第一节", "name": "微分方程的基本概念"}, {"id": "sec-38", "no": "第二节", "name": "可分离变量的微分方程"}, {"id": "sec-39", "no": "第三节", "name": "齐次微分方程"}, {"id": "sec-40", "no": "第四节", "name": "一阶线性微分方程"}, {"id": "sec-41", "no": "第五节", "name": "可降阶的高阶微分方程"}, {"id": "sec-42", "no": "第六节", "name": "高阶线性微分方程"}, {"id": "sec-43", "no": "第七节", "name": "常系数齐次线性微分方程"}, {"id": "sec-44", "no": "第八节", "name": "常系数非齐次线性微分方程"}, {"id": "sec-45", "no": "第九节", "name": "欧拉方程（教材补充·选学）"}, {"id": "sec-46", "no": "第十节", "name": "常系数线性微分方程组解法举例（教材补充·选学）"}]}, {"file": "ch8", "label": "附录 A", "name": "常用公式速查", "sections": [{"id": "sec-47", "no": "第一节", "name": "极限、连续与渐近线"}, {"id": "sec-48", "no": "第二节", "name": "导数、中值定理与泰勒公式"}, {"id": "sec-49", "no": "第三节", "name": "积分"}, {"id": "sec-50", "no": "第四节", "name": "定积分应用与物理公式"}, {"id": "sec-51", "no": "第五节", "name": "微分方程"}]}, {"file": "ch9", "label": "附录 B", "name": "高频易错点清单", "sections": [{"id": "sec-52", "no": "第一节", "name": "函数与极限"}, {"id": "sec-53", "no": "第二节", "name": "导数与微分"}, {"id": "sec-54", "no": "第三节", "name": "微分中值定理与导数的应用"}, {"id": "sec-55", "no": "第四节", "name": "不定积分"}, {"id": "sec-56", "no": "第五节", "name": "定积分"}, {"id": "sec-57", "no": "第六节", "name": "定积分的应用"}, {"id": "sec-58", "no": "第七节", "name": "微分方程"}]}, {"file": "ch10", "label": "附录 C", "name": "解题方法总览", "sections": [{"id": "sec-59", "no": "第一节", "name": "通用六步"}, {"id": "sec-60", "no": "第二节", "name": "看到什么想什么"}, {"id": "sec-61", "no": "第三节", "name": "证明题策略"}, {"id": "sec-62", "no": "第四节", "name": "最后检查清单"}]}];
@@ -707,7 +754,6 @@ var themeBtn = $("#themeBtn"), themeKnob = $("#themeKnob");
 function setTheme(dark){
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   themeBtn.setAttribute("aria-checked", String(dark));
-  themeKnob.textContent = dark ? "☾" : "☀";
 }
 setTheme(matchMedia("(prefers-color-scheme: dark)").matches);
 themeBtn.addEventListener("click", function(){
@@ -730,6 +776,1192 @@ function toast(msg){
 /* Specular highlight is a static sheet (see .spec::after): tracking the
    pointer repainted large cards every frame for a barely visible gain. */
 
+
+var embedCache = new Map();
+/* The chapter/glyph data lives in a second script AFTER this one, so
+   this app script executes (and the static cover becomes interactive)
+   before ~800KB of base64 has even downloaded. Anything that needs the
+   data waits on this promise; the data script resolves it on arrival. */
+var embedReadyResolve = null;
+var embedReadyP = new Promise(function(r){ embedReadyResolve = r; });
+window.__embedReady = function(){ if (embedReadyResolve) embedReadyResolve(); };
+function gunzipNative(bytes){
+  var ds = new DecompressionStream("gzip");
+  var writer = ds.writable.getWriter();
+  writer.write(bytes); writer.close();
+  var reader = ds.readable.getReader(), chunks = [], total = 0;
+  function step(){
+    return reader.read().then(function(r){
+      if (r.done){
+        var out = new Uint8Array(total), off = 0;
+        chunks.forEach(function(c){ out.set(c, off); off += c.length; });
+        return new TextDecoder("utf-8").decode(out);
+      }
+      chunks.push(r.value); total += r.value.length;
+      return step();
+    });
+  }
+  return step();
+}
+function embeddedText(name){
+  if (!embedCache.has(name)){
+    var p = (typeof EMBED !== "undefined" ? Promise.resolve() : embedReadyP).then(function(){
+      var bin = atob(EMBED[name]), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (window.DecompressionStream)
+        return gunzipNative(bytes).catch(function(){ return inflateGzip(bytes); });
+      return inflateGzip(bytes);
+    });
+    embedCache.set(name, p.catch(function(err){ embedCache.delete(name); throw err; }));
+  }
+  return embedCache.get(name);
+}
+/* Minimal gzip/DEFLATE decoder — fallback for browsers without
+   DecompressionStream (older WebViews). Tested against every chapter. */
+function inflateGzip(bytes){
+  var p = 10, flg = bytes[3];
+  if (flg & 4){ p += 2 + (bytes[p] | (bytes[p+1] << 8)); }
+  if (flg & 8){ while (bytes[p++]) {} }
+  if (flg & 16){ while (bytes[p++]) {} }
+  if (flg & 2){ p += 2; }
+  var bitBuf = 0, bitCnt = 0, pos = p;
+  function bits(n){
+    while (bitCnt < n){ bitBuf |= bytes[pos++] << bitCnt; bitCnt += 8; }
+    var v = bitBuf & ((1 << n) - 1);
+    bitBuf >>>= n; bitCnt -= n;
+    return v;
+  }
+  function build(lengths){
+    var counts = new Array(16).fill(0), i, offs = new Array(16).fill(0);
+    for (i = 0; i < lengths.length; i++) counts[lengths[i]]++;
+    counts[0] = 0;
+    for (i = 1; i < 16; i++) offs[i] = offs[i-1] + counts[i-1];
+    var symbols = new Array(lengths.length);
+    for (i = 0; i < lengths.length; i++)
+      if (lengths[i]) symbols[offs[lengths[i]]++] = i;
+    return { counts: counts, symbols: symbols };
+  }
+  function decode(h){
+    var code = 0, first = 0, index = 0;
+    for (var len = 1; len <= 15; len++){
+      code |= bits(1);
+      var count = h.counts[len];
+      if (code - first < count) return h.symbols[index + (code - first)];
+      index += count; first = (first + count) << 1; code <<= 1;
+    }
+    throw new Error("bad huffman code");
+  }
+  var LEN_BASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  var LEN_EXT  = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  var DST_BASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  var DST_EXT  = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  var cap = 1 << 18, out = new Uint8Array(cap), outLen = 0;
+  function ensure(n){
+    if (outLen + n <= cap) return;
+    while (outLen + n > cap) cap *= 2;
+    var next = new Uint8Array(cap); next.set(out); out = next;
+  }
+  var finalBlock = 0;
+  while (!finalBlock){
+    finalBlock = bits(1);
+    var type = bits(2);
+    if (type === 0){
+      bitBuf = 0; bitCnt = 0;
+      var len = bytes[pos] | (bytes[pos+1] << 8); pos += 4;
+      ensure(len); out.set(bytes.subarray(pos, pos + len), outLen);
+      outLen += len; pos += len;
+      continue;
+    }
+    var litH, dstH;
+    if (type === 1){
+      var litLens = new Array(288), dstLens = new Array(32), i;
+      for (i = 0; i < 288; i++) litLens[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8;
+      for (i = 0; i < 32; i++) dstLens[i] = 5;
+      litH = build(litLens); dstH = build(dstLens);
+    } else if (type === 2){
+      var hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+      var ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+      var codeLens = new Array(19).fill(0);
+      for (var j = 0; j < hclen; j++) codeLens[ORDER[j]] = bits(3);
+      var codeH = build(codeLens);
+      var lens = new Array(hlit + hdist).fill(0), k = 0;
+      while (k < lens.length){
+        var sym = decode(codeH);
+        if (sym < 16){ lens[k++] = sym; }
+        else if (sym === 16){
+          var rep = 3 + bits(2), prev = lens[k-1];
+          while (rep--) lens[k++] = prev;
+        } else if (sym === 17){
+          var rep17 = 3 + bits(3);
+          while (rep17--) lens[k++] = 0;
+        } else {
+          var rep18 = 11 + bits(7);
+          while (rep18--) lens[k++] = 0;
+        }
+      }
+      litH = build(lens.slice(0, hlit));
+      dstH = build(lens.slice(hlit));
+    } else throw new Error("bad deflate block");
+    for (;;){
+      var s = decode(litH);
+      if (s < 256){
+        ensure(1); out[outLen++] = s;
+      } else if (s === 256){
+        break;
+      } else {
+        var li = s - 257;
+        var length = LEN_BASE[li] + bits(LEN_EXT[li]);
+        var ds = decode(dstH);
+        var dist = DST_BASE[ds] + bits(DST_EXT[ds]);
+        ensure(length);
+        var from = outLen - dist;
+        if (dist >= length){
+          out.set(out.subarray(from, from + length), outLen);
+          outLen += length;
+        } else {
+          for (var m = 0; m < length; m++) out[outLen++] = out[from + m];
+        }
+      }
+    }
+  }
+  return new TextDecoder("utf-8").decode(out.subarray(0, outLen));
+}
+var glyphsReady = null;
+function ensureGlyphs(){
+  if (!glyphsReady) glyphsReady = embeddedText("glyphs").then(function(html){
+    $("#glyphHost").innerHTML = html;
+  }).catch(function(err){ glyphsReady = null; throw err; });
+  return glyphsReady;
+}
+/* Parsed chapter nodes cached from hover/focus intent, so the click frame
+   never pays DOMParser for ~1000 formula SVGs. Capped at two chapters. */
+var parsedChapters = new Map(), parsingChapters = new Set();
+function parseChapterNodes(html){
+  var doc = new DOMParser().parseFromString(html, "text/html");
+  return Array.prototype.slice.call(doc.body.childNodes);
+}
+function prefetchChapter(i, parse){
+  if (!META[i]) return;
+  ensureGlyphs().catch(function(){});
+  var p = embeddedText(META[i].file).catch(function(){ return null; });
+  if (!parse || parsedChapters.has(i) || parsingChapters.has(i)) return;
+  parsingChapters.add(i);
+  var run = function(){
+    p.then(function(html){
+      if (html){
+        if (parsedChapters.size >= 2)
+          parsedChapters.delete(parsedChapters.keys().next().value);
+        parsedChapters.set(i, parseChapterNodes(html));
+      }
+    }).catch(function(){}).then(function(){ parsingChapters.delete(i); });
+  };
+  if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 });
+  else setTimeout(run, 150);
+}
+
+/* ============ sidebar TOC ============ */
+var tocList = $("#tocList"), tocLens = $("#tocLens"), tocEl = $("#toc");
+var openIdx = 0, secBtns = {}, chGroups = [], activeSecBtn = null;
+function setActiveSecBtn(btn){
+  if (activeSecBtn && activeSecBtn !== btn) activeSecBtn.classList.remove("active");
+  activeSecBtn = btn;
+  if (btn) btn.classList.add("active");
+}
+/* Lens targets are measured once and cached; the cache is invalidated only
+   when the TOC layout actually changes (group settles, search, resize).
+   Nothing in the animation loop reads offsetTop/offsetHeight. */
+var tocMetricVersion = 0, tocMetrics = new WeakMap(), tocClientHeight = 0;
+function tocMetric(btn, force){
+  var m = tocMetrics.get(btn);
+  if (!force && m && m.v === tocMetricVersion) return m;
+  m = { top: btn.offsetTop, height: btn.offsetHeight, v: tocMetricVersion };
+  tocMetrics.set(btn, m);
+  return m;
+}
+function invalidateTocMetrics(){ tocMetricVersion++; tocClientHeight = 0; }
+var tocLensSpring = new Spring({ y: 0, h: 44, o: 0 }, 390, 31, function(s){
+  var vel = Math.abs(s.ch.y.vel);
+  var stretch = 1 + Math.min(0.24, vel * 0.0004);
+  var sy = (s.ch.h.v / 44) * stretch;
+  var sx = 1 - Math.min(0.045, vel * 0.00006);
+  var y = s.ch.y.v - (44 * sy - s.ch.h.v) / 2;
+  tocLens.style.transform = "translateY(" + y + "px) scale(" + sx + "," + sy + ")";
+  tocLens.style.opacity = Math.max(0, Math.min(1, s.ch.o.v));
+  if (Math.abs(s.ch.y.v - s.ch.y.t) < 0.5 && vel < 6 &&
+      Math.abs(s.ch.o.v - s.ch.o.t) < 0.02) tocLens.style.willChange = "";
+});
+function moveTocLens(btn, jump){
+  if (!btn || btn.style.display === "none" ||
+      btn.parentNode.style.display === "none"){
+    tocLensSpring.set("o", 0); return;
+  }
+  var m = tocMetric(btn, !!jump);
+  tocLens.style.willChange = "transform,opacity";
+  if (jump){
+    tocLensSpring.jump("y", m.top);
+    tocLensSpring.jump("h", m.height);
+    tocLensSpring.jump("o", 1);
+    tocLens.style.willChange = "";
+    return;
+  }
+  tocLensSpring.set("y", m.top);
+  tocLensSpring.set("h", m.height);
+  tocLensSpring.set("o", 1);
+}
+function activeTocBtn(){
+  if (!activeSecBtn || activeSecBtn.style.display === "none" ||
+      activeSecBtn.parentNode.style.display === "none") return null;
+  return activeSecBtn;
+}
+function refreshTocLens(){ moveTocLens(activeTocBtn()); }
+/* While groups spring open/closed the lens rides its row by arithmetic on
+   the animating heights — no layout reads per frame. Base position and the
+   heights at capture time are recorded once, then deltas are applied. */
+var tocLensAnimBase = null;
+function rideTocLens(){
+  var btn = activeTocBtn();
+  if (!btn) return;
+  if (!tocLensAnimBase || tocLensAnimBase.btn !== btn){
+    var m = tocMetric(btn, true), heights = {};
+    chGroups.forEach(function(g, gi){ if (g.animating) heights[gi] = g.secsHeight; });
+    tocLensAnimBase = { btn: btn, top: m.top, height: m.height, heights: heights };
+  }
+  var y = tocLensAnimBase.top, chIdx = +btn.dataset.ch;
+  for (var key in tocLensAnimBase.heights)
+    if (+key < chIdx) y += chGroups[key].secsHeight - tocLensAnimBase.heights[key];
+  tocLensSpring.jump("y", y);
+  tocLensSpring.jump("h", tocLensAnimBase.height);
+  if (tocLensSpring.ch.o.t > 0) tocLensSpring.jump("o", 1);
+}
+var tocSyncTimer = 0;
+function scheduleTocSync(scrollIntoView, delay, behavior){
+  clearTimeout(tocSyncTimer);
+  tocSyncTimer = setTimeout(function(){
+    refreshTocLens();
+    if (!scrollIntoView) return;
+    var btn = activeTocBtn();
+    if (!btn) return;
+    if (!tocClientHeight) tocClientHeight = tocEl.clientHeight;
+    var m = tocMetric(btn), top = m.top, bottom = top + m.height;
+    if (top < tocEl.scrollTop + 8 || bottom > tocEl.scrollTop + tocClientHeight - 8)
+      tocEl.scrollTo({ top: Math.max(0, top - tocClientHeight / 2 + m.height / 2),
+                       behavior: behavior || "auto" });
+  }, delay == null ? 60 : delay);
+}
+META.forEach(function(ch, i){
+  var group = document.createElement("div"); group.className = "toc-ch";
+  var head = document.createElement("button"); head.className = "toc-ch-btn";
+  head.setAttribute("aria-expanded", "false");
+  head.innerHTML = '<span class="toc-num">' + (i < 7 ? "0" + (i + 1) : ch.label.replace("附录 ", "")) +
+    '</span><span class="toc-ch-name"></span><span class="toc-chev">▶</span>';
+  head.querySelector(".toc-ch-name").textContent = ch.name;
+  var secs = document.createElement("div"); secs.className = "toc-secs";
+  ch.sections.forEach(function(sec){
+    var b = document.createElement("button"); b.className = "toc-sec";
+    b.dataset.ch = i;
+    var sup = /补充|选学|前置/.test(sec.name);
+    b.textContent = sec.no + " " + sec.name.replace(/（教材[^）]*）/g, "");
+    if (sup){ var t = document.createElement("span"); t.className = "tag-sup"; t.textContent = "补"; b.appendChild(t); }
+    b.addEventListener("click", function(){
+      if (searchInput.value){ searchInput.value = ""; searchInput.dispatchEvent(new Event("input")); }
+      prefetchChapter(i);
+      if (state.type === "chapter" && state.idx === i && state.sec === sec.id){
+        closeDrawer(); return;
+      }
+      setActiveSecBtn(b);
+      var dist = b.parentNode.style.display === "none" ? 0 :
+        Math.abs(tocMetric(b).top - tocLensSpring.ch.y.v);
+      moveTocLens(b);
+      var delay = drawerOpen ? Math.max(55, Math.min(105, 50 + dist * 0.12)) : 0;
+      if (state.type === "chapter" && state.idx === i && document.getElementById(sec.id))
+        scrollToSection(i, sec.id, true, { lensDelay: delay });
+      else goChapter(i, sec.id, true, { lensDelay: delay });
+    });
+    b.addEventListener("pointerenter", function(){ prefetchChapter(i, true); });
+    b.addEventListener("pointerdown", function(){ prefetchChapter(i, true); });
+    b.addEventListener("focus", function(){ prefetchChapter(i, true); });
+    secs.appendChild(b); secBtns[sec.id] = b;
+  });
+  head.addEventListener("click", function(){ toggleGroup(i); });
+  head.addEventListener("pointerenter", function(){ prefetchChapter(i, true); });
+  group.appendChild(head); group.appendChild(secs); tocList.appendChild(group);
+  chGroups.push({ group: group, secs: secs, head: head });
+});
+function setGroupHeight(i, open, animate){
+  var g = chGroups[i];
+  g.group.classList.toggle("open", open);
+  g.head.setAttribute("aria-expanded", String(open));
+  if (open) g.secs.style.display = "";
+  if (!animate || reduced || mobileMQ.matches){
+    if (g.spring){ springs.delete(g.spring); g.animating = false; }
+    g.secs.style.height = open ? "auto" : "0px";
+    if (!open) g.secs.style.display = "none";
+    g.secs.style.willChange = "";
+    invalidateTocMetrics();
+    refreshTocLens();
+    return;
+  }
+  var from = g.secs.offsetHeight;
+  g.secs.style.height = "auto";
+  var to = open ? g.secs.offsetHeight : 0;
+  g.secs.style.height = from + "px";
+  g.targetHeight = to; g.secsHeight = from;
+  if (!g.spring){
+    g.spring = new Spring({ h: from }, 430, 34, function(s){
+      g.secsHeight = Math.max(0, s.ch.h.v);
+      g.secs.style.height = g.secsHeight + "px";
+      var btn = activeTocBtn();
+      if (btn && +btn.dataset.ch === i && !g.openTarget) moveTocLens(null);
+      else if (btn) rideTocLens();
+      if (g.animating && Math.abs(s.ch.h.v - s.ch.h.t) < 0.7 && Math.abs(s.ch.h.vel) < 9){
+        g.animating = false;
+        g.secsHeight = g.targetHeight;
+        if (g.openTarget) g.secs.style.height = "auto";
+        else { g.secs.style.height = "0px"; g.secs.style.display = "none"; }
+        g.secs.style.willChange = "";
+        invalidateTocMetrics();
+        if (!chGroups.some(function(x){ return x.animating; }))
+          tocLensAnimBase = null;
+        refreshTocLens();
+      }
+    });
+  }
+  g.openTarget = open; g.animating = true;
+  g.secs.style.willChange = "height";
+  if (!springs.has(g.spring)) g.spring.jump("h", from);
+  g.spring.set("h", to);
+}
+function toggleGroup(i){
+  if (openIdx === i){ setGroupHeight(i, false, true); openIdx = -1; }
+  else {
+    if (openIdx >= 0) setGroupHeight(openIdx, false, true);
+    openIdx = i; setGroupHeight(i, true, true);
+  }
+}
+function openGroup(i){
+  if (openIdx === i){ refreshTocLens(); return; }
+  if (openIdx >= 0) setGroupHeight(openIdx, false, true);
+  openIdx = i; setGroupHeight(i, true, true);
+}
+META.forEach(function(_, i){ setGroupHeight(i, i === 0, false); });
+
+/* search filter */
+var searchInput = $("#searchInput"), searchBox = $("#searchBox");
+searchInput.addEventListener("input", function(){
+  var q = searchInput.value.trim();
+  searchBox.classList.toggle("has", !!q);
+  var anyVisible = false;
+  META.forEach(function(ch, i){
+    var chMatch = !q || ch.name.indexOf(q) >= 0 || ch.label.indexOf(q) >= 0;
+    var visible = 0;
+    $$(".toc-sec", chGroups[i].secs).forEach(function(b, j){
+      var sec = ch.sections[j];
+      var show = chMatch || sec.name.indexOf(q) >= 0 || sec.no.indexOf(q) >= 0;
+      b.style.display = show ? "" : "none";
+      if (show) visible++;
+    });
+    chGroups[i].group.style.display = visible ? "" : "none";
+    if (visible) anyVisible = true;
+    if (q && visible) { chGroups[i].group.classList.add("open"); chGroups[i].secs.style.display = ""; chGroups[i].secs.style.height = "auto"; }
+  });
+  var empty = $(".toc-empty", tocList);
+  if (!anyVisible && !empty){
+    empty = document.createElement("div"); empty.className = "toc-empty";
+    empty.textContent = "没有找到「" + q + "」\n换个关键词试试，如：极限、洛必达、换元";
+    empty.style.whiteSpace = "pre-line"; tocList.appendChild(empty);
+  } else if (anyVisible && empty) empty.remove();
+  if (!q) META.forEach(function(_, i){ setGroupHeight(i, i === openIdx, false); });
+  invalidateTocMetrics();
+  if (q) moveTocLens(null); else refreshTocLens();
+});
+$("#searchClear").addEventListener("click", function(){
+  searchInput.value = ""; searchInput.dispatchEvent(new Event("input"));
+  if (mobileMQ.matches) searchInput.blur(); else searchInput.focus();
+});
+searchInput.addEventListener("keydown", function(e){
+  if (e.key === "Enter"){ e.preventDefault(); searchInput.blur(); }
+});
+
+/* ============ drawer (mobile): spring + synced scrim blur, drag to close,
+   tap anywhere outside to dismiss with rebound ============ */
+var sidebar = $("#sidebar"), scrim = $("#scrim"), drawerOpen = false;
+var drawerWidth = 330, suppressClickUntil = 0;
+var drawerWaiters = [];
+function resolveDrawerWaiters(){
+  var w = drawerWaiters; drawerWaiters = [];
+  w.forEach(function(f){ f(); });
+}
+var drawerSpring = new Spring({ x: -360, s: 0.978 }, 560, 44, function(s){
+  if (!mobileMQ.matches) return;
+  /* Past fully open (rightward drag or spring overshoot) the drawer never
+     translates right — that exposed a bare strip along its left edge.
+     Instead it stretches a touch from its pinned left edge (liquid feel),
+     so no gap can appear; release springs it back to exactly open. */
+  var v = s.ch.x.v;
+  /* mobile: pure translateX — scaling the drawer re-rasterises its text
+     every frame in the WeChat WebView and reads as jank/blur */
+  var stretch = v > 0 ? 1 + Math.min(0.025, v * 0.0009) : 1;
+  sidebar.style.transform = "translateX(" + Math.min(0, v) + "px) scale(" +
+    (s.ch.s.v * stretch) + "," + s.ch.s.v + ")";
+  /* scrim is a plain translucent solid tracking the drawer 1:1 */
+  var pr = Math.max(0, Math.min(1, 1 + v / Math.max(1, drawerWidth)));
+  scrim.style.opacity = pr;
+  scrim.style.visibility = pr > 0.01 ? "visible" : "hidden";
+  if (pr <= 0.62) resolveDrawerWaiters();
+  if (Math.abs(v - s.ch.x.t) < 0.6 && Math.abs(s.ch.x.vel) < 7 &&
+      Math.abs(s.ch.s.v - s.ch.s.t) < 0.002){
+    sidebar.style.willChange = "";
+    document.documentElement.classList.remove("drawer-moving");
+  }
+});
+/* resolves once the drawer is visually gone (or after a safety timeout,
+   so a re-opened drawer can never leave the view hidden) */
+function waitDrawerClosed(){
+  if (!mobileMQ.matches) return Promise.resolve();
+  if (!drawerOpen && drawerSpring.ch.x.v < -drawerWidth * 0.38) return Promise.resolve();
+  return new Promise(function(res){
+    var done = false;
+    function fin(){ if (!done){ done = true; res(); } }
+    drawerWaiters.push(fin);
+    setTimeout(fin, 300);
+  });
+}
+var sidebarHidden = false; /* desktop only: 目录 collapses the sidebar */
+function syncDrawerChrome(){
+  var expanded = mobileMQ.matches ? drawerOpen : !sidebarHidden;
+  $("#menuBtn").setAttribute("aria-expanded", String(expanded));
+  if (typeof tabEls !== "undefined" && tabEls[1])
+    tabEls[1].setAttribute("aria-expanded", String(expanded));
+}
+function toggleDesktopSidebar(){
+  sidebarHidden = !sidebarHidden;
+  document.documentElement.classList.toggle("sidebar-hidden", sidebarHidden);
+  setTab(sidebarHidden ? tabForState() : 1);
+  syncDrawerChrome();
+  /* tab bar recentres over the content column; re-measure once it lands */
+  setTimeout(function(){ if (typeof measureTabs === "function") measureTabs(); }, 270);
+}
+function tabForState(){
+  if (state.type === "home") return 0;
+  return state.idx === 7 ? 2 : state.idx === 8 ? 3 : state.idx === 9 ? 4 : 1;
+}
+function openDrawer(source){
+  if (!mobileMQ.matches) return;
+  var wasClosed = drawerSpring.ch.x.v < -(drawerWidth * 0.55);
+  drawerOpen = true; scrim.classList.add("on");
+  sidebar.classList.remove("drawer-closed"); sidebar.removeAttribute("inert");
+  document.documentElement.classList.add("drawer-lock");
+  setTab(1); syncDrawerChrome();
+  /* unfolds out of the button that opened it, like GlassMenu/GlassPopover */
+  sidebar.style.transformOrigin = source === "tab" ? "10% 96%" : "0 56px";
+  sidebar.style.willChange = "transform";
+  document.documentElement.classList.add("drawer-moving");
+  if (wasClosed) drawerSpring.jump("s", 1); /* no scale on mobile */
+  drawerSpring.set("x", 0);
+  drawerSpring.set("s", 1);
+  scheduleTocSync(true, 0, "auto");
+}
+function closeDrawer(){
+  if (!mobileMQ.matches) return;
+  document.documentElement.classList.remove("drawer-lock");
+  scrim.classList.remove("on");
+  if (!drawerOpen) return;
+  drawerOpen = false;
+  sidebar.setAttribute("inert", "");
+  sidebar.style.willChange = "transform";
+  document.documentElement.classList.add("drawer-moving");
+  drawerSpring.set("x", -(drawerWidth + 24));
+  drawerSpring.jump("s", 1);
+  setTab(tabForState()); syncDrawerChrome();
+  setTimeout(function(){ if (!drawerOpen) sidebar.classList.add("drawer-closed"); }, 330);
+}
+function toggleDrawer(source){
+  if (!mobileMQ.matches){ toggleDesktopSidebar(); return; }
+  if (drawerOpen) closeDrawer(); else openDrawer(source);
+}
+$("#menuBtn").addEventListener("click", function(){ toggleDrawer("menu"); });
+scrim.addEventListener("click", closeDrawer);
+document.addEventListener("keydown", function(e){
+  if (e.key !== "Escape") return;
+  if (mobileMQ.matches) closeDrawer();
+  else if (!sidebarHidden) toggleDesktopSidebar();
+});
+/* Tap on the blank/scrim area dismisses immediately on pointerdown (some
+   mobile WebViews swallow the click on a backdrop-filter layer), and the
+   click that follows is swallowed so it cannot activate content beneath. */
+document.addEventListener("pointerdown", function(e){
+  if (!drawerOpen || !mobileMQ.matches) return;
+  if (sidebar.contains(e.target)) return;
+  if (e.target.closest && e.target.closest("#tabbar,#menuBtn")) return;
+  if (!(e.target.closest && e.target.closest(".topbar")))
+    suppressClickUntil = Date.now() + 450;
+  closeDrawer();
+}, true);
+document.addEventListener("click", function(e){
+  if (Date.now() < suppressClickUntil){
+    suppressClickUntil = 0;
+    e.preventDefault(); e.stopPropagation();
+  }
+}, true);
+/* drag the drawer itself: follow the finger, rubber-band past open,
+   fling or pass 1/3 to close, otherwise spring back (rebound) */
+var drawerDrag = null;
+sidebar.addEventListener("pointerdown", function(e){
+  if (!mobileMQ.matches || !drawerOpen) return;
+  if (e.target.closest && e.target.closest("input")) return;
+  drawerDrag = { id: e.pointerId, startX: e.clientX, startY: e.clientY,
+                 x: drawerSpring.ch.x.v, locked: false,
+                 lastX: e.clientX, lastT: performance.now(), vel: 0 };
+});
+sidebar.addEventListener("pointermove", function(e){
+  if (!drawerDrag || e.pointerId !== drawerDrag.id) return;
+  var dx = e.clientX - drawerDrag.startX, dy = e.clientY - drawerDrag.startY;
+  if (!drawerDrag.locked){
+    if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    drawerDrag.locked = true;
+    sidebar.style.willChange = "transform";
+    document.documentElement.classList.add("drawer-moving");
+    drawerSpring.jump("s", 1);
+    try { sidebar.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  var now = performance.now(), dt = Math.max(1, now - drawerDrag.lastT);
+  drawerDrag.vel = (e.clientX - drawerDrag.lastX) / dt * 1000;
+  drawerDrag.lastX = e.clientX; drawerDrag.lastT = now;
+  var nx = drawerDrag.x + dx;
+  /* rightward: heavy rubber-band damping, hard-clamped; rendered as a
+     slight stretch (see drawerSpring), never a shift that opens a gap */
+  if (nx > 0) nx = Math.min(30, nx * 0.22);
+  drawerSpring.jump("x", Math.max(-(drawerWidth + 24), nx));
+});
+function endDrawerDrag(e, cancelled){
+  if (!drawerDrag || e.pointerId !== drawerDrag.id) return;
+  var d = drawerDrag; drawerDrag = null;
+  if (!d.locked) return;
+  suppressClickUntil = Date.now() + 450;
+  drawerSpring.ch.x.vel = Math.max(-1600, Math.min(1600, d.vel));
+  if (!cancelled && (drawerSpring.ch.x.v < -drawerWidth * 0.32 || d.vel < -520))
+    closeDrawer();
+  else { drawerOpen = true; scrim.classList.add("on");
+    document.documentElement.classList.add("drawer-moving");
+    drawerSpring.set("x", 0); drawerSpring.set("s", 1); }
+}
+sidebar.addEventListener("pointerup", function(e){ endDrawerDrag(e, false); });
+sidebar.addEventListener("pointercancel", function(e){ endDrawerDrag(e, true); });
+mobileMQ.addEventListener("change", function(){
+  sidebarHidden = false;
+  document.documentElement.classList.remove("sidebar-hidden");
+  sidebar.style.transform = ""; sidebar.style.willChange = "";
+  document.documentElement.classList.remove("drawer-moving");
+  invalidateTocMetrics();
+  if (typeof measureTabs === "function") measureTabs();
+  drawerOpen = false; drawerDrag = null;
+  scrim.classList.remove("on"); scrim.style.opacity = ""; scrim.style.visibility = "";
+  document.documentElement.classList.remove("drawer-lock");
+  if (mobileMQ.matches){
+    drawerWidth = sidebar.offsetWidth || drawerWidth;
+    drawerSpring.k = 760; drawerSpring.d = 54;
+    drawerSpring.jump("x", -(drawerWidth + 24)); drawerSpring.jump("s", 1);
+    sidebar.classList.add("drawer-closed"); sidebar.setAttribute("inert", "");
+  } else { sidebar.classList.remove("drawer-closed"); sidebar.removeAttribute("inert"); }
+  syncDrawerChrome(); refreshTocLens();
+});
+if (mobileMQ.matches){
+  drawerWidth = sidebar.offsetWidth || drawerWidth;
+  drawerSpring.k = 760; drawerSpring.d = 54; /* ~200ms settle */
+  drawerSpring.jump("x", -(drawerWidth + 24)); drawerSpring.jump("s", 1);
+  sidebar.classList.add("drawer-closed"); sidebar.setAttribute("inert", "");
+}
+
+/* ============ views ============ */
+var view = $("#view"), pager = $("#pager"), crumbText = $("#crumbText");
+var state = { type: "home", idx: -1, sec: null };
+var navToken = 0, viewPhase = "idle";
+/* Content switching animates ONLY opacity + a few px of translateY on the
+   view container. No filter blur over a chapter-sized subtree (that was the
+   grey, frame-dropping wash), no full-page dimming, ~200ms end to end. */
+var viewSpring = new Spring({ y: 0, o: 1 }, 560, 44, function(s){
+  view.style.transform = Math.abs(s.ch.y.v) > 0.01 ?
+    "translateY(" + s.ch.y.v + "px)" : "";
+  view.style.opacity = s.ch.o.v >= 0.999 ? "" :
+    Math.max(0, Math.min(1, s.ch.o.v));
+  if (viewPhase === "entering" && Math.abs(s.ch.o.v - 1) < 0.015 &&
+      Math.abs(s.ch.y.v) < 0.35){
+    viewPhase = "idle";
+    view.style.transform = ""; view.style.opacity = "";
+    view.style.willChange = "";
+    if (state.type === "chapter") setupSpy();
+  }
+});
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function revealView(fromOpacity){
+  if (mobileMQ.matches){ /* no opacity spring over a chapter subtree */
+    viewPhase = "idle";
+    view.style.transform = ""; view.style.opacity = ""; view.style.willChange = "";
+    if (state.type === "chapter") setupSpy();
+    return;
+  }
+  viewPhase = "entering";
+  view.style.willChange = "transform,opacity";
+  viewSpring.k = lowPower ? 820 : 700;
+  viewSpring.d = lowPower ? 54 : 50;
+  if (reduced){
+    viewSpring.jump("y", 0); viewSpring.jump("o", 1);
+    viewPhase = "idle";
+    view.style.transform = ""; view.style.opacity = "";
+    view.style.willChange = "";
+    return;
+  }
+  viewSpring.jump("y", lowPower ? 4 : 8);
+  viewSpring.jump("o", fromOpacity == null ? 0 : fromOpacity);
+  viewSpring.set("y", 0); viewSpring.set("o", 1);
+}
+function ensureViewVisible(){
+  if (viewPhase === "idle" && viewSpring.ch.o.v > 0.99) return;
+  viewPhase = "entering";
+  view.style.willChange = "transform,opacity";
+  viewSpring.k = 620; viewSpring.d = 48;
+  viewSpring.set("y", 0); viewSpring.set("o", 1);
+}
+/* prepare(seq) swaps/renders/lands the new content while the old view is
+   faded down; a newer navigation supersedes this one (last click wins).
+   Same-chapter moves dip only to 0.5 opacity — the content never greys
+   out, it just settles into the new section. */
+function transitionNav(prepare, opts){
+  opts = opts || {};
+  var seq = ++navToken;
+  document.documentElement.classList.add("nav-busy");
+  var finishBusy = function(){
+    if (seq === navToken)
+      document.documentElement.classList.remove("nav-busy");
+  };
+  if (reduced || opts.instant || !view.childNodes.length || mobileMQ.matches){
+    /* Mobile: atomic swap. The old content stays fully opaque until the
+       new content is ready, then replaces it in one frame — no faded
+       double layer, no opacity repaint over ~1000 formula SVGs, and the
+       drawer closes in parallel instead of gating the switch. */
+    closeDrawer();
+    viewPhase = "idle";
+    view.style.transform = ""; view.style.opacity = ""; view.style.willChange = "";
+    var p0 = null;
+    try { p0 = prepare(seq); } catch (e) {}
+    return Promise.resolve(p0).then(function(){
+      if (seq === navToken) revealView(0);
+      setTimeout(finishBusy, 60);
+    });
+  }
+  viewPhase = "leaving";
+  view.style.willChange = "transform,opacity";
+  var lensDelay = Math.min(opts.lensDelay || 0, 105);
+  var leaveMs = lowPower ? 50 : (opts.same ? 65 : 80);
+  viewSpring.k = 700; viewSpring.d = 52;
+  viewSpring.set("y", opts.same ? 4 : 6);
+  viewSpring.set("o", opts.same ? 0.65 : 0.45);
+  return sleep(leaveMs + Math.round(lensDelay * 0.45)).then(function(){
+    if (seq !== navToken) return;
+    closeDrawer();
+    viewPhase = "hidden";
+    var prepared = false;
+    var slow = setTimeout(function(){
+      if (seq === navToken && !prepared) ensureViewVisible();
+    }, 520);
+    var prep;
+    try { prep = Promise.resolve(prepare(seq)); }
+    catch (e) { prep = Promise.resolve(); }
+    prep = prep.then(function(){ prepared = true; clearTimeout(slow); },
+                     function(){ prepared = true; clearTimeout(slow); });
+    return Promise.all([prep, waitDrawerClosed()]).then(function(){
+      if (seq !== navToken) return;
+      revealView(viewSpring.ch.o.v); /* no opacity step at the swap */
+      setTimeout(finishBusy, lowPower ? 120 : 180);
+    });
+  });
+}
+function setCrumb(text){ crumbText.textContent = text; }
+function clearActiveSec(){
+  setActiveSecBtn(null);
+  moveTocLens(null);
+}
+
+var LEGEND = [
+  ["考", "考点速览", "本节概念与结论", "#1d5fa8"], ["式", "核心公式", "做题要调用的式子", "#0e7c86"],
+  ["法", "题型解法", "识别特征与步骤", "#4f46c8"], ["例", "典型例题", "示范关键变形", "#b07d2b"],
+  ["技", "解题技巧", "提速与破局思路", "#1c8a4d"], ["易", "易错提醒", "常见丢分点", "#c93a4b"],
+  ["注", "补充说明", "边界与拓展", "#64748b"], ["记", "本节速记", "一句话带走", "#8b3fa8"]
+];
+var STEPS = [
+  ["01", "先看考点，建立地图", "花两分钟扫一遍“考点速览”和“核心公式”，先知道这一节允许用什么、题目在考什么。"],
+  ["02", "按题型找入口", "每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。"],
+  ["03", "例题看“为什么”", "例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。"],
+  ["04", "易错处反复看", "“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。"]
+];
+function esc(s){ return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function bindHome(){
+  var start = $("#startBtn"), toc = $("#tocBtn");
+  if (start && !start.dataset.bound){
+    start.dataset.bound = "1";
+    start.addEventListener("click", function(){ goChapter(0, null, true); });
+    start.addEventListener("pointerdown", function(){ prefetchChapter(0, true); });
+  }
+  if (toc && !toc.dataset.bound){
+    toc.dataset.bound = "1";
+    toc.addEventListener("click", function(){
+      var el = $("#contentsPanel");
+      if (el) el.scrollIntoView({ behavior: (reduced || mobileMQ.matches) ? "auto" : "smooth" });
+    });
+  }
+  $$(".ch-card", view).forEach(function(card){
+    if (card.dataset.bound) return;
+    card.dataset.bound = "1";
+    var i = +card.dataset.ch;
+    card.addEventListener("click", function(){ goChapter(i, null, true); });
+    card.addEventListener("pointerenter", function(){ prefetchChapter(i, true); });
+    card.addEventListener("pointerdown", function(){ prefetchChapter(i, true); });
+  });
+}
+function renderHome(){
+  var cards = META.map(function(ch, i){
+    var lis = ch.sections.map(function(sec){
+      var sup = /补充|选学|前置/.test(sec.name);
+      return '<li' + (sup ? ' class="sup"' : "") + ">" + esc(sec.no + " " + sec.name) + "</li>";
+    }).join("");
+    return '<button class="ch-card glass spec pressable" data-ch="' + i + '">' +
+      '<span class="row"><span class="num">' + (i < 7 ? "0" + (i + 1) : ch.label.replace("附录 ", "")) +
+      '</span><span><h3>' + esc(ch.name) + '</h3><span class="cap">' + esc(ch.label) + " · " +
+      ch.sections.length + ' 节</span></span></span><ul>' + lis + '</ul>' +
+      '<span class="go">进入本章 →</span></button>';
+  }).join("");
+  view.innerHTML =
+    '<section class="hero glass" data-static-home>' +
+      '<div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span>' +
+      '<span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div>' +
+      '<h1>高等数学<span class="gold">上册解题技巧大全</span></h1>' +
+      '<p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p>' +
+      '<div class="hero-actions">' +
+      '<button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button>' +
+      '<button class="hero-link pressable" id="tocBtn">全书目录</button></div>' +
+      '<p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p>' +
+    '</section>' +
+    '<section class="panel glass spec"><h2>怎么用这份资料</h2>' +
+      '<p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p>' +
+      '<div class="steps">' + STEPS.map(function(st){
+        return '<div class="step"><div class="no">' + st[0] + '</div><h3>' + st[1] + '</h3><p>' + st[2] + '</p></div>';
+      }).join("") + '</div></section>' +
+    '<section class="panel glass spec"><h2>板块图例</h2>' +
+      '<p class="desc">颜色只是导航，内容都要读。</p><div class="legend">' +
+      LEGEND.map(function(l){
+        return '<div class="item"><span class="glyph-badge" style="--c:' + l[3] + '">' + l[0] +
+          '</span><span><b>' + l[1] + '</b><small>' + l[2] + '</small></span></div>';
+      }).join("") + '</div>' +
+      '<div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div>' +
+    '</section>' +
+    '<section class="panel glass" id="contentsPanel"><h2>全书目录</h2>' +
+      '<p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p>' +
+      '<div class="ch-grid">' + cards + '</div></section>' +
+    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-cover</span></p>';
+  pager.innerHTML = "";
+  bindHome();
+}
+
+function renderPager(idx){
+  var prev = META[idx - 1], next = META[idx + 1];
+  pager.innerHTML =
+    (prev ? '<button class="pager-btn glass spec pressable" data-go="' + (idx - 1) + '"><small>← 上一章</small><b>' +
+      esc(prev.label + " " + prev.name) + "</b></button>"
+          : '<button class="pager-btn glass spec pressable" data-go="home"><small>← 返回</small><b>全书目录</b></button>') +
+    (next ? '<button class="pager-btn next glass spec pressable" data-go="' + (idx + 1) + '"><small>下一章 →</small><b>' +
+      esc(next.label + " " + next.name) + "</b></button>"
+          : '<button class="pager-btn next glass spec pressable" data-go="home"><small>读完了 →</small><b>回到全书目录</b></button>');
+  $$(".pager-btn", pager).forEach(function(b){
+    b.addEventListener("click", function(){
+      if (b.dataset.go === "home") goHome(true); else goChapter(+b.dataset.go, null, true);
+    });
+    b.addEventListener("pointerenter", function(){
+      if (b.dataset.go !== "home") prefetchChapter(+b.dataset.go, true);
+    });
+    b.addEventListener("pointerdown", function(){
+      if (b.dataset.go !== "home") prefetchChapter(+b.dataset.go, true);
+    });
+  });
+}
+
+/* scrollspy — observes headings incrementally as chapter chunks append */
+var spy = null;
+function setupSpy(force){
+  if (!spy || force){
+    if (spy) spy.disconnect();
+    spy = new IntersectionObserver(function(entries){
+      if (viewPhase !== "idle") return;
+      entries.forEach(function(en){
+        if (!en.isIntersecting) return;
+        var btn = secBtns[en.target.id];
+        if (!btn || btn === activeSecBtn) return;
+        setActiveSecBtn(btn);
+        state.sec = en.target.id;
+        refreshTocLens();
+        var ch = META[state.idx];
+        var sec = ch && ch.sections.filter(function(s){ return s.id === en.target.id; })[0];
+        if (sec) setCrumb(ch.label + " " + ch.name + " \u00b7 " + sec.no);
+      });
+    }, { rootMargin: "-18% 0px -72% 0px" });
+  }
+  $$(".section > h2[id]", view).forEach(function(h){ spy.observe(h); });
+}
+
+/* Land without forcing the whole chapter into exact layout: off-screen
+   sections stay content-visibility-skipped, and one correction frame
+   absorbs any shift as the target section renders. */
+function landOnSection(el, token){
+  var y = el.getBoundingClientRect().top + window.scrollY - 98 - viewSpring.ch.y.v;
+  window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+  /* Boxes above the target may still be rendering their real heights for a
+     few frames (content-visibility); pin the heading until it is stable.
+     Any user scroll cancels the pin immediately. */
+  var t0 = performance.now(), lastY = window.scrollY, stable = 0;
+  (function correct(){
+    if (token && token !== navToken) return;
+    if (Math.abs(window.scrollY - lastY) > 2) return;
+    var dy = el.getBoundingClientRect().top - 98 - viewSpring.ch.y.v;
+    if (Math.abs(dy) > 3){
+      window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: "instant" });
+      lastY = window.scrollY; stable = 0;
+    } else stable++;
+    if (performance.now() - t0 < (mobileMQ.matches ? 380 : 650) && stable < 8)
+      requestAnimationFrame(correct);
+    else updateProgress(true);
+  })();
+}
+function scrollToSection(idx, secId, push, opts){
+  var el = document.getElementById(secId), ch = META[idx];
+  if (!el || !ch) return false;
+  state = { type: "chapter", idx: idx, sec: secId };
+  openGroup(idx);
+  var sec = ch.sections.filter(function(x){ return x.id === secId; })[0];
+  setCrumb(ch.label + " " + ch.name + (sec && sec.no ? " \u00b7 " + sec.no : ""));
+  setTab(tabForState());
+  if (push) setHash("#/" + ch.file + "/" + secId);
+  var btn = secBtns[secId];
+  if (btn){ setActiveSecBtn(btn); moveTocLens(btn); }
+  opts = opts || {}; opts.same = true; /* zero re-render: scroll only */
+  transitionNav(function(seq){
+    landOnSection(el, seq);
+    scheduleTocSync(false, 40);
+    updateProgress(true);
+  }, opts);
+  return true;
+}
+function goHome(push, opts){
+  state = { type: "home", idx: -1, sec: null };
+  clearActiveSec(); setCrumb("\u9ad8\u7b49\u6570\u5b66 \u00b7 \u4e0a\u518c");
+  setTab(0);
+  if (push) setHash("#/");
+  transitionNav(function(){
+    renderHome();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    updateProgress(true);
+  }, opts);
+}
+function goChapter(idx, secId, push, opts){
+  var ch = META[idx]; if (!ch) return;
+  prefetchChapter(idx);
+  /* already reading this chapter: just move, do not re-render 1000+ formulas */
+  if (state.type === "chapter" && state.idx === idx && $(".chapter-title", view)){
+    if (secId && document.getElementById(secId)){ scrollToSection(idx, secId, push, opts); return; }
+    if (!secId){
+      state = { type: "chapter", idx: idx, sec: null };
+      openGroup(idx); setCrumb(ch.label + " " + ch.name); setTab(tabForState());
+      if (push) setHash("#/" + ch.file);
+      clearActiveSec();
+      opts = opts || {}; opts.same = true;
+      transitionNav(function(){
+        window.scrollTo({ top: 0, behavior: "instant" });
+        updateProgress(true);
+      }, opts);
+      return;
+    }
+  }
+  state = { type: "chapter", idx: idx, sec: secId };
+  openGroup(idx);
+  setCrumb(ch.label + " " + ch.name);
+  setTab(idx === 7 ? 2 : idx === 8 ? 3 : idx === 9 ? 4 : 1);
+  if (push) setHash("#/" + ch.file + (secId ? "/" + secId : ""));
+  if (secId && secBtns[secId]){
+    setActiveSecBtn(secBtns[secId]);
+    moveTocLens(secBtns[secId]);
+  }
+  transitionNav(function(seq){ return renderChapter(idx, secId, seq); }, opts);
+}
+function renderChapter(idx, secId, token){
+  var ch = META[idx];
+  var slow = setTimeout(function(){
+    if (token === navToken)
+      view.innerHTML = '<div class="loading"><div class="droplet"></div>\u6b63\u5728\u8f7d\u5165' + esc(ch.name) + "\u2026</div>";
+  }, 260);
+  return Promise.all([ensureGlyphs(), embeddedText(ch.file)]).then(function(res){
+    clearTimeout(slow);
+    if (token !== navToken) return;
+    var nodes = parsedChapters.get(idx);
+    if (nodes) parsedChapters.delete(idx);
+    else nodes = parseChapterNodes(res[1]);
+    view.innerHTML = ""; pager.innerHTML = "";
+    /* First paint = everything up to the target section (off-screen parts
+       stay content-visibility-skipped, so their formulas never lay out);
+       the remaining sections append one per idle slice after the switch. */
+    var targetAt = -1;
+    if (secId) nodes.forEach(function(n, i){
+      if (n.querySelector && n.querySelector("#" + secId)) targetAt = i;
+    });
+    var first = targetAt >= 0 ? Math.min(nodes.length, targetAt + 2)
+                              : Math.min(nodes.length, 4);
+    var i = 0;
+    function appendUpTo(end){
+      var frag = document.createDocumentFragment();
+      while (i < end) frag.appendChild(nodes[i++]);
+      view.appendChild(frag);
+    }
+    appendUpTo(first);
+    renderPager(idx); setupSpy(true);
+    if (secId && document.getElementById(secId)){
+      var btn = secBtns[secId];
+      if (btn){ setActiveSecBtn(btn); moveTocLens(btn); }
+      landOnSection(document.getElementById(secId), token);
+      scheduleTocSync(false, 40);
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      clearActiveSec();
+    }
+    (function rest(){
+      if (token !== navToken) return;
+      if (i >= nodes.length){ setupSpy(); updateProgress(true); return; }
+      appendUpTo(Math.min(nodes.length, i + 1));
+      setupSpy();
+      /* mobile: steady 16ms slices — idle callbacks can starve in the
+         WeChat WebView and leave below-fold sections missing mid-scroll */
+      if (mobileMQ.matches) setTimeout(rest, 16);
+      else if (window.requestIdleCallback) requestIdleCallback(rest, { timeout: 160 });
+      else setTimeout(rest, 16);
+    })();
+    /* idle-prefetch (decode only) the next chapter */
+    var idle = window.requestIdleCallback || function(f){ setTimeout(f, 900); };
+    idle(function(){ prefetchChapter(idx + 1); });
+    updateProgress(true);
+  }).catch(function(){
+    clearTimeout(slow);
+    if (token !== navToken) return;
+    view.innerHTML = '<div class="panel glass" style="text-align:center;padding:56px 28px">' +
+      '<h2>\u8fd9\u4e00\u7ae0\u6ca1\u80fd\u8f7d\u5165</h2><p class="desc">\u8bf7\u91cd\u8bd5\u4e00\u6b21\uff1b\u82e5\u53cd\u590d\u51fa\u73b0\uff0c\u5237\u65b0\u9875\u9762\u540e\u518d\u6253\u5f00\u3002</p>' +
+      '<button class="cta pressable" id="retryBtn">\u91cd\u65b0\u8f7d\u5165</button></div>';
+    pager.innerHTML = "";
+    $("#retryBtn").addEventListener("click", function(){ goChapter(idx, secId, false); });
+    toast("\u8f7d\u5165\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5");
+  });
+}
+/* in-content links */
+view.addEventListener("click", function(e){
+  var a = e.target.closest ? e.target.closest("[data-nav]") : null;
+  if (!a) return;
+  e.preventDefault();
+  if (a.dataset.nav === "home") goHome(true);
+  else {
+    var idx = META.findIndex(function(c){ return c.file === a.dataset.nav; });
+    if (idx >= 0) goChapter(idx, a.dataset.sec || null, true);
+  }
+});
+$("#homeBtn").addEventListener("click", function(){ goHome(true); });
+
+/* ============ bottom tab bar: travelling lens + drag ============ */
+var TABS = [
+  { label: "首页", icon: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>', act: function(){ goHome(true); } },
+  { label: "目录", icon: '<path d="M4 6h16M4 12h16M4 18h10"/>', act: function(){ toggleDrawer("tab"); } },
+  { label: "公式", icon: '<path d="M18 5H8l6 7-6 7h10"/>', act: function(){ goChapter(7, null, true); } },
+  { label: "易错", icon: '<path d="M12 4 3 20h18z"/><path d="M12 10v4M12 17.2v.3"/>', act: function(){ goChapter(8, null, true); } },
+  { label: "方法", icon: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>', act: function(){ goChapter(9, null, true); } }
+];
+var tabbar = $("#tabbar"), tabLens = $("#tabLens"), activeTab = 0;
+/* Tabs ship as static HTML so the labels paint with the first frame;
+   JS only adopts them (building them here was the empty-capsule wait). */
+var tabEls = $$(".tab", tabbar);
+if (tabEls.length !== TABS.length){
+  tabEls = [];
+  TABS.forEach(function(t){
+    var b = document.createElement("button"); b.className = "tab";
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
+      'stroke-linecap="round" stroke-linejoin="round">' + t.icon + "</svg>" + t.label;
+    b.setAttribute("aria-label", t.label);
+    tabbar.appendChild(b); tabEls.push(b);
+  });
+}
+/* Tab lens: fixed base width, travel + morph are transform-only
+   (translateX + scaleX). Tab geometry is measured on resize, never
+   read back during animation or drag. */
+var tabMetrics = [], tabLensBase = 72, tabbarLeft = 0;
+function measureTabs(){
+  tabMetrics = tabEls.map(function(el){
+    return { left: el.offsetLeft, width: el.offsetWidth };
+  });
+  tabLensBase = Math.max(48, Math.max.apply(null,
+    tabMetrics.map(function(m){ return m.width; })));
+  tabLens.style.width = tabLensBase + "px";
+  tabbarLeft = tabbar.getBoundingClientRect().left;
+}
+var lensSpring = new Spring({ x: 6, w: 64 }, 390, 31, function(s){
+  var stretch = 1 + Math.min(0.18, Math.abs(s.ch.x.vel) * 0.00045);
+  var w = s.ch.w.v;
+  var sx = (w / tabLensBase) * stretch;
+  var tx = s.ch.x.v - w * (stretch - 1) / 2;
+  tabLens.style.transform = "translateX(" + tx + "px) scale(" + sx + "," +
+    (1 - (stretch - 1) * 0.55) + ")";
+  if (Math.abs(s.ch.x.v - s.ch.x.t) < 0.5 && Math.abs(s.ch.x.vel) < 6)
+    tabLens.style.willChange = "";
+});
+function setTab(i, jump){
+  activeTab = i;
+  tabEls.forEach(function(b, j){ b.classList.toggle("active", j === i); });
+  if (!tabMetrics.length) measureTabs();
+  var m = tabMetrics[i]; if (!m) return;
+  if (jump){
+    lensSpring.jump("x", m.left); lensSpring.jump("w", m.width);
+    tabLens.style.willChange = "";
+  } else {
+    tabLens.style.willChange = "transform";
+    lensSpring.set("x", m.left); lensSpring.set("w", m.width);
+  }
+}
+if (mobileMQ.matches){ lensSpring.k = 560; lensSpring.d = 42; }
+var drag = null, suppressClick = false;
+tabbar.addEventListener("pointerdown", function(e){
+  drag = { startX: e.clientX, moved: false, idx: tabEls.indexOf(e.target.closest(".tab")) };
+  if (drag.idx >= 2) prefetchChapter(drag.idx + 5, true); /* 公式/易错/方法 */
+  tabbar.setPointerCapture(e.pointerId);
+});
+tabbar.addEventListener("pointermove", function(e){
+  if (!drag) return;
+  var dx = e.clientX - drag.startX;
+  if (Math.abs(dx) > 7) drag.moved = true;
+  if (!drag.moved) return;
+  if (!tabMetrics.length) measureTabs();
+  var cx = e.clientX - tabbarLeft;
+  var min = tabMetrics[0].left, max = tabMetrics[tabMetrics.length - 1].left;
+  var x = Math.max(min - 14, Math.min(max + 14, cx - lensSpring.ch.w.v / 2));
+  lensSpring.jump("x", x);
+});
+tabbar.addEventListener("pointerup", function(e){
+  if (!drag) return;
+  var wasDrag = drag.moved, startIdx = drag.idx;
+  drag = null;
+  if (wasDrag){
+    suppressClick = true;
+    var cx = lensSpring.ch.x.v + lensSpring.ch.w.v / 2, best = 0, bestD = 1e9;
+    tabMetrics.forEach(function(m, i){
+      var d = Math.abs(m.left + m.width / 2 - cx);
+      if (d < bestD){ bestD = d; best = i; }
+    });
+    if (best === 1) toggleDrawer("tab");
+    else { setTab(best); TABS[best].act(); }
+  } else if (startIdx >= 0){
+    suppressClick = true;
+    if (startIdx === 1) toggleDrawer("tab");
+    else { setTab(startIdx); TABS[startIdx].act(); }
+  }
+});
+tabbar.addEventListener("pointercancel", function(){
+  if (!drag) return;
+  drag = null; suppressClick = false;
+  setTab(drawerOpen ? 1 : activeTab);
+});
+tabbar.addEventListener("click", function(e){
+  if (suppressClick){ suppressClick = false; e.preventDefault(); }
+});
+var resizeQueued = false;
+addEventListener("resize", function(){
+  if (resizeQueued) return;
+  resizeQueued = true;
+  requestAnimationFrame(function(){
+    resizeQueued = false;
+    invalidateTocMetrics();
+    measureTabs();
+    setTimeout(measureTabs, 280); /* after tab bar recentring transition */
+    setTab(drawerOpen ? 1 : activeTab, true);
+    refreshTocLens();
+    updateProgress(true);
+    if (mobileMQ.matches){
+      drawerWidth = sidebar.offsetWidth || drawerWidth;
+      if (!drawerOpen){
+        drawerSpring.jump("x", -(drawerWidth + 24));
+        drawerSpring.jump("s", 0.978);
+      }
+    }
+  });
+});
+
+/* ============ reading progress (transform only, cached scroll range) ==== */
+var progressBar = $("#progress i"), progressQueued = false, progressMax = 0;
+function updateProgress(recalc){
+  if (recalc) progressMax = 0;
+  if (progressQueued) return; progressQueued = true;
+  requestAnimationFrame(function(){
+    progressQueued = false;
+    if (!progressMax)
+      progressMax = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    progressBar.style.transform =
+      "scaleX(" + (progressMax > 0 ? Math.min(1, scrollY / progressMax) : 0) + ")";
+  });
+}
+var scrollIdleTimer = 0;
+addEventListener("scroll", function(){
+  updateProgress();
+  var root = document.documentElement;
+  if (!root.classList.contains("scrolling")) root.classList.add("scrolling");
+  clearTimeout(scrollIdleTimer);
+  scrollIdleTimer = setTimeout(function(){
+    root.classList.remove("scrolling");
+  }, 140);
+}, { passive: true });
+
+/* ============ hash routing ============ */
+var hashGuard = false;
+function setHash(h){
+  hashGuard = true;
+  try { history.pushState(null, "", h); } catch (e) { location.hash = h; }
+  setTimeout(function(){ hashGuard = false; }, 0);
+}
+var booted = false;
+function routeFromHash(){
+  var m = location.hash.match(/^#\/(ch\d+)(?:\/(sec-\d+))?/);
+  if (m){
+    var idx = META.findIndex(function(c){ return c.file === m[1]; });
+    if (idx >= 0){ booted = true; goChapter(idx, m[2] || null, false); return; }
+  }
+  if (!booted){
+    booted = true;
+    /* First frame already shows the static cover + tab labels; adopt
+       that DOM as-is (bind only) instead of rebuilding it after the
+       big data script parses. No entrance fade on boot. */
+    if ($("#view [data-static-home]")){
+      state = { type: "home", idx: -1, sec: null };
+      bindHome();
+      updateProgress(true);
+      return;
+    }
+  }
+  goHome(false);
+}
+addEventListener("hashchange", function(){ if (!hashGuard) routeFromHash(); });
+addEventListener("popstate", routeFromHash);
+
+/* init */
+routeFromHash();
+requestAnimationFrame(function(){ measureTabs(); setTab(activeTab, true); });
+var idleInit = window.requestIdleCallback || function(f){ setTimeout(f, 1200); };
+/* First paint first: home renders with zero chapter/glyph decoding.
+   Glyph defs decode at idle (mobile: after a 2.2s grace period so the
+   decode never competes with first scroll/tap); chapters decode on
+   pointerdown intent or click, never all up front. */
+if (mobileMQ.matches)
+  setTimeout(function(){ idleInit(function(){ ensureGlyphs(); }); }, 2200);
+else idleInit(function(){ ensureGlyphs(); });
+</script>
+<script>
 /* ============ embedded data: every chapter + glyph defs live inside this
    file (gzip + base64), decoded on demand per chapter. No network, no
    sibling files — the page works from any static host or a lone .html. ==== */
@@ -4593,1159 +5825,7 @@ var EMBED = {
 "VznlFrTlnqoUE1gqk3Xa92u6gBiiG1dVvA3pWr6NTZkdtOKIe+Z4xsi0WQvgM34YmhbH/7/NTNWSJ5CzIGhdUcYREqUhYQHjXvP3tKBMlsLD4g3J7dDA4tqGFlc+eBtcGGJ+4myNqiT3usZuPqmBHVpAJGg6XlmTWZqnD83oMhZNyokz099m2Xwbn2Tu/GGy/af/+t/+"+
 "+z+u4R//5//4z/8LKqNqUlFnAQA="
 };
-var embedCache = new Map();
-function gunzipNative(bytes){
-  var ds = new DecompressionStream("gzip");
-  var writer = ds.writable.getWriter();
-  writer.write(bytes); writer.close();
-  var reader = ds.readable.getReader(), chunks = [], total = 0;
-  function step(){
-    return reader.read().then(function(r){
-      if (r.done){
-        var out = new Uint8Array(total), off = 0;
-        chunks.forEach(function(c){ out.set(c, off); off += c.length; });
-        return new TextDecoder("utf-8").decode(out);
-      }
-      chunks.push(r.value); total += r.value.length;
-      return step();
-    });
-  }
-  return step();
-}
-function embeddedText(name){
-  if (!embedCache.has(name)){
-    var p = Promise.resolve().then(function(){
-      var bin = atob(EMBED[name]), bytes = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      if (window.DecompressionStream)
-        return gunzipNative(bytes).catch(function(){ return inflateGzip(bytes); });
-      return inflateGzip(bytes);
-    });
-    embedCache.set(name, p.catch(function(err){ embedCache.delete(name); throw err; }));
-  }
-  return embedCache.get(name);
-}
-/* Minimal gzip/DEFLATE decoder — fallback for browsers without
-   DecompressionStream (older WebViews). Tested against every chapter. */
-function inflateGzip(bytes){
-  var p = 10, flg = bytes[3];
-  if (flg & 4){ p += 2 + (bytes[p] | (bytes[p+1] << 8)); }
-  if (flg & 8){ while (bytes[p++]) {} }
-  if (flg & 16){ while (bytes[p++]) {} }
-  if (flg & 2){ p += 2; }
-  var bitBuf = 0, bitCnt = 0, pos = p;
-  function bits(n){
-    while (bitCnt < n){ bitBuf |= bytes[pos++] << bitCnt; bitCnt += 8; }
-    var v = bitBuf & ((1 << n) - 1);
-    bitBuf >>>= n; bitCnt -= n;
-    return v;
-  }
-  function build(lengths){
-    var counts = new Array(16).fill(0), i, offs = new Array(16).fill(0);
-    for (i = 0; i < lengths.length; i++) counts[lengths[i]]++;
-    counts[0] = 0;
-    for (i = 1; i < 16; i++) offs[i] = offs[i-1] + counts[i-1];
-    var symbols = new Array(lengths.length);
-    for (i = 0; i < lengths.length; i++)
-      if (lengths[i]) symbols[offs[lengths[i]]++] = i;
-    return { counts: counts, symbols: symbols };
-  }
-  function decode(h){
-    var code = 0, first = 0, index = 0;
-    for (var len = 1; len <= 15; len++){
-      code |= bits(1);
-      var count = h.counts[len];
-      if (code - first < count) return h.symbols[index + (code - first)];
-      index += count; first = (first + count) << 1; code <<= 1;
-    }
-    throw new Error("bad huffman code");
-  }
-  var LEN_BASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
-  var LEN_EXT  = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
-  var DST_BASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
-  var DST_EXT  = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
-  var cap = 1 << 18, out = new Uint8Array(cap), outLen = 0;
-  function ensure(n){
-    if (outLen + n <= cap) return;
-    while (outLen + n > cap) cap *= 2;
-    var next = new Uint8Array(cap); next.set(out); out = next;
-  }
-  var finalBlock = 0;
-  while (!finalBlock){
-    finalBlock = bits(1);
-    var type = bits(2);
-    if (type === 0){
-      bitBuf = 0; bitCnt = 0;
-      var len = bytes[pos] | (bytes[pos+1] << 8); pos += 4;
-      ensure(len); out.set(bytes.subarray(pos, pos + len), outLen);
-      outLen += len; pos += len;
-      continue;
-    }
-    var litH, dstH;
-    if (type === 1){
-      var litLens = new Array(288), dstLens = new Array(32), i;
-      for (i = 0; i < 288; i++) litLens[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8;
-      for (i = 0; i < 32; i++) dstLens[i] = 5;
-      litH = build(litLens); dstH = build(dstLens);
-    } else if (type === 2){
-      var hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
-      var ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
-      var codeLens = new Array(19).fill(0);
-      for (var j = 0; j < hclen; j++) codeLens[ORDER[j]] = bits(3);
-      var codeH = build(codeLens);
-      var lens = new Array(hlit + hdist).fill(0), k = 0;
-      while (k < lens.length){
-        var sym = decode(codeH);
-        if (sym < 16){ lens[k++] = sym; }
-        else if (sym === 16){
-          var rep = 3 + bits(2), prev = lens[k-1];
-          while (rep--) lens[k++] = prev;
-        } else if (sym === 17){
-          var rep17 = 3 + bits(3);
-          while (rep17--) lens[k++] = 0;
-        } else {
-          var rep18 = 11 + bits(7);
-          while (rep18--) lens[k++] = 0;
-        }
-      }
-      litH = build(lens.slice(0, hlit));
-      dstH = build(lens.slice(hlit));
-    } else throw new Error("bad deflate block");
-    for (;;){
-      var s = decode(litH);
-      if (s < 256){
-        ensure(1); out[outLen++] = s;
-      } else if (s === 256){
-        break;
-      } else {
-        var li = s - 257;
-        var length = LEN_BASE[li] + bits(LEN_EXT[li]);
-        var ds = decode(dstH);
-        var dist = DST_BASE[ds] + bits(DST_EXT[ds]);
-        ensure(length);
-        var from = outLen - dist;
-        if (dist >= length){
-          out.set(out.subarray(from, from + length), outLen);
-          outLen += length;
-        } else {
-          for (var m = 0; m < length; m++) out[outLen++] = out[from + m];
-        }
-      }
-    }
-  }
-  return new TextDecoder("utf-8").decode(out.subarray(0, outLen));
-}
-var glyphsReady = null;
-function ensureGlyphs(){
-  if (!glyphsReady) glyphsReady = embeddedText("glyphs").then(function(html){
-    $("#glyphHost").innerHTML = html;
-  }).catch(function(err){ glyphsReady = null; throw err; });
-  return glyphsReady;
-}
-/* Parsed chapter nodes cached from hover/focus intent, so the click frame
-   never pays DOMParser for ~1000 formula SVGs. Capped at two chapters. */
-var parsedChapters = new Map(), parsingChapters = new Set();
-function parseChapterNodes(html){
-  var doc = new DOMParser().parseFromString(html, "text/html");
-  return Array.prototype.slice.call(doc.body.childNodes);
-}
-function prefetchChapter(i, parse){
-  if (!META[i]) return;
-  ensureGlyphs().catch(function(){});
-  var p = embeddedText(META[i].file).catch(function(){ return null; });
-  if (!parse || parsedChapters.has(i) || parsingChapters.has(i)) return;
-  parsingChapters.add(i);
-  var run = function(){
-    p.then(function(html){
-      if (html){
-        if (parsedChapters.size >= 2)
-          parsedChapters.delete(parsedChapters.keys().next().value);
-        parsedChapters.set(i, parseChapterNodes(html));
-      }
-    }).catch(function(){}).then(function(){ parsingChapters.delete(i); });
-  };
-  if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 });
-  else setTimeout(run, 150);
-}
-
-/* ============ sidebar TOC ============ */
-var tocList = $("#tocList"), tocLens = $("#tocLens"), tocEl = $("#toc");
-var openIdx = 0, secBtns = {}, chGroups = [], activeSecBtn = null;
-function setActiveSecBtn(btn){
-  if (activeSecBtn && activeSecBtn !== btn) activeSecBtn.classList.remove("active");
-  activeSecBtn = btn;
-  if (btn) btn.classList.add("active");
-}
-/* Lens targets are measured once and cached; the cache is invalidated only
-   when the TOC layout actually changes (group settles, search, resize).
-   Nothing in the animation loop reads offsetTop/offsetHeight. */
-var tocMetricVersion = 0, tocMetrics = new WeakMap(), tocClientHeight = 0;
-function tocMetric(btn, force){
-  var m = tocMetrics.get(btn);
-  if (!force && m && m.v === tocMetricVersion) return m;
-  m = { top: btn.offsetTop, height: btn.offsetHeight, v: tocMetricVersion };
-  tocMetrics.set(btn, m);
-  return m;
-}
-function invalidateTocMetrics(){ tocMetricVersion++; tocClientHeight = 0; }
-var tocLensSpring = new Spring({ y: 0, h: 44, o: 0 }, 390, 31, function(s){
-  var vel = Math.abs(s.ch.y.vel);
-  var stretch = 1 + Math.min(0.24, vel * 0.0004);
-  var sy = (s.ch.h.v / 44) * stretch;
-  var sx = 1 - Math.min(0.045, vel * 0.00006);
-  var y = s.ch.y.v - (44 * sy - s.ch.h.v) / 2;
-  tocLens.style.transform = "translateY(" + y + "px) scale(" + sx + "," + sy + ")";
-  tocLens.style.opacity = Math.max(0, Math.min(1, s.ch.o.v));
-  if (Math.abs(s.ch.y.v - s.ch.y.t) < 0.5 && vel < 6 &&
-      Math.abs(s.ch.o.v - s.ch.o.t) < 0.02) tocLens.style.willChange = "";
-});
-function moveTocLens(btn, jump){
-  if (!btn || btn.style.display === "none" ||
-      btn.parentNode.style.display === "none"){
-    tocLensSpring.set("o", 0); return;
-  }
-  var m = tocMetric(btn, !!jump);
-  tocLens.style.willChange = "transform,opacity";
-  if (jump){
-    tocLensSpring.jump("y", m.top);
-    tocLensSpring.jump("h", m.height);
-    tocLensSpring.jump("o", 1);
-    tocLens.style.willChange = "";
-    return;
-  }
-  tocLensSpring.set("y", m.top);
-  tocLensSpring.set("h", m.height);
-  tocLensSpring.set("o", 1);
-}
-function activeTocBtn(){
-  if (!activeSecBtn || activeSecBtn.style.display === "none" ||
-      activeSecBtn.parentNode.style.display === "none") return null;
-  return activeSecBtn;
-}
-function refreshTocLens(){ moveTocLens(activeTocBtn()); }
-/* While groups spring open/closed the lens rides its row by arithmetic on
-   the animating heights — no layout reads per frame. Base position and the
-   heights at capture time are recorded once, then deltas are applied. */
-var tocLensAnimBase = null;
-function rideTocLens(){
-  var btn = activeTocBtn();
-  if (!btn) return;
-  if (!tocLensAnimBase || tocLensAnimBase.btn !== btn){
-    var m = tocMetric(btn, true), heights = {};
-    chGroups.forEach(function(g, gi){ if (g.animating) heights[gi] = g.secsHeight; });
-    tocLensAnimBase = { btn: btn, top: m.top, height: m.height, heights: heights };
-  }
-  var y = tocLensAnimBase.top, chIdx = +btn.dataset.ch;
-  for (var key in tocLensAnimBase.heights)
-    if (+key < chIdx) y += chGroups[key].secsHeight - tocLensAnimBase.heights[key];
-  tocLensSpring.jump("y", y);
-  tocLensSpring.jump("h", tocLensAnimBase.height);
-  if (tocLensSpring.ch.o.t > 0) tocLensSpring.jump("o", 1);
-}
-var tocSyncTimer = 0;
-function scheduleTocSync(scrollIntoView, delay, behavior){
-  clearTimeout(tocSyncTimer);
-  tocSyncTimer = setTimeout(function(){
-    refreshTocLens();
-    if (!scrollIntoView) return;
-    var btn = activeTocBtn();
-    if (!btn) return;
-    if (!tocClientHeight) tocClientHeight = tocEl.clientHeight;
-    var m = tocMetric(btn), top = m.top, bottom = top + m.height;
-    if (top < tocEl.scrollTop + 8 || bottom > tocEl.scrollTop + tocClientHeight - 8)
-      tocEl.scrollTo({ top: Math.max(0, top - tocClientHeight / 2 + m.height / 2),
-                       behavior: behavior || "auto" });
-  }, delay == null ? 60 : delay);
-}
-META.forEach(function(ch, i){
-  var group = document.createElement("div"); group.className = "toc-ch";
-  var head = document.createElement("button"); head.className = "toc-ch-btn";
-  head.setAttribute("aria-expanded", "false");
-  head.innerHTML = '<span class="toc-num">' + (i < 7 ? "0" + (i + 1) : ch.label.replace("附录 ", "")) +
-    '</span><span class="toc-ch-name"></span><span class="toc-chev">▶</span>';
-  head.querySelector(".toc-ch-name").textContent = ch.name;
-  var secs = document.createElement("div"); secs.className = "toc-secs";
-  ch.sections.forEach(function(sec){
-    var b = document.createElement("button"); b.className = "toc-sec";
-    b.dataset.ch = i;
-    var sup = /补充|选学|前置/.test(sec.name);
-    b.textContent = sec.no + " " + sec.name.replace(/（教材[^）]*）/g, "");
-    if (sup){ var t = document.createElement("span"); t.className = "tag-sup"; t.textContent = "补"; b.appendChild(t); }
-    b.addEventListener("click", function(){
-      if (searchInput.value){ searchInput.value = ""; searchInput.dispatchEvent(new Event("input")); }
-      prefetchChapter(i);
-      if (state.type === "chapter" && state.idx === i && state.sec === sec.id){
-        closeDrawer(); return;
-      }
-      setActiveSecBtn(b);
-      var dist = b.parentNode.style.display === "none" ? 0 :
-        Math.abs(tocMetric(b).top - tocLensSpring.ch.y.v);
-      moveTocLens(b);
-      var delay = drawerOpen ? Math.max(55, Math.min(105, 50 + dist * 0.12)) : 0;
-      if (state.type === "chapter" && state.idx === i && document.getElementById(sec.id))
-        scrollToSection(i, sec.id, true, { lensDelay: delay });
-      else goChapter(i, sec.id, true, { lensDelay: delay });
-    });
-    b.addEventListener("pointerenter", function(){ prefetchChapter(i, true); });
-    b.addEventListener("pointerdown", function(){ prefetchChapter(i, true); });
-    b.addEventListener("focus", function(){ prefetchChapter(i, true); });
-    secs.appendChild(b); secBtns[sec.id] = b;
-  });
-  head.addEventListener("click", function(){ toggleGroup(i); });
-  head.addEventListener("pointerenter", function(){ prefetchChapter(i, true); });
-  group.appendChild(head); group.appendChild(secs); tocList.appendChild(group);
-  chGroups.push({ group: group, secs: secs, head: head });
-});
-function setGroupHeight(i, open, animate){
-  var g = chGroups[i];
-  g.group.classList.toggle("open", open);
-  g.head.setAttribute("aria-expanded", String(open));
-  if (open) g.secs.style.display = "";
-  if (!animate || reduced || mobileMQ.matches){
-    if (g.spring){ springs.delete(g.spring); g.animating = false; }
-    g.secs.style.height = open ? "auto" : "0px";
-    if (!open) g.secs.style.display = "none";
-    g.secs.style.willChange = "";
-    invalidateTocMetrics();
-    refreshTocLens();
-    return;
-  }
-  var from = g.secs.offsetHeight;
-  g.secs.style.height = "auto";
-  var to = open ? g.secs.offsetHeight : 0;
-  g.secs.style.height = from + "px";
-  g.targetHeight = to; g.secsHeight = from;
-  if (!g.spring){
-    g.spring = new Spring({ h: from }, 430, 34, function(s){
-      g.secsHeight = Math.max(0, s.ch.h.v);
-      g.secs.style.height = g.secsHeight + "px";
-      var btn = activeTocBtn();
-      if (btn && +btn.dataset.ch === i && !g.openTarget) moveTocLens(null);
-      else if (btn) rideTocLens();
-      if (g.animating && Math.abs(s.ch.h.v - s.ch.h.t) < 0.7 && Math.abs(s.ch.h.vel) < 9){
-        g.animating = false;
-        g.secsHeight = g.targetHeight;
-        if (g.openTarget) g.secs.style.height = "auto";
-        else { g.secs.style.height = "0px"; g.secs.style.display = "none"; }
-        g.secs.style.willChange = "";
-        invalidateTocMetrics();
-        if (!chGroups.some(function(x){ return x.animating; }))
-          tocLensAnimBase = null;
-        refreshTocLens();
-      }
-    });
-  }
-  g.openTarget = open; g.animating = true;
-  g.secs.style.willChange = "height";
-  if (!springs.has(g.spring)) g.spring.jump("h", from);
-  g.spring.set("h", to);
-}
-function toggleGroup(i){
-  if (openIdx === i){ setGroupHeight(i, false, true); openIdx = -1; }
-  else {
-    if (openIdx >= 0) setGroupHeight(openIdx, false, true);
-    openIdx = i; setGroupHeight(i, true, true);
-  }
-}
-function openGroup(i){
-  if (openIdx === i){ refreshTocLens(); return; }
-  if (openIdx >= 0) setGroupHeight(openIdx, false, true);
-  openIdx = i; setGroupHeight(i, true, true);
-}
-META.forEach(function(_, i){ setGroupHeight(i, i === 0, false); });
-
-/* search filter */
-var searchInput = $("#searchInput"), searchBox = $("#searchBox");
-searchInput.addEventListener("input", function(){
-  var q = searchInput.value.trim();
-  searchBox.classList.toggle("has", !!q);
-  var anyVisible = false;
-  META.forEach(function(ch, i){
-    var chMatch = !q || ch.name.indexOf(q) >= 0 || ch.label.indexOf(q) >= 0;
-    var visible = 0;
-    $$(".toc-sec", chGroups[i].secs).forEach(function(b, j){
-      var sec = ch.sections[j];
-      var show = chMatch || sec.name.indexOf(q) >= 0 || sec.no.indexOf(q) >= 0;
-      b.style.display = show ? "" : "none";
-      if (show) visible++;
-    });
-    chGroups[i].group.style.display = visible ? "" : "none";
-    if (visible) anyVisible = true;
-    if (q && visible) { chGroups[i].group.classList.add("open"); chGroups[i].secs.style.display = ""; chGroups[i].secs.style.height = "auto"; }
-  });
-  var empty = $(".toc-empty", tocList);
-  if (!anyVisible && !empty){
-    empty = document.createElement("div"); empty.className = "toc-empty";
-    empty.textContent = "没有找到「" + q + "」\n换个关键词试试，如：极限、洛必达、换元";
-    empty.style.whiteSpace = "pre-line"; tocList.appendChild(empty);
-  } else if (anyVisible && empty) empty.remove();
-  if (!q) META.forEach(function(_, i){ setGroupHeight(i, i === openIdx, false); });
-  invalidateTocMetrics();
-  if (q) moveTocLens(null); else refreshTocLens();
-});
-$("#searchClear").addEventListener("click", function(){
-  searchInput.value = ""; searchInput.dispatchEvent(new Event("input"));
-  if (mobileMQ.matches) searchInput.blur(); else searchInput.focus();
-});
-searchInput.addEventListener("keydown", function(e){
-  if (e.key === "Enter"){ e.preventDefault(); searchInput.blur(); }
-});
-
-/* ============ drawer (mobile): spring + synced scrim blur, drag to close,
-   tap anywhere outside to dismiss with rebound ============ */
-var sidebar = $("#sidebar"), scrim = $("#scrim"), drawerOpen = false;
-var drawerWidth = 330, suppressClickUntil = 0;
-var drawerWaiters = [];
-function resolveDrawerWaiters(){
-  var w = drawerWaiters; drawerWaiters = [];
-  w.forEach(function(f){ f(); });
-}
-var drawerSpring = new Spring({ x: -360, s: 0.978 }, 560, 44, function(s){
-  if (!mobileMQ.matches) return;
-  /* Past fully open (rightward drag or spring overshoot) the drawer never
-     translates right — that exposed a bare strip along its left edge.
-     Instead it stretches a touch from its pinned left edge (liquid feel),
-     so no gap can appear; release springs it back to exactly open. */
-  var v = s.ch.x.v;
-  /* mobile: pure translateX — scaling the drawer re-rasterises its text
-     every frame in the WeChat WebView and reads as jank/blur */
-  var stretch = v > 0 ? 1 + Math.min(0.025, v * 0.0009) : 1;
-  sidebar.style.transform = "translateX(" + Math.min(0, v) + "px) scale(" +
-    (s.ch.s.v * stretch) + "," + s.ch.s.v + ")";
-  /* scrim is a plain translucent solid tracking the drawer 1:1 */
-  var pr = Math.max(0, Math.min(1, 1 + v / Math.max(1, drawerWidth)));
-  scrim.style.opacity = pr;
-  scrim.style.visibility = pr > 0.01 ? "visible" : "hidden";
-  if (pr <= 0.62) resolveDrawerWaiters();
-  if (Math.abs(v - s.ch.x.t) < 0.6 && Math.abs(s.ch.x.vel) < 7 &&
-      Math.abs(s.ch.s.v - s.ch.s.t) < 0.002){
-    sidebar.style.willChange = "";
-    document.documentElement.classList.remove("drawer-moving");
-  }
-});
-/* resolves once the drawer is visually gone (or after a safety timeout,
-   so a re-opened drawer can never leave the view hidden) */
-function waitDrawerClosed(){
-  if (!mobileMQ.matches) return Promise.resolve();
-  if (!drawerOpen && drawerSpring.ch.x.v < -drawerWidth * 0.38) return Promise.resolve();
-  return new Promise(function(res){
-    var done = false;
-    function fin(){ if (!done){ done = true; res(); } }
-    drawerWaiters.push(fin);
-    setTimeout(fin, 300);
-  });
-}
-var sidebarHidden = false; /* desktop only: 目录 collapses the sidebar */
-function syncDrawerChrome(){
-  var expanded = mobileMQ.matches ? drawerOpen : !sidebarHidden;
-  $("#menuBtn").setAttribute("aria-expanded", String(expanded));
-  if (typeof tabEls !== "undefined" && tabEls[1])
-    tabEls[1].setAttribute("aria-expanded", String(expanded));
-}
-function toggleDesktopSidebar(){
-  sidebarHidden = !sidebarHidden;
-  document.documentElement.classList.toggle("sidebar-hidden", sidebarHidden);
-  setTab(sidebarHidden ? tabForState() : 1);
-  syncDrawerChrome();
-  /* tab bar recentres over the content column; re-measure once it lands */
-  setTimeout(function(){ if (typeof measureTabs === "function") measureTabs(); }, 270);
-}
-function tabForState(){
-  if (state.type === "home") return 0;
-  return state.idx === 7 ? 2 : state.idx === 8 ? 3 : state.idx === 9 ? 4 : 1;
-}
-function openDrawer(source){
-  if (!mobileMQ.matches) return;
-  var wasClosed = drawerSpring.ch.x.v < -(drawerWidth * 0.55);
-  drawerOpen = true; scrim.classList.add("on");
-  sidebar.classList.remove("drawer-closed"); sidebar.removeAttribute("inert");
-  document.documentElement.classList.add("drawer-lock");
-  setTab(1); syncDrawerChrome();
-  /* unfolds out of the button that opened it, like GlassMenu/GlassPopover */
-  sidebar.style.transformOrigin = source === "tab" ? "10% 96%" : "0 56px";
-  sidebar.style.willChange = "transform";
-  document.documentElement.classList.add("drawer-moving");
-  if (wasClosed) drawerSpring.jump("s", 1); /* no scale on mobile */
-  drawerSpring.set("x", 0);
-  drawerSpring.set("s", 1);
-  scheduleTocSync(true, 0, "auto");
-}
-function closeDrawer(){
-  if (!mobileMQ.matches) return;
-  document.documentElement.classList.remove("drawer-lock");
-  scrim.classList.remove("on");
-  if (!drawerOpen) return;
-  drawerOpen = false;
-  sidebar.setAttribute("inert", "");
-  sidebar.style.willChange = "transform";
-  document.documentElement.classList.add("drawer-moving");
-  drawerSpring.set("x", -(drawerWidth + 24));
-  drawerSpring.jump("s", 1);
-  setTab(tabForState()); syncDrawerChrome();
-  setTimeout(function(){ if (!drawerOpen) sidebar.classList.add("drawer-closed"); }, 330);
-}
-function toggleDrawer(source){
-  if (!mobileMQ.matches){ toggleDesktopSidebar(); return; }
-  if (drawerOpen) closeDrawer(); else openDrawer(source);
-}
-$("#menuBtn").addEventListener("click", function(){ toggleDrawer("menu"); });
-scrim.addEventListener("click", closeDrawer);
-document.addEventListener("keydown", function(e){
-  if (e.key !== "Escape") return;
-  if (mobileMQ.matches) closeDrawer();
-  else if (!sidebarHidden) toggleDesktopSidebar();
-});
-/* Tap on the blank/scrim area dismisses immediately on pointerdown (some
-   mobile WebViews swallow the click on a backdrop-filter layer), and the
-   click that follows is swallowed so it cannot activate content beneath. */
-document.addEventListener("pointerdown", function(e){
-  if (!drawerOpen || !mobileMQ.matches) return;
-  if (sidebar.contains(e.target)) return;
-  if (e.target.closest && e.target.closest("#tabbar,#menuBtn")) return;
-  if (!(e.target.closest && e.target.closest(".topbar")))
-    suppressClickUntil = Date.now() + 450;
-  closeDrawer();
-}, true);
-document.addEventListener("click", function(e){
-  if (Date.now() < suppressClickUntil){
-    suppressClickUntil = 0;
-    e.preventDefault(); e.stopPropagation();
-  }
-}, true);
-/* drag the drawer itself: follow the finger, rubber-band past open,
-   fling or pass 1/3 to close, otherwise spring back (rebound) */
-var drawerDrag = null;
-sidebar.addEventListener("pointerdown", function(e){
-  if (!mobileMQ.matches || !drawerOpen) return;
-  if (e.target.closest && e.target.closest("input")) return;
-  drawerDrag = { id: e.pointerId, startX: e.clientX, startY: e.clientY,
-                 x: drawerSpring.ch.x.v, locked: false,
-                 lastX: e.clientX, lastT: performance.now(), vel: 0 };
-});
-sidebar.addEventListener("pointermove", function(e){
-  if (!drawerDrag || e.pointerId !== drawerDrag.id) return;
-  var dx = e.clientX - drawerDrag.startX, dy = e.clientY - drawerDrag.startY;
-  if (!drawerDrag.locked){
-    if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-    drawerDrag.locked = true;
-    sidebar.style.willChange = "transform";
-    document.documentElement.classList.add("drawer-moving");
-    drawerSpring.jump("s", 1);
-    try { sidebar.setPointerCapture(e.pointerId); } catch (err) {}
-  }
-  var now = performance.now(), dt = Math.max(1, now - drawerDrag.lastT);
-  drawerDrag.vel = (e.clientX - drawerDrag.lastX) / dt * 1000;
-  drawerDrag.lastX = e.clientX; drawerDrag.lastT = now;
-  var nx = drawerDrag.x + dx;
-  /* rightward: heavy rubber-band damping, hard-clamped; rendered as a
-     slight stretch (see drawerSpring), never a shift that opens a gap */
-  if (nx > 0) nx = Math.min(30, nx * 0.22);
-  drawerSpring.jump("x", Math.max(-(drawerWidth + 24), nx));
-});
-function endDrawerDrag(e, cancelled){
-  if (!drawerDrag || e.pointerId !== drawerDrag.id) return;
-  var d = drawerDrag; drawerDrag = null;
-  if (!d.locked) return;
-  suppressClickUntil = Date.now() + 450;
-  drawerSpring.ch.x.vel = Math.max(-1600, Math.min(1600, d.vel));
-  if (!cancelled && (drawerSpring.ch.x.v < -drawerWidth * 0.32 || d.vel < -520))
-    closeDrawer();
-  else { drawerOpen = true; scrim.classList.add("on");
-    document.documentElement.classList.add("drawer-moving");
-    drawerSpring.set("x", 0); drawerSpring.set("s", 1); }
-}
-sidebar.addEventListener("pointerup", function(e){ endDrawerDrag(e, false); });
-sidebar.addEventListener("pointercancel", function(e){ endDrawerDrag(e, true); });
-mobileMQ.addEventListener("change", function(){
-  sidebarHidden = false;
-  document.documentElement.classList.remove("sidebar-hidden");
-  sidebar.style.transform = ""; sidebar.style.willChange = "";
-  document.documentElement.classList.remove("drawer-moving");
-  invalidateTocMetrics();
-  if (typeof measureTabs === "function") measureTabs();
-  drawerOpen = false; drawerDrag = null;
-  scrim.classList.remove("on"); scrim.style.opacity = ""; scrim.style.visibility = "";
-  document.documentElement.classList.remove("drawer-lock");
-  if (mobileMQ.matches){
-    drawerWidth = sidebar.offsetWidth || drawerWidth;
-    drawerSpring.k = 760; drawerSpring.d = 54;
-    drawerSpring.jump("x", -(drawerWidth + 24)); drawerSpring.jump("s", 1);
-    sidebar.classList.add("drawer-closed"); sidebar.setAttribute("inert", "");
-  } else { sidebar.classList.remove("drawer-closed"); sidebar.removeAttribute("inert"); }
-  syncDrawerChrome(); refreshTocLens();
-});
-if (mobileMQ.matches){
-  drawerWidth = sidebar.offsetWidth || drawerWidth;
-  drawerSpring.k = 760; drawerSpring.d = 54; /* ~200ms settle */
-  drawerSpring.jump("x", -(drawerWidth + 24)); drawerSpring.jump("s", 1);
-  sidebar.classList.add("drawer-closed"); sidebar.setAttribute("inert", "");
-}
-
-/* ============ views ============ */
-var view = $("#view"), pager = $("#pager"), crumbText = $("#crumbText");
-var state = { type: "home", idx: -1, sec: null };
-var navToken = 0, viewPhase = "idle";
-/* Content switching animates ONLY opacity + a few px of translateY on the
-   view container. No filter blur over a chapter-sized subtree (that was the
-   grey, frame-dropping wash), no full-page dimming, ~200ms end to end. */
-var viewSpring = new Spring({ y: 0, o: 1 }, 560, 44, function(s){
-  view.style.transform = Math.abs(s.ch.y.v) > 0.01 ?
-    "translateY(" + s.ch.y.v + "px)" : "";
-  view.style.opacity = s.ch.o.v >= 0.999 ? "" :
-    Math.max(0, Math.min(1, s.ch.o.v));
-  if (viewPhase === "entering" && Math.abs(s.ch.o.v - 1) < 0.015 &&
-      Math.abs(s.ch.y.v) < 0.35){
-    viewPhase = "idle";
-    view.style.transform = ""; view.style.opacity = "";
-    view.style.willChange = "";
-    if (state.type === "chapter") setupSpy();
-  }
-});
-function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-function revealView(fromOpacity){
-  if (mobileMQ.matches){ /* no opacity spring over a chapter subtree */
-    viewPhase = "idle";
-    view.style.transform = ""; view.style.opacity = ""; view.style.willChange = "";
-    if (state.type === "chapter") setupSpy();
-    return;
-  }
-  viewPhase = "entering";
-  view.style.willChange = "transform,opacity";
-  viewSpring.k = lowPower ? 820 : 700;
-  viewSpring.d = lowPower ? 54 : 50;
-  if (reduced){
-    viewSpring.jump("y", 0); viewSpring.jump("o", 1);
-    viewPhase = "idle";
-    view.style.transform = ""; view.style.opacity = "";
-    view.style.willChange = "";
-    return;
-  }
-  viewSpring.jump("y", lowPower ? 4 : 8);
-  viewSpring.jump("o", fromOpacity == null ? 0 : fromOpacity);
-  viewSpring.set("y", 0); viewSpring.set("o", 1);
-}
-function ensureViewVisible(){
-  if (viewPhase === "idle" && viewSpring.ch.o.v > 0.99) return;
-  viewPhase = "entering";
-  view.style.willChange = "transform,opacity";
-  viewSpring.k = 620; viewSpring.d = 48;
-  viewSpring.set("y", 0); viewSpring.set("o", 1);
-}
-/* prepare(seq) swaps/renders/lands the new content while the old view is
-   faded down; a newer navigation supersedes this one (last click wins).
-   Same-chapter moves dip only to 0.5 opacity — the content never greys
-   out, it just settles into the new section. */
-function transitionNav(prepare, opts){
-  opts = opts || {};
-  var seq = ++navToken;
-  document.documentElement.classList.add("nav-busy");
-  var finishBusy = function(){
-    if (seq === navToken)
-      document.documentElement.classList.remove("nav-busy");
-  };
-  if (reduced || opts.instant || !view.childNodes.length || mobileMQ.matches){
-    /* Mobile: atomic swap. The old content stays fully opaque until the
-       new content is ready, then replaces it in one frame — no faded
-       double layer, no opacity repaint over ~1000 formula SVGs, and the
-       drawer closes in parallel instead of gating the switch. */
-    closeDrawer();
-    viewPhase = "idle";
-    view.style.transform = ""; view.style.opacity = ""; view.style.willChange = "";
-    var p0 = null;
-    try { p0 = prepare(seq); } catch (e) {}
-    return Promise.resolve(p0).then(function(){
-      if (seq === navToken) revealView(0);
-      setTimeout(finishBusy, 60);
-    });
-  }
-  viewPhase = "leaving";
-  view.style.willChange = "transform,opacity";
-  var lensDelay = Math.min(opts.lensDelay || 0, 105);
-  var leaveMs = lowPower ? 50 : (opts.same ? 65 : 80);
-  viewSpring.k = 700; viewSpring.d = 52;
-  viewSpring.set("y", opts.same ? 4 : 6);
-  viewSpring.set("o", opts.same ? 0.5 : 0.18);
-  return sleep(leaveMs + Math.round(lensDelay * 0.45)).then(function(){
-    if (seq !== navToken) return;
-    closeDrawer();
-    viewPhase = "hidden";
-    var prepared = false;
-    var slow = setTimeout(function(){
-      if (seq === navToken && !prepared) ensureViewVisible();
-    }, 520);
-    var prep;
-    try { prep = Promise.resolve(prepare(seq)); }
-    catch (e) { prep = Promise.resolve(); }
-    prep = prep.then(function(){ prepared = true; clearTimeout(slow); },
-                     function(){ prepared = true; clearTimeout(slow); });
-    return Promise.all([prep, waitDrawerClosed()]).then(function(){
-      if (seq !== navToken) return;
-      revealView(viewSpring.ch.o.v); /* no opacity step at the swap */
-      setTimeout(finishBusy, lowPower ? 120 : 180);
-    });
-  });
-}
-function setCrumb(text){ crumbText.textContent = text; }
-function clearActiveSec(){
-  setActiveSecBtn(null);
-  moveTocLens(null);
-}
-
-var LEGEND = [
-  ["考", "考点速览", "本节概念与结论", "#1d5fa8"], ["式", "核心公式", "做题要调用的式子", "#0e7c86"],
-  ["法", "题型解法", "识别特征与步骤", "#4f46c8"], ["例", "典型例题", "示范关键变形", "#b07d2b"],
-  ["技", "解题技巧", "提速与破局思路", "#1c8a4d"], ["易", "易错提醒", "常见丢分点", "#c93a4b"],
-  ["注", "补充说明", "边界与拓展", "#64748b"], ["记", "本节速记", "一句话带走", "#8b3fa8"]
-];
-var STEPS = [
-  ["01", "先看考点，建立地图", "花两分钟扫一遍“考点速览”和“核心公式”，先知道这一节允许用什么、题目在考什么。"],
-  ["02", "按题型找入口", "每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。"],
-  ["03", "例题看“为什么”", "例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。"],
-  ["04", "易错处反复看", "“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。"]
-];
-function esc(s){ return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
-
-function renderHome(){
-  var cards = META.map(function(ch, i){
-    var lis = ch.sections.map(function(sec){
-      var sup = /补充|选学|前置/.test(sec.name);
-      return '<li' + (sup ? ' class="sup"' : "") + ">" + esc(sec.no + " " + sec.name) + "</li>";
-    }).join("");
-    return '<button class="ch-card glass spec pressable" data-ch="' + i + '">' +
-      '<span class="row"><span class="num">' + (i < 7 ? "0" + (i + 1) : ch.label.replace("附录 ", "")) +
-      '</span><span><h3>' + esc(ch.name) + '</h3><span class="cap">' + esc(ch.label) + " · " +
-      ch.sections.length + ' 节</span></span></span><ul>' + lis + '</ul>' +
-      '<span class="go">进入本章 →</span></button>';
-  }).join("");
-  view.innerHTML =
-    '<section class="hero glass spec">' +
-      '<div class="kicker">TONGJI · HIGHER MATHEMATICS · VOL. I</div><div class="vol">上册</div>' +
-      '<p class="sub">题型解法 · 技巧点拨 · 小处不失分</p>' +
-      '<h1>高等数学<span class="gold">上册解题技巧大全</span></h1>' +
-      '<p class="lead">按同济第八版上册目录逐节编写：先讲考什么，再讲怎么想，最后讲容易错在哪里。<br>一章一幅知识地图，一节一套方法清单。</p>' +
-      '<div class="chips"><span class="chip">同济第八版</span><span class="chip">全目录覆盖</span>' +
-      '<span class="chip">题型解法</span><span class="chip">易错清单</span><span class="chip">公式速查</span></div>' +
-      '<button class="cta pressable" id="startBtn">开始阅读 <span aria-hidden="true">↓</span></button>' +
-      '<div class="stats">' +
-        '<div class="stat"><b><span data-count="7">0</span><small>章</small></b><span>正文全覆盖</span></div>' +
-        '<div class="stat"><b><span data-count="46">0</span><small>节</small></b><span>逐节梳理</span></div>' +
-        '<div class="stat"><b><span data-count="6">0</span><small>处</small></b><span>补充与选学</span></div>' +
-        '<div class="stat"><b><span data-count="100">0</span><small>%</small></b><span>教材目录覆盖</span></div>' +
-      '</div>' +
-      '<p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p>' +
-    '</section>' +
-    '<section class="panel glass spec"><div class="kicker">HOW TO USE</div><h2>怎么用这份资料</h2>' +
-      '<p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p>' +
-      '<div class="steps">' + STEPS.map(function(s){
-        return '<div class="step"><div class="no">' + s[0] + '</div><h3>' + s[1] + '</h3><p>' + s[2] + '</p></div>';
-      }).join("") + '</div></section>' +
-    '<section class="panel glass spec"><div class="kicker">LEGEND</div><h2>板块图例</h2>' +
-      '<p class="desc">颜色只是导航，内容都要读。</p><div class="legend">' +
-      LEGEND.map(function(l){
-        return '<div class="item"><span class="glyph-badge" style="background:linear-gradient(145deg,' +
-          l[3] + 'cc,' + l[3] + ')">' + l[0] + '</span><span><b>' + l[1] + '</b><small>' + l[2] + '</small></span></div>';
-      }).join("") + '</div>' +
-      '<div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div>' +
-    '</section>' +
-    '<section class="panel glass"><div class="kicker">CONTENTS</div><h2>全书目录</h2>' +
-      '<p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p>' +
-      '<div class="ch-grid">' + cards + '</div></section>' +
-    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-mobile</span></p>';
-  pager.innerHTML = "";
-  $("#startBtn").addEventListener("click", function(){ goChapter(0, null, true); });
-  $$(".ch-card", view).forEach(function(card){
-    var i = +card.dataset.ch;
-    card.addEventListener("click", function(){ goChapter(i, null, true); });
-    card.addEventListener("pointerenter", function(){ prefetchChapter(i, true); });
-    card.addEventListener("pointerdown", function(){ prefetchChapter(i, true); });
-  });
-  /* count-up */
-  $$("[data-count]", view).forEach(function(el){
-    var target = +el.dataset.count;
-    if (reduced || mobileMQ.matches){ el.textContent = target; return; }
-    var sp = new Spring({ n: 0 }, 42, 15, function(s){ el.textContent = Math.round(s.ch.n.v); });
-    sp.set("n", target);
-  });
-}
-
-function renderPager(idx){
-  var prev = META[idx - 1], next = META[idx + 1];
-  pager.innerHTML =
-    (prev ? '<button class="pager-btn glass spec pressable" data-go="' + (idx - 1) + '"><small>← 上一章</small><b>' +
-      esc(prev.label + " " + prev.name) + "</b></button>"
-          : '<button class="pager-btn glass spec pressable" data-go="home"><small>← 返回</small><b>全书目录</b></button>') +
-    (next ? '<button class="pager-btn next glass spec pressable" data-go="' + (idx + 1) + '"><small>下一章 →</small><b>' +
-      esc(next.label + " " + next.name) + "</b></button>"
-          : '<button class="pager-btn next glass spec pressable" data-go="home"><small>读完了 →</small><b>回到全书目录</b></button>');
-  $$(".pager-btn", pager).forEach(function(b){
-    b.addEventListener("click", function(){
-      if (b.dataset.go === "home") goHome(true); else goChapter(+b.dataset.go, null, true);
-    });
-    b.addEventListener("pointerenter", function(){
-      if (b.dataset.go !== "home") prefetchChapter(+b.dataset.go, true);
-    });
-    b.addEventListener("pointerdown", function(){
-      if (b.dataset.go !== "home") prefetchChapter(+b.dataset.go, true);
-    });
-  });
-}
-
-/* scrollspy — observes headings incrementally as chapter chunks append */
-var spy = null;
-function setupSpy(force){
-  if (!spy || force){
-    if (spy) spy.disconnect();
-    spy = new IntersectionObserver(function(entries){
-      if (viewPhase !== "idle") return;
-      entries.forEach(function(en){
-        if (!en.isIntersecting) return;
-        var btn = secBtns[en.target.id];
-        if (!btn || btn === activeSecBtn) return;
-        setActiveSecBtn(btn);
-        state.sec = en.target.id;
-        refreshTocLens();
-        var ch = META[state.idx];
-        var sec = ch && ch.sections.filter(function(s){ return s.id === en.target.id; })[0];
-        if (sec) setCrumb(ch.label + " " + ch.name + " \u00b7 " + sec.no);
-      });
-    }, { rootMargin: "-18% 0px -72% 0px" });
-  }
-  $$(".section > h2[id]", view).forEach(function(h){ spy.observe(h); });
-}
-
-/* Land without forcing the whole chapter into exact layout: off-screen
-   sections stay content-visibility-skipped, and one correction frame
-   absorbs any shift as the target section renders. */
-function landOnSection(el, token){
-  var y = el.getBoundingClientRect().top + window.scrollY - 98 - viewSpring.ch.y.v;
-  window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
-  /* Boxes above the target may still be rendering their real heights for a
-     few frames (content-visibility); pin the heading until it is stable.
-     Any user scroll cancels the pin immediately. */
-  var t0 = performance.now(), lastY = window.scrollY, stable = 0;
-  (function correct(){
-    if (token && token !== navToken) return;
-    if (Math.abs(window.scrollY - lastY) > 2) return;
-    var dy = el.getBoundingClientRect().top - 98 - viewSpring.ch.y.v;
-    if (Math.abs(dy) > 3){
-      window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: "instant" });
-      lastY = window.scrollY; stable = 0;
-    } else stable++;
-    if (performance.now() - t0 < (mobileMQ.matches ? 380 : 650) && stable < 8)
-      requestAnimationFrame(correct);
-    else updateProgress(true);
-  })();
-}
-function scrollToSection(idx, secId, push, opts){
-  var el = document.getElementById(secId), ch = META[idx];
-  if (!el || !ch) return false;
-  state = { type: "chapter", idx: idx, sec: secId };
-  openGroup(idx);
-  var sec = ch.sections.filter(function(x){ return x.id === secId; })[0];
-  setCrumb(ch.label + " " + ch.name + (sec && sec.no ? " \u00b7 " + sec.no : ""));
-  setTab(tabForState());
-  if (push) setHash("#/" + ch.file + "/" + secId);
-  var btn = secBtns[secId];
-  if (btn){ setActiveSecBtn(btn); moveTocLens(btn); }
-  opts = opts || {}; opts.same = true; /* zero re-render: scroll only */
-  transitionNav(function(seq){
-    landOnSection(el, seq);
-    scheduleTocSync(false, 40);
-    updateProgress(true);
-  }, opts);
-  return true;
-}
-function goHome(push, opts){
-  state = { type: "home", idx: -1, sec: null };
-  clearActiveSec(); setCrumb("\u9ad8\u7b49\u6570\u5b66 \u00b7 \u4e0a\u518c");
-  setTab(0);
-  if (push) setHash("#/");
-  transitionNav(function(){
-    renderHome();
-    window.scrollTo({ top: 0, behavior: "instant" });
-    updateProgress(true);
-  }, opts);
-}
-function goChapter(idx, secId, push, opts){
-  var ch = META[idx]; if (!ch) return;
-  prefetchChapter(idx);
-  /* already reading this chapter: just move, do not re-render 1000+ formulas */
-  if (state.type === "chapter" && state.idx === idx && $(".chapter-title", view)){
-    if (secId && document.getElementById(secId)){ scrollToSection(idx, secId, push, opts); return; }
-    if (!secId){
-      state = { type: "chapter", idx: idx, sec: null };
-      openGroup(idx); setCrumb(ch.label + " " + ch.name); setTab(tabForState());
-      if (push) setHash("#/" + ch.file);
-      clearActiveSec();
-      opts = opts || {}; opts.same = true;
-      transitionNav(function(){
-        window.scrollTo({ top: 0, behavior: "instant" });
-        updateProgress(true);
-      }, opts);
-      return;
-    }
-  }
-  state = { type: "chapter", idx: idx, sec: secId };
-  openGroup(idx);
-  setCrumb(ch.label + " " + ch.name);
-  setTab(idx === 7 ? 2 : idx === 8 ? 3 : idx === 9 ? 4 : 1);
-  if (push) setHash("#/" + ch.file + (secId ? "/" + secId : ""));
-  if (secId && secBtns[secId]){
-    setActiveSecBtn(secBtns[secId]);
-    moveTocLens(secBtns[secId]);
-  }
-  transitionNav(function(seq){ return renderChapter(idx, secId, seq); }, opts);
-}
-function renderChapter(idx, secId, token){
-  var ch = META[idx];
-  var slow = setTimeout(function(){
-    if (token === navToken)
-      view.innerHTML = '<div class="loading"><div class="droplet"></div>\u6b63\u5728\u8f7d\u5165' + esc(ch.name) + "\u2026</div>";
-  }, 260);
-  return Promise.all([ensureGlyphs(), embeddedText(ch.file)]).then(function(res){
-    clearTimeout(slow);
-    if (token !== navToken) return;
-    var nodes = parsedChapters.get(idx);
-    if (nodes) parsedChapters.delete(idx);
-    else nodes = parseChapterNodes(res[1]);
-    view.innerHTML = ""; pager.innerHTML = "";
-    /* First paint = everything up to the target section (off-screen parts
-       stay content-visibility-skipped, so their formulas never lay out);
-       the remaining sections append one per idle slice after the switch. */
-    var targetAt = -1;
-    if (secId) nodes.forEach(function(n, i){
-      if (n.querySelector && n.querySelector("#" + secId)) targetAt = i;
-    });
-    var first = targetAt >= 0 ? Math.min(nodes.length, targetAt + 2)
-                              : Math.min(nodes.length, 4);
-    var i = 0;
-    function appendUpTo(end){
-      var frag = document.createDocumentFragment();
-      while (i < end) frag.appendChild(nodes[i++]);
-      view.appendChild(frag);
-    }
-    appendUpTo(first);
-    renderPager(idx); setupSpy(true);
-    if (secId && document.getElementById(secId)){
-      var btn = secBtns[secId];
-      if (btn){ setActiveSecBtn(btn); moveTocLens(btn); }
-      landOnSection(document.getElementById(secId), token);
-      scheduleTocSync(false, 40);
-    } else {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      clearActiveSec();
-    }
-    (function rest(){
-      if (token !== navToken) return;
-      if (i >= nodes.length){ setupSpy(); updateProgress(true); return; }
-      appendUpTo(Math.min(nodes.length, i + 1));
-      setupSpy();
-      /* mobile: steady 16ms slices — idle callbacks can starve in the
-         WeChat WebView and leave below-fold sections missing mid-scroll */
-      if (mobileMQ.matches) setTimeout(rest, 16);
-      else if (window.requestIdleCallback) requestIdleCallback(rest, { timeout: 160 });
-      else setTimeout(rest, 16);
-    })();
-    /* idle-prefetch (decode only) the next chapter */
-    var idle = window.requestIdleCallback || function(f){ setTimeout(f, 900); };
-    idle(function(){ prefetchChapter(idx + 1); });
-    updateProgress(true);
-  }).catch(function(){
-    clearTimeout(slow);
-    if (token !== navToken) return;
-    view.innerHTML = '<div class="panel glass" style="text-align:center;padding:56px 28px">' +
-      '<h2>\u8fd9\u4e00\u7ae0\u6ca1\u80fd\u8f7d\u5165</h2><p class="desc">\u8bf7\u91cd\u8bd5\u4e00\u6b21\uff1b\u82e5\u53cd\u590d\u51fa\u73b0\uff0c\u5237\u65b0\u9875\u9762\u540e\u518d\u6253\u5f00\u3002</p>' +
-      '<button class="cta pressable" id="retryBtn">\u91cd\u65b0\u8f7d\u5165</button></div>';
-    pager.innerHTML = "";
-    $("#retryBtn").addEventListener("click", function(){ goChapter(idx, secId, false); });
-    toast("\u8f7d\u5165\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5");
-  });
-}
-/* in-content links */
-view.addEventListener("click", function(e){
-  var a = e.target.closest ? e.target.closest("[data-nav]") : null;
-  if (!a) return;
-  e.preventDefault();
-  if (a.dataset.nav === "home") goHome(true);
-  else {
-    var idx = META.findIndex(function(c){ return c.file === a.dataset.nav; });
-    if (idx >= 0) goChapter(idx, a.dataset.sec || null, true);
-  }
-});
-$("#homeBtn").addEventListener("click", function(){ goHome(true); });
-
-/* ============ bottom tab bar: travelling lens + drag ============ */
-var TABS = [
-  { label: "首页", icon: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>', act: function(){ goHome(true); } },
-  { label: "目录", icon: '<path d="M4 6h16M4 12h16M4 18h10"/>', act: function(){ toggleDrawer("tab"); } },
-  { label: "公式", icon: '<path d="M18 5H8l6 7-6 7h10"/>', act: function(){ goChapter(7, null, true); } },
-  { label: "易错", icon: '<path d="M12 4 3 20h18z"/><path d="M12 10v4M12 17.2v.3"/>', act: function(){ goChapter(8, null, true); } },
-  { label: "方法", icon: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>', act: function(){ goChapter(9, null, true); } }
-];
-var tabbar = $("#tabbar"), tabLens = $("#tabLens"), tabEls = [], activeTab = 0;
-TABS.forEach(function(t, i){
-  var b = document.createElement("button"); b.className = "tab";
-  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
-    'stroke-linecap="round" stroke-linejoin="round">' + t.icon + "</svg>" + t.label;
-  b.setAttribute("aria-label", t.label);
-  tabbar.appendChild(b); tabEls.push(b);
-});
-/* Tab lens: fixed base width, travel + morph are transform-only
-   (translateX + scaleX). Tab geometry is measured on resize, never
-   read back during animation or drag. */
-var tabMetrics = [], tabLensBase = 72, tabbarLeft = 0;
-function measureTabs(){
-  tabMetrics = tabEls.map(function(el){
-    return { left: el.offsetLeft, width: el.offsetWidth };
-  });
-  tabLensBase = Math.max(48, Math.max.apply(null,
-    tabMetrics.map(function(m){ return m.width; })));
-  tabLens.style.width = tabLensBase + "px";
-  tabbarLeft = tabbar.getBoundingClientRect().left;
-}
-var lensSpring = new Spring({ x: 6, w: 64 }, 390, 31, function(s){
-  var stretch = 1 + Math.min(0.18, Math.abs(s.ch.x.vel) * 0.00045);
-  var w = s.ch.w.v;
-  var sx = (w / tabLensBase) * stretch;
-  var tx = s.ch.x.v - w * (stretch - 1) / 2;
-  tabLens.style.transform = "translateX(" + tx + "px) scale(" + sx + "," +
-    (1 - (stretch - 1) * 0.55) + ")";
-  if (Math.abs(s.ch.x.v - s.ch.x.t) < 0.5 && Math.abs(s.ch.x.vel) < 6)
-    tabLens.style.willChange = "";
-});
-function setTab(i, jump){
-  activeTab = i;
-  tabEls.forEach(function(b, j){ b.classList.toggle("active", j === i); });
-  if (!tabMetrics.length) measureTabs();
-  var m = tabMetrics[i]; if (!m) return;
-  if (jump){
-    lensSpring.jump("x", m.left); lensSpring.jump("w", m.width);
-    tabLens.style.willChange = "";
-  } else {
-    tabLens.style.willChange = "transform";
-    lensSpring.set("x", m.left); lensSpring.set("w", m.width);
-  }
-}
-if (mobileMQ.matches){ lensSpring.k = 560; lensSpring.d = 42; }
-var drag = null, suppressClick = false;
-tabbar.addEventListener("pointerdown", function(e){
-  drag = { startX: e.clientX, moved: false, idx: tabEls.indexOf(e.target.closest(".tab")) };
-  if (drag.idx >= 2) prefetchChapter(drag.idx + 5, true); /* 公式/易错/方法 */
-  tabbar.setPointerCapture(e.pointerId);
-});
-tabbar.addEventListener("pointermove", function(e){
-  if (!drag) return;
-  var dx = e.clientX - drag.startX;
-  if (Math.abs(dx) > 7) drag.moved = true;
-  if (!drag.moved) return;
-  if (!tabMetrics.length) measureTabs();
-  var cx = e.clientX - tabbarLeft;
-  var min = tabMetrics[0].left, max = tabMetrics[tabMetrics.length - 1].left;
-  var x = Math.max(min - 14, Math.min(max + 14, cx - lensSpring.ch.w.v / 2));
-  lensSpring.jump("x", x);
-});
-tabbar.addEventListener("pointerup", function(e){
-  if (!drag) return;
-  var wasDrag = drag.moved, startIdx = drag.idx;
-  drag = null;
-  if (wasDrag){
-    suppressClick = true;
-    var cx = lensSpring.ch.x.v + lensSpring.ch.w.v / 2, best = 0, bestD = 1e9;
-    tabMetrics.forEach(function(m, i){
-      var d = Math.abs(m.left + m.width / 2 - cx);
-      if (d < bestD){ bestD = d; best = i; }
-    });
-    if (best === 1) toggleDrawer("tab");
-    else { setTab(best); TABS[best].act(); }
-  } else if (startIdx >= 0){
-    suppressClick = true;
-    if (startIdx === 1) toggleDrawer("tab");
-    else { setTab(startIdx); TABS[startIdx].act(); }
-  }
-});
-tabbar.addEventListener("pointercancel", function(){
-  if (!drag) return;
-  drag = null; suppressClick = false;
-  setTab(drawerOpen ? 1 : activeTab);
-});
-tabbar.addEventListener("click", function(e){
-  if (suppressClick){ suppressClick = false; e.preventDefault(); }
-});
-var resizeQueued = false;
-addEventListener("resize", function(){
-  if (resizeQueued) return;
-  resizeQueued = true;
-  requestAnimationFrame(function(){
-    resizeQueued = false;
-    invalidateTocMetrics();
-    measureTabs();
-    setTimeout(measureTabs, 280); /* after tab bar recentring transition */
-    setTab(drawerOpen ? 1 : activeTab, true);
-    refreshTocLens();
-    updateProgress(true);
-    if (mobileMQ.matches){
-      drawerWidth = sidebar.offsetWidth || drawerWidth;
-      if (!drawerOpen){
-        drawerSpring.jump("x", -(drawerWidth + 24));
-        drawerSpring.jump("s", 0.978);
-      }
-    }
-  });
-});
-
-/* ============ reading progress (transform only, cached scroll range) ==== */
-var progressBar = $("#progress i"), progressQueued = false, progressMax = 0;
-function updateProgress(recalc){
-  if (recalc) progressMax = 0;
-  if (progressQueued) return; progressQueued = true;
-  requestAnimationFrame(function(){
-    progressQueued = false;
-    if (!progressMax)
-      progressMax = Math.max(0, document.documentElement.scrollHeight - innerHeight);
-    progressBar.style.transform =
-      "scaleX(" + (progressMax > 0 ? Math.min(1, scrollY / progressMax) : 0) + ")";
-  });
-}
-var scrollIdleTimer = 0;
-addEventListener("scroll", function(){
-  updateProgress();
-  var root = document.documentElement;
-  if (!root.classList.contains("scrolling")) root.classList.add("scrolling");
-  clearTimeout(scrollIdleTimer);
-  scrollIdleTimer = setTimeout(function(){
-    root.classList.remove("scrolling");
-  }, 140);
-}, { passive: true });
-
-/* ============ hash routing ============ */
-var hashGuard = false;
-function setHash(h){
-  hashGuard = true;
-  try { history.pushState(null, "", h); } catch (e) { location.hash = h; }
-  setTimeout(function(){ hashGuard = false; }, 0);
-}
-function routeFromHash(){
-  var m = location.hash.match(/^#\/(ch\d+)(?:\/(sec-\d+))?/);
-  if (m){
-    var idx = META.findIndex(function(c){ return c.file === m[1]; });
-    if (idx >= 0){ goChapter(idx, m[2] || null, false); return; }
-  }
-  goHome(false);
-}
-addEventListener("hashchange", function(){ if (!hashGuard) routeFromHash(); });
-addEventListener("popstate", routeFromHash);
-
-/* init */
-routeFromHash();
-requestAnimationFrame(function(){ measureTabs(); setTab(activeTab, true); });
-var idleInit = window.requestIdleCallback || function(f){ setTimeout(f, 1200); };
-/* First paint first: home renders with zero chapter/glyph decoding.
-   Glyph defs decode at idle (mobile: after a 2.2s grace period so the
-   decode never competes with first scroll/tap); chapters decode on
-   pointerdown intent or click, never all up front. */
-if (mobileMQ.matches)
-  setTimeout(function(){ idleInit(function(){ ensureGlyphs(); }); }, 2200);
-else idleInit(function(){ ensureGlyphs(); });
+if (window.__embedReady) window.__embedReady();
 </script>
 </body>
 </html>
