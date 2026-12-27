@@ -639,7 +639,7 @@ html.low-power .pressable,html.low-power .toc-sec,html.low-power .toc-ch-btn{tra
 }
 
 /* ================================================================
-   v2026.12.27-glass — visible liquid-glass overhaul.
+   v2026.12.27-toc — visible liquid-glass overhaul.
    Static gradients / edge highlights / inner shadows carry the
    effect; animation stays transform+opacity only, blur only on
    the small fixed chrome (desktop), none on mobile.
@@ -836,6 +836,45 @@ main .hero{
   #view .hero .hero-card p.lead{color:#43596e!important}#view .hero p.fine{color:#7c8fa3!important}
   .hero-watermark{display:none}
 }
+/* ================================================================
+   v2026.12.27-toc — TOC switching frame-rate pass + theme crossfade.
+   Drawer/sidebar move by transform only at opacity 1; desktop
+   sidebar toggle no longer animates main margin-left (that reflowed
+   the whole chapter every frame) — JS FLIPs main/tabbar instead.
+   Backdrop blur is dropped only while the sidebar is moving, with
+   an opaque tint matched to the glass so nothing shows through.
+   ================================================================ */
+#scrim{will-change:auto}
+html.drawer-moving #scrim{will-change:opacity}
+html.drawer-moving #sidebar{will-change:transform;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  background:linear-gradient(165deg,rgb(206,227,245),rgb(183,211,236) 58%,rgb(197,222,243))}
+html[data-theme="dark"].drawer-moving #sidebar{
+  background:linear-gradient(165deg,rgb(41,65,94),rgb(20,33,52) 58%,rgb(29,47,70))}
+@media (max-width:1080px){
+  /* layer is promoted on pointerdown (warmDrawer) and during the
+     slide only — no permanent will-change raster held in memory */
+  #sidebar{will-change:auto}
+}
+@media (min-width:1081px){
+  #tabbar{transition:none}
+  #sidebar{transition:transform .24s ease}
+  html.sidebar-hidden #sidebar{transform:translateX(calc(-100% - 30px));
+    opacity:1;visibility:hidden;pointer-events:none;
+    transition:transform .24s ease,visibility 0s linear .24s}
+  main{transition:none}
+}
+/* ---- black/white mode gradient swap ----
+   A temporary class transitions colour-bearing properties only,
+   for ~340ms, then is removed so no resident transition taxes
+   other animations. The switch knob slides in sync. */
+html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{
+  transition:background-color .34s ease,color .34s ease,border-color .34s ease,
+    box-shadow .34s ease,fill .34s ease,stroke .34s ease,
+    background-image .34s ease!important}
+html.theme-anim .switch .knob{
+  transition:transform .34s ease,background-color .34s ease,color .34s ease,
+    border-color .34s ease,box-shadow .34s ease!important}
 </style>
 </head>
 <body>
@@ -871,7 +910,7 @@ main .hero{
 </aside>
 <div id="scrim"></div>
 
-<main><div class="wrap"><div id="view"><section class="hero glass" data-static-home><div class="hero-watermark" aria-hidden="true"><span>∫</span><span>lim</span><span>Σ</span><span>∂</span></div><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div></div><p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>花两分钟扫一遍“考点速览”和“核心公式”，先知道这一节允许用什么、题目在考什么。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">颜色只是导航，内容都要读。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-glass</span></p></div><div id="pager"></div></div></main>
+<main><div class="wrap"><div id="view"><section class="hero glass" data-static-home><div class="hero-watermark" aria-hidden="true"><span>∫</span><span>lim</span><span>Σ</span><span>∂</span></div><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书目录</button></div></div><p class="fine">依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</p></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>花两分钟扫一遍“考点速览”和“核心公式”，先知道这一节允许用什么、题目在考什么。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">颜色只是导航，内容都要读。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><section class="panel glass" id="contentsPanel"><h2>全书目录</h2><p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p><div class="ch-grid"><button class="ch-card glass spec pressable" data-ch="0"><span class="row"><span class="num">01</span><span><h3>函数与极限</h3><span class="cap">第1章 · 10 节</span></span></span><ul><li>第一节 函数</li><li>第二节 数列的极限</li><li>第三节 函数的极限</li><li>第四节 无穷小与无穷大</li><li>第五节 极限的运算法则</li><li>第六节 极限存在准则及两个重要极限</li><li>第七节 无穷小的比较</li><li>第八节 函数的连续性与间断点</li><li>第九节 连续函数的运算与初等函数的连续性</li><li>第十节 闭区间上连续函数的性质</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="1"><span class="row"><span class="num">02</span><span><h3>导数与微分</h3><span class="cap">第2章 · 5 节</span></span></span><ul><li>第一节 导数的基本概念</li><li>第二节 函数的求导法则</li><li>第三节 高阶导数</li><li>第四节 隐函数及由参数方程确定的函数的导数</li><li>第五节 函数的微分</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="2"><span class="row"><span class="num">03</span><span><h3>微分中值定理与导数的应用</h3><span class="cap">第3章 · 8 节</span></span></span><ul><li>第一节 微分中值定理</li><li>第二节 洛必达法则</li><li>第三节 泰勒公式</li><li>第四节 函数的单调性与曲线的凹凸性</li><li>第五节 函数的极值和最值</li><li>第六节 函数图形的描绘</li><li>第七节 曲率</li><li class="sup">第八节 方程的近似解（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="3"><span class="row"><span class="num">04</span><span><h3>不定积分</h3><span class="cap">第4章 · 5 节</span></span></span><ul><li>第一节 不定积分的概念与性质</li><li>第二节 换元积分法</li><li>第三节 分部积分法</li><li>第四节 有理函数的积分</li><li class="sup">第五节 积分表的使用（教材补充）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="4"><span class="row"><span class="num">05</span><span><h3>定积分</h3><span class="cap">第5章 · 5 节</span></span></span><ul><li>第一节 定积分的概念与性质</li><li>第二节 微积分基本公式</li><li>第三节 定积分的换元积分法和分部积分法</li><li>第四节 反常积分</li><li class="sup">第五节 反常积分的审敛法 Γ函数（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="5"><span class="row"><span class="num">06</span><span><h3>定积分的应用</h3><span class="cap">第6章 · 3 节</span></span></span><ul><li class="sup">定积分的元素法（教材 §6.1 前置）</li><li>第一节 定积分在几何学上的应用</li><li>第二节 定积分在物理学上的应用</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="6"><span class="row"><span class="num">07</span><span><h3>微分方程</h3><span class="cap">第7章 · 10 节</span></span></span><ul><li>第一节 微分方程的基本概念</li><li>第二节 可分离变量的微分方程</li><li>第三节 齐次微分方程</li><li>第四节 一阶线性微分方程</li><li>第五节 可降阶的高阶微分方程</li><li>第六节 高阶线性微分方程</li><li>第七节 常系数齐次线性微分方程</li><li>第八节 常系数非齐次线性微分方程</li><li class="sup">第九节 欧拉方程（教材补充·选学）</li><li class="sup">第十节 常系数线性微分方程组解法举例（教材补充·选学）</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="7"><span class="row"><span class="num">A</span><span><h3>常用公式速查</h3><span class="cap">附录 A · 5 节</span></span></span><ul><li>第一节 极限、连续与渐近线</li><li>第二节 导数、中值定理与泰勒公式</li><li>第三节 积分</li><li>第四节 定积分应用与物理公式</li><li>第五节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="8"><span class="row"><span class="num">B</span><span><h3>高频易错点清单</h3><span class="cap">附录 B · 7 节</span></span></span><ul><li>第一节 函数与极限</li><li>第二节 导数与微分</li><li>第三节 微分中值定理与导数的应用</li><li>第四节 不定积分</li><li>第五节 定积分</li><li>第六节 定积分的应用</li><li>第七节 微分方程</li></ul><span class="go">进入本章 →</span></button><button class="ch-card glass spec pressable" data-ch="9"><span class="row"><span class="num">C</span><span><h3>解题方法总览</h3><span class="cap">附录 C · 4 节</span></span></span><ul><li>第一节 通用六步</li><li>第二节 看到什么想什么</li><li>第三节 证明题策略</li><li>第四节 最后检查清单</li></ul><span class="go">进入本章 →</span></button></div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-toc</span></p></div><div id="pager"></div></div></main>
 
 <nav id="tabbar" class="glass" aria-label="快捷导航">
   <div id="tabLens"></div>
@@ -950,13 +989,28 @@ Spring.prototype.tick = function(dt){
 
 /* ============ theme ============ */
 var themeBtn = $("#themeBtn"), themeKnob = $("#themeKnob");
-function setTheme(dark){
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  themeBtn.setAttribute("aria-checked", String(dark));
+var themeAnimTimer = 0;
+function setTheme(dark, animate){
+  var root = document.documentElement;
+  var apply = function(){
+    root.dataset.theme = dark ? "dark" : "light";
+    themeBtn.setAttribute("aria-checked", String(dark));
+  };
+  if (!animate || reduced){ apply(); return; }
+  /* temporary class: colour-bearing properties crossfade ~340ms and
+     the knob slides in sync; class removed afterwards so no resident
+     transition taxes drawer/lens animations */
+  root.classList.add("theme-anim");
+  void root.offsetWidth; /* transitions live before values change */
+  requestAnimationFrame(apply);
+  clearTimeout(themeAnimTimer);
+  themeAnimTimer = setTimeout(function(){
+    root.classList.remove("theme-anim");
+  }, 440);
 }
 setTheme(matchMedia("(prefers-color-scheme: dark)").matches);
 themeBtn.addEventListener("click", function(){
-  setTheme(document.documentElement.dataset.theme !== "dark");
+  setTheme(document.documentElement.dataset.theme !== "dark", true);
 });
 
 /* ============ toast ============ */
@@ -1139,7 +1193,7 @@ function parseChapterNodes(html){
   var doc = new DOMParser().parseFromString(html, "text/html");
   return Array.prototype.slice.call(doc.body.childNodes);
 }
-function prefetchChapter(i, parse){
+function prefetchChapter(i, parse, urgent){
   if (!META[i]) return;
   ensureGlyphs().catch(function(){});
   var p = embeddedText(META[i].file).catch(function(){ return null; });
@@ -1154,7 +1208,10 @@ function prefetchChapter(i, parse){
       }
     }).catch(function(){}).then(function(){ parsingChapters.delete(i); });
   };
-  if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 });
+  /* pointerdown intent is urgent: parse as soon as the decode lands so
+     the click frame never pays DOMParser; hover intent stays idle */
+  if (urgent) run();
+  else if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 });
   else setTimeout(run, 150);
 }
 
@@ -1178,34 +1235,32 @@ function tocMetric(btn, force){
   return m;
 }
 function invalidateTocMetrics(){ tocMetricVersion++; tocClientHeight = 0; }
-var tocLensSpring = new Spring({ y: 0, h: 44, o: 0 }, 390, 31, function(s){
+var tocLensSpring = new Spring({ y: 0, h: 44 }, 390, 31, function(s){
   var vel = Math.abs(s.ch.y.vel);
   var stretch = 1 + Math.min(0.24, vel * 0.0004);
   var sy = (s.ch.h.v / 44) * stretch;
   var sx = 1 - Math.min(0.045, vel * 0.00006);
   var y = s.ch.y.v - (44 * sy - s.ch.h.v) / 2;
   tocLens.style.transform = "translateY(" + y + "px) scale(" + sx + "," + sy + ")";
-  tocLens.style.opacity = Math.max(0, Math.min(1, s.ch.o.v));
-  if (Math.abs(s.ch.y.v - s.ch.y.t) < 0.5 && vel < 6 &&
-      Math.abs(s.ch.o.v - s.ch.o.t) < 0.02) tocLens.style.willChange = "";
+  if (Math.abs(s.ch.y.v - s.ch.y.t) < 0.5 && vel < 6)
+    tocLens.style.willChange = "";
 });
 function moveTocLens(btn, jump){
   if (!btn || btn.style.display === "none" ||
       btn.parentNode.style.display === "none"){
-    tocLensSpring.set("o", 0); return;
+    tocLens.style.opacity = "0"; return;
   }
   var m = tocMetric(btn, !!jump);
-  tocLens.style.willChange = "transform,opacity";
+  tocLens.style.opacity = "1";
   if (jump){
     tocLensSpring.jump("y", m.top);
     tocLensSpring.jump("h", m.height);
-    tocLensSpring.jump("o", 1);
     tocLens.style.willChange = "";
     return;
   }
+  tocLens.style.willChange = "transform";
   tocLensSpring.set("y", m.top);
   tocLensSpring.set("h", m.height);
-  tocLensSpring.set("o", 1);
 }
 function activeTocBtn(){
   if (!activeSecBtn || activeSecBtn.style.display === "none" ||
@@ -1213,39 +1268,21 @@ function activeTocBtn(){
   return activeSecBtn;
 }
 function refreshTocLens(){ moveTocLens(activeTocBtn()); }
-/* While groups spring open/closed the lens rides its row by arithmetic on
-   the animating heights — no layout reads per frame. Base position and the
-   heights at capture time are recorded once, then deltas are applied. */
-var tocLensAnimBase = null;
-function rideTocLens(){
+var tocSyncTimer = 0;
+function tocSyncNow(scrollIntoView){
+  refreshTocLens();
+  if (!scrollIntoView) return;
   var btn = activeTocBtn();
   if (!btn) return;
-  if (!tocLensAnimBase || tocLensAnimBase.btn !== btn){
-    var m = tocMetric(btn, true), heights = {};
-    chGroups.forEach(function(g, gi){ if (g.animating) heights[gi] = g.secsHeight; });
-    tocLensAnimBase = { btn: btn, top: m.top, height: m.height, heights: heights };
-  }
-  var y = tocLensAnimBase.top, chIdx = +btn.dataset.ch;
-  for (var key in tocLensAnimBase.heights)
-    if (+key < chIdx) y += chGroups[key].secsHeight - tocLensAnimBase.heights[key];
-  tocLensSpring.jump("y", y);
-  tocLensSpring.jump("h", tocLensAnimBase.height);
-  if (tocLensSpring.ch.o.t > 0) tocLensSpring.jump("o", 1);
+  if (!tocClientHeight) tocClientHeight = tocEl.clientHeight;
+  var m = tocMetric(btn), top = m.top, bottom = top + m.height;
+  if (top < tocEl.scrollTop + 8 || bottom > tocEl.scrollTop + tocClientHeight - 8)
+    tocEl.scrollTop = Math.max(0, top - tocClientHeight / 2 + m.height / 2);
 }
-var tocSyncTimer = 0;
 function scheduleTocSync(scrollIntoView, delay, behavior){
   clearTimeout(tocSyncTimer);
-  tocSyncTimer = setTimeout(function(){
-    refreshTocLens();
-    if (!scrollIntoView) return;
-    var btn = activeTocBtn();
-    if (!btn) return;
-    if (!tocClientHeight) tocClientHeight = tocEl.clientHeight;
-    var m = tocMetric(btn), top = m.top, bottom = top + m.height;
-    if (top < tocEl.scrollTop + 8 || bottom > tocEl.scrollTop + tocClientHeight - 8)
-      tocEl.scrollTo({ top: Math.max(0, top - tocClientHeight / 2 + m.height / 2),
-                       behavior: behavior || "auto" });
-  }, delay == null ? 60 : delay);
+  tocSyncTimer = setTimeout(function(){ tocSyncNow(scrollIntoView); },
+                            delay == null ? 60 : delay);
 }
 META.forEach(function(ch, i){
   var group = document.createElement("div"); group.className = "toc-ch";
@@ -1268,21 +1305,19 @@ META.forEach(function(ch, i){
         closeDrawer(); return;
       }
       setActiveSecBtn(b);
-      var dist = b.parentNode.style.display === "none" ? 0 :
-        Math.abs(tocMetric(b).top - tocLensSpring.ch.y.v);
       moveTocLens(b);
-      var delay = drawerOpen ? Math.max(55, Math.min(105, 50 + dist * 0.12)) : 0;
       if (state.type === "chapter" && state.idx === i && document.getElementById(sec.id))
-        scrollToSection(i, sec.id, true, { lensDelay: delay });
-      else goChapter(i, sec.id, true, { lensDelay: delay });
+        scrollToSection(i, sec.id, true);
+      else goChapter(i, sec.id, true);
     });
     b.addEventListener("pointerenter", function(){ prefetchChapter(i, true); });
-    b.addEventListener("pointerdown", function(){ prefetchChapter(i, true); });
-    b.addEventListener("focus", function(){ prefetchChapter(i, true); });
+    b.addEventListener("pointerdown", function(){ prefetchChapter(i, true, true); });
+    b.addEventListener("focus", function(){ prefetchChapter(i, true, true); });
     secs.appendChild(b); secBtns[sec.id] = b;
   });
   head.addEventListener("click", function(){ toggleGroup(i); });
   head.addEventListener("pointerenter", function(){ prefetchChapter(i, true); });
+  head.addEventListener("pointerdown", function(){ prefetchChapter(i, true, true); });
   group.appendChild(head); group.appendChild(secs); tocList.appendChild(group);
   chGroups.push({ group: group, secs: secs, head: head });
 });
@@ -1290,45 +1325,15 @@ function setGroupHeight(i, open, animate){
   var g = chGroups[i];
   g.group.classList.toggle("open", open);
   g.head.setAttribute("aria-expanded", String(open));
-  if (open) g.secs.style.display = "";
-  if (!animate || reduced || mobileMQ.matches){
-    if (g.spring){ springs.delete(g.spring); g.animating = false; }
-    g.secs.style.height = open ? "auto" : "0px";
-    if (!open) g.secs.style.display = "none";
-    g.secs.style.willChange = "";
-    invalidateTocMetrics();
-    refreshTocLens();
-    return;
-  }
-  var from = g.secs.offsetHeight;
-  g.secs.style.height = "auto";
-  var to = open ? g.secs.offsetHeight : 0;
-  g.secs.style.height = from + "px";
-  g.targetHeight = to; g.secsHeight = from;
-  if (!g.spring){
-    g.spring = new Spring({ h: from }, 430, 34, function(s){
-      g.secsHeight = Math.max(0, s.ch.h.v);
-      g.secs.style.height = g.secsHeight + "px";
-      var btn = activeTocBtn();
-      if (btn && +btn.dataset.ch === i && !g.openTarget) moveTocLens(null);
-      else if (btn) rideTocLens();
-      if (g.animating && Math.abs(s.ch.h.v - s.ch.h.t) < 0.7 && Math.abs(s.ch.h.vel) < 9){
-        g.animating = false;
-        g.secsHeight = g.targetHeight;
-        if (g.openTarget) g.secs.style.height = "auto";
-        else { g.secs.style.height = "0px"; g.secs.style.display = "none"; }
-        g.secs.style.willChange = "";
-        invalidateTocMetrics();
-        if (!chGroups.some(function(x){ return x.animating; }))
-          tocLensAnimBase = null;
-        refreshTocLens();
-      }
-    });
-  }
-  g.openTarget = open; g.animating = true;
-  g.secs.style.willChange = "height";
-  if (!springs.has(g.spring)) g.spring.jump("h", from);
-  g.spring.set("h", to);
+  /* Instant expand/collapse on every platform: animating height
+     reflowed the whole TOC column (and re-sampled the sidebar's
+     backdrop blur) every frame. The lens spring travel and the
+     chevron rotation carry the motion instead. */
+  g.secs.style.display = open ? "" : "none";
+  g.secs.style.height = open ? "auto" : "0px";
+  g.secs.style.willChange = "";
+  invalidateTocMetrics();
+  refreshTocLens();
 }
 function toggleGroup(i){
   if (openIdx === i){ setGroupHeight(i, false, true); openIdx = -1; }
@@ -1390,25 +1395,20 @@ function resolveDrawerWaiters(){
   var w = drawerWaiters; drawerWaiters = [];
   w.forEach(function(f){ f(); });
 }
-var drawerSpring = new Spring({ x: -360, s: 0.978 }, 560, 44, function(s){
+var drawerSpring = new Spring({ x: -360 }, 560, 44, function(s){
   if (!mobileMQ.matches) return;
-  /* Past fully open (rightward drag or spring overshoot) the drawer never
-     translates right — that exposed a bare strip along its left edge.
-     Instead it stretches a touch from its pinned left edge (liquid feel),
-     so no gap can appear; release springs it back to exactly open. */
+  /* Pure translateX at opacity 1: scaling or fading the drawer forced
+     a full text re-raster every frame in the WeChat WebView and read
+     as translucent ghosting. Past fully open it simply stays pinned
+     (no stretch), so no bare strip can appear at its left edge. */
   var v = s.ch.x.v;
-  /* mobile: pure translateX — scaling the drawer re-rasterises its text
-     every frame in the WeChat WebView and reads as jank/blur */
-  var stretch = v > 0 ? 1 + Math.min(0.025, v * 0.0009) : 1;
-  sidebar.style.transform = "translateX(" + Math.min(0, v) + "px) scale(" +
-    (s.ch.s.v * stretch) + "," + s.ch.s.v + ")";
+  sidebar.style.transform = "translateX(" + Math.min(0, v) + "px)";
   /* scrim is a plain translucent solid tracking the drawer 1:1 */
   var pr = Math.max(0, Math.min(1, 1 + v / Math.max(1, drawerWidth)));
   scrim.style.opacity = pr;
   scrim.style.visibility = pr > 0.01 ? "visible" : "hidden";
   if (pr <= 0.62) resolveDrawerWaiters();
-  if (Math.abs(v - s.ch.x.t) < 0.6 && Math.abs(s.ch.x.vel) < 7 &&
-      Math.abs(s.ch.s.v - s.ch.s.t) < 0.002){
+  if (Math.abs(v - s.ch.x.t) < 0.6 && Math.abs(s.ch.x.vel) < 7){
     sidebar.style.willChange = "";
     document.documentElement.classList.remove("drawer-moving");
   }
@@ -1432,13 +1432,39 @@ function syncDrawerChrome(){
   if (typeof tabEls !== "undefined" && tabEls[1])
     tabEls[1].setAttribute("aria-expanded", String(expanded));
 }
+var sidebarFlipTimer = 0;
 function toggleDesktopSidebar(){
+  var mainEl = $("main");
+  var mainBefore = mainEl.getBoundingClientRect().left;
+  var tabBefore = tabbar.getBoundingClientRect().left;
   sidebarHidden = !sidebarHidden;
   document.documentElement.classList.toggle("sidebar-hidden", sidebarHidden);
+  /* blur off only while the sidebar slides (opaque tint in CSS) */
+  document.documentElement.classList.add("drawer-moving");
+  /* margin/left snap in one reflow; the visible travel is transform
+     only (FLIP), so the chapter never reflows per frame */
+  var mainDx = mainBefore - mainEl.getBoundingClientRect().left;
+  var tabDx = tabBefore - tabbar.getBoundingClientRect().left;
+  if (!reduced && mainDx){
+    mainEl.style.willChange = "transform";
+    mainEl.style.transform = "translateX(" + mainDx + "px)";
+    void mainEl.offsetWidth;
+    mainEl.style.transition = "transform .24s ease";
+    mainEl.style.transform = "";
+  }
+  if (!reduced && tabDx && tabbar.animate)
+    tabbar.animate([{ transform: "translateX(calc(-50% + " + tabDx + "px))" },
+                    { transform: "translateX(-50%)" }],
+                   { duration: 240, easing: "ease" });
   setTab(sidebarHidden ? tabForState() : 1);
   syncDrawerChrome();
-  /* tab bar recentres over the content column; re-measure once it lands */
-  setTimeout(function(){ if (typeof measureTabs === "function") measureTabs(); }, 270);
+  clearTimeout(sidebarFlipTimer);
+  sidebarFlipTimer = setTimeout(function(){
+    document.documentElement.classList.remove("drawer-moving");
+    mainEl.style.transition = ""; mainEl.style.transform = "";
+    mainEl.style.willChange = "";
+    if (typeof measureTabs === "function") measureTabs();
+  }, reduced ? 0 : 270);
 }
 function tabForState(){
   if (state.type === "home") return 0;
@@ -1446,19 +1472,16 @@ function tabForState(){
 }
 function openDrawer(source){
   if (!mobileMQ.matches) return;
-  var wasClosed = drawerSpring.ch.x.v < -(drawerWidth * 0.55);
   drawerOpen = true; scrim.classList.add("on");
   sidebar.classList.remove("drawer-closed"); sidebar.removeAttribute("inert");
   document.documentElement.classList.add("drawer-lock");
   setTab(1); syncDrawerChrome();
-  /* unfolds out of the button that opened it, like GlassMenu/GlassPopover */
-  sidebar.style.transformOrigin = source === "tab" ? "10% 96%" : "0 56px";
+  /* position lens + TOC scroll while still off-screen, so no layout
+     read or scroll jump lands in the middle of the slide */
+  tocSyncNow(true);
   sidebar.style.willChange = "transform";
   document.documentElement.classList.add("drawer-moving");
-  if (wasClosed) drawerSpring.jump("s", 1); /* no scale on mobile */
   drawerSpring.set("x", 0);
-  drawerSpring.set("s", 1);
-  scheduleTocSync(true, 0, "auto");
 }
 function closeDrawer(){
   if (!mobileMQ.matches) return;
@@ -1470,14 +1493,30 @@ function closeDrawer(){
   sidebar.style.willChange = "transform";
   document.documentElement.classList.add("drawer-moving");
   drawerSpring.set("x", -(drawerWidth + 24));
-  drawerSpring.jump("s", 1);
   setTab(tabForState()); syncDrawerChrome();
   setTimeout(function(){ if (!drawerOpen) sidebar.classList.add("drawer-closed"); }, 330);
+}
+var drawerWarmTimer = 0;
+function warmDrawer(){
+  if (!mobileMQ.matches || drawerOpen) return;
+  /* promote + raster the drawer layer on pointerdown, so the first
+     slide frame after the click is pure compositing instead of
+     layer creation + full-height raster (the opening hitch) */
+  sidebar.classList.remove("drawer-closed");
+  sidebar.style.willChange = "transform";
+  clearTimeout(drawerWarmTimer);
+  drawerWarmTimer = setTimeout(function(){
+    if (!drawerOpen){
+      sidebar.classList.add("drawer-closed");
+      sidebar.style.willChange = "";
+    }
+  }, 800);
 }
 function toggleDrawer(source){
   if (!mobileMQ.matches){ toggleDesktopSidebar(); return; }
   if (drawerOpen) closeDrawer(); else openDrawer(source);
 }
+$("#menuBtn").addEventListener("pointerdown", warmDrawer);
 $("#menuBtn").addEventListener("click", function(){ toggleDrawer("menu"); });
 scrim.addEventListener("click", closeDrawer);
 document.addEventListener("keydown", function(e){
@@ -1520,7 +1559,6 @@ sidebar.addEventListener("pointermove", function(e){
     drawerDrag.locked = true;
     sidebar.style.willChange = "transform";
     document.documentElement.classList.add("drawer-moving");
-    drawerSpring.jump("s", 1);
     try { sidebar.setPointerCapture(e.pointerId); } catch (err) {}
   }
   var now = performance.now(), dt = Math.max(1, now - drawerDrag.lastT);
@@ -1542,7 +1580,7 @@ function endDrawerDrag(e, cancelled){
     closeDrawer();
   else { drawerOpen = true; scrim.classList.add("on");
     document.documentElement.classList.add("drawer-moving");
-    drawerSpring.set("x", 0); drawerSpring.set("s", 1); }
+    drawerSpring.set("x", 0); }
 }
 sidebar.addEventListener("pointerup", function(e){ endDrawerDrag(e, false); });
 sidebar.addEventListener("pointercancel", function(e){ endDrawerDrag(e, true); });
@@ -1559,7 +1597,7 @@ mobileMQ.addEventListener("change", function(){
   if (mobileMQ.matches){
     drawerWidth = sidebar.offsetWidth || drawerWidth;
     drawerSpring.k = 760; drawerSpring.d = 54;
-    drawerSpring.jump("x", -(drawerWidth + 24)); drawerSpring.jump("s", 1);
+    drawerSpring.jump("x", -(drawerWidth + 24));
     sidebar.classList.add("drawer-closed"); sidebar.setAttribute("inert", "");
   } else { sidebar.classList.remove("drawer-closed"); sidebar.removeAttribute("inert"); }
   syncDrawerChrome(); refreshTocLens();
@@ -1567,7 +1605,7 @@ mobileMQ.addEventListener("change", function(){
 if (mobileMQ.matches){
   drawerWidth = sidebar.offsetWidth || drawerWidth;
   drawerSpring.k = 760; drawerSpring.d = 54; /* ~200ms settle */
-  drawerSpring.jump("x", -(drawerWidth + 24)); drawerSpring.jump("s", 1);
+  drawerSpring.jump("x", -(drawerWidth + 24));
   sidebar.classList.add("drawer-closed"); sidebar.setAttribute("inert", "");
 }
 
@@ -1575,104 +1613,39 @@ if (mobileMQ.matches){
 var view = $("#view"), pager = $("#pager"), crumbText = $("#crumbText");
 var state = { type: "home", idx: -1, sec: null };
 var navToken = 0, viewPhase = "idle";
-/* Content switching animates ONLY opacity + a few px of translateY on the
-   view container. No filter blur over a chapter-sized subtree (that was the
-   grey, frame-dropping wash), no full-page dimming, ~200ms end to end. */
-var viewSpring = new Spring({ y: 0, o: 1 }, 560, 44, function(s){
-  view.style.transform = Math.abs(s.ch.y.v) > 0.01 ?
-    "translateY(" + s.ch.y.v + "px)" : "";
-  view.style.opacity = s.ch.o.v >= 0.999 ? "" :
-    Math.max(0, Math.min(1, s.ch.o.v));
-  if (viewPhase === "entering" && Math.abs(s.ch.o.v - 1) < 0.015 &&
-      Math.abs(s.ch.y.v) < 0.35){
-    viewPhase = "idle";
-    view.style.transform = ""; view.style.opacity = "";
-    view.style.willChange = "";
-    if (state.type === "chapter") setupSpy();
-  }
-});
-function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-function revealView(fromOpacity){
-  if (mobileMQ.matches){ /* no opacity spring over a chapter subtree */
-    viewPhase = "idle";
-    view.style.transform = ""; view.style.opacity = ""; view.style.willChange = "";
-    if (state.type === "chapter") setupSpy();
-    return;
-  }
-  viewPhase = "entering";
-  view.style.willChange = "transform,opacity";
-  viewSpring.k = lowPower ? 820 : 700;
-  viewSpring.d = lowPower ? 54 : 50;
-  if (reduced){
-    viewSpring.jump("y", 0); viewSpring.jump("o", 1);
-    viewPhase = "idle";
-    view.style.transform = ""; view.style.opacity = "";
-    view.style.willChange = "";
-    return;
-  }
-  viewSpring.jump("y", lowPower ? 4 : 8);
-  viewSpring.jump("o", fromOpacity == null ? 0 : fromOpacity);
-  viewSpring.set("y", 0); viewSpring.set("o", 1);
-}
-function ensureViewVisible(){
-  if (viewPhase === "idle" && viewSpring.ch.o.v > 0.99) return;
-  viewPhase = "entering";
-  view.style.willChange = "transform,opacity";
-  viewSpring.k = 620; viewSpring.d = 48;
-  viewSpring.set("y", 0); viewSpring.set("o", 1);
-}
-/* prepare(seq) swaps/renders/lands the new content while the old view is
-   faded down; a newer navigation supersedes this one (last click wins).
-   Same-chapter moves dip only to 0.5 opacity — the content never greys
-   out, it just settles into the new section. */
+/* Content switching is an atomic swap on every platform: the old view
+   stays fully opaque while the target decodes/parses off-screen, then
+   replaces it in one frame. No opacity/transform spring over a
+   chapter-sized subtree (that repaint was the ghosting + frame
+   drop), no old+new double layer. On mobile the drawer closes only
+   after the swap has painted, so its slide never competes with
+   decode/render for the main thread; if decoding is slow it closes
+   anyway after 180ms so the loading state is visible. Rapid clicks:
+   last one wins via navToken. */
 function transitionNav(prepare, opts){
-  opts = opts || {};
   var seq = ++navToken;
   document.documentElement.classList.add("nav-busy");
-  var finishBusy = function(){
-    if (seq === navToken)
-      document.documentElement.classList.remove("nav-busy");
-  };
-  if (reduced || opts.instant || !view.childNodes.length || mobileMQ.matches){
-    /* Mobile: atomic swap. The old content stays fully opaque until the
-       new content is ready, then replaces it in one frame — no faded
-       double layer, no opacity repaint over ~1000 formula SVGs, and the
-       drawer closes in parallel instead of gating the switch. */
-    closeDrawer();
-    viewPhase = "idle";
-    view.style.transform = ""; view.style.opacity = ""; view.style.willChange = "";
-    var p0 = null;
-    try { p0 = prepare(seq); } catch (e) {}
-    return Promise.resolve(p0).then(function(){
-      if (seq === navToken) revealView(0);
-      setTimeout(finishBusy, 60);
+  viewPhase = "idle";
+  view.style.transform = ""; view.style.opacity = ""; view.style.willChange = "";
+  var p;
+  try { p = Promise.resolve(prepare(seq)); }
+  catch (e) { p = Promise.resolve(); }
+  if (mobileMQ.matches && drawerOpen){
+    var closed = false;
+    var doClose = function(){
+      if (closed || seq !== navToken) return;
+      closed = true; closeDrawer();
+    };
+    var slowT = setTimeout(doClose, 180);
+    p.then(function(){
+      requestAnimationFrame(function(){ clearTimeout(slowT); doClose(); });
     });
   }
-  viewPhase = "leaving";
-  view.style.willChange = "transform,opacity";
-  var lensDelay = Math.min(opts.lensDelay || 0, 105);
-  var leaveMs = lowPower ? 50 : (opts.same ? 65 : 80);
-  viewSpring.k = 700; viewSpring.d = 52;
-  viewSpring.set("y", opts.same ? 4 : 6);
-  viewSpring.set("o", opts.same ? 0.65 : 0.45);
-  return sleep(leaveMs + Math.round(lensDelay * 0.45)).then(function(){
-    if (seq !== navToken) return;
-    closeDrawer();
-    viewPhase = "hidden";
-    var prepared = false;
-    var slow = setTimeout(function(){
-      if (seq === navToken && !prepared) ensureViewVisible();
-    }, 520);
-    var prep;
-    try { prep = Promise.resolve(prepare(seq)); }
-    catch (e) { prep = Promise.resolve(); }
-    prep = prep.then(function(){ prepared = true; clearTimeout(slow); },
-                     function(){ prepared = true; clearTimeout(slow); });
-    return Promise.all([prep, waitDrawerClosed()]).then(function(){
-      if (seq !== navToken) return;
-      revealView(viewSpring.ch.o.v); /* no opacity step at the swap */
-      setTimeout(finishBusy, lowPower ? 120 : 180);
-    });
+  return p.then(function(){
+    if (seq === navToken){
+      document.documentElement.classList.remove("nav-busy");
+      if (state.type === "chapter") setupSpy();
+    }
   });
 }
 function setCrumb(text){ crumbText.textContent = text; }
@@ -1700,7 +1673,7 @@ function bindHome(){
   if (start && !start.dataset.bound){
     start.dataset.bound = "1";
     start.addEventListener("click", function(){ goChapter(0, null, true); });
-    start.addEventListener("pointerdown", function(){ prefetchChapter(0, true); });
+    start.addEventListener("pointerdown", function(){ prefetchChapter(0, true, true); });
   }
   if (toc && !toc.dataset.bound){
     toc.dataset.bound = "1";
@@ -1715,7 +1688,7 @@ function bindHome(){
     var i = +card.dataset.ch;
     card.addEventListener("click", function(){ goChapter(i, null, true); });
     card.addEventListener("pointerenter", function(){ prefetchChapter(i, true); });
-    card.addEventListener("pointerdown", function(){ prefetchChapter(i, true); });
+    card.addEventListener("pointerdown", function(){ prefetchChapter(i, true, true); });
   });
 }
 function renderHome(){
@@ -1759,7 +1732,7 @@ function renderHome(){
     '<section class="panel glass" id="contentsPanel"><h2>全书目录</h2>' +
       '<p class="desc">共 7 章、46 节（含教材补充/选学 6 处）；另附公式速查、易错清单与方法总览。</p>' +
       '<div class="ch-grid">' + cards + '</div></section>' +
-    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-glass</span></p>';
+    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.27-toc</span></p>';
   pager.innerHTML = "";
   bindHome();
 }
@@ -1781,16 +1754,17 @@ function renderPager(idx){
       if (b.dataset.go !== "home") prefetchChapter(+b.dataset.go, true);
     });
     b.addEventListener("pointerdown", function(){
-      if (b.dataset.go !== "home") prefetchChapter(+b.dataset.go, true);
+      if (b.dataset.go !== "home") prefetchChapter(+b.dataset.go, true, true);
     });
   });
 }
 
 /* scrollspy — observes headings incrementally as chapter chunks append */
-var spy = null;
+var spy = null, spySeen = null;
 function setupSpy(force){
   if (!spy || force){
     if (spy) spy.disconnect();
+    spySeen = new WeakSet();
     spy = new IntersectionObserver(function(entries){
       if (viewPhase !== "idle") return;
       entries.forEach(function(en){
@@ -1806,14 +1780,16 @@ function setupSpy(force){
       });
     }, { rootMargin: "-18% 0px -72% 0px" });
   }
-  $$(".section > h2[id]", view).forEach(function(h){ spy.observe(h); });
+  $$(".section > h2[id]", view).forEach(function(h){
+    if (!spySeen.has(h)){ spySeen.add(h); spy.observe(h); }
+  });
 }
 
 /* Land without forcing the whole chapter into exact layout: off-screen
    sections stay content-visibility-skipped, and one correction frame
    absorbs any shift as the target section renders. */
 function landOnSection(el, token){
-  var y = el.getBoundingClientRect().top + window.scrollY - 98 - viewSpring.ch.y.v;
+  var y = el.getBoundingClientRect().top + window.scrollY - 98;
   window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
   /* Boxes above the target may still be rendering their real heights for a
      few frames (content-visibility); pin the heading until it is stable.
@@ -1822,12 +1798,12 @@ function landOnSection(el, token){
   (function correct(){
     if (token && token !== navToken) return;
     if (Math.abs(window.scrollY - lastY) > 2) return;
-    var dy = el.getBoundingClientRect().top - 98 - viewSpring.ch.y.v;
+    var dy = el.getBoundingClientRect().top - 98;
     if (Math.abs(dy) > 3){
       window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: "instant" });
       lastY = window.scrollY; stable = 0;
     } else stable++;
-    if (performance.now() - t0 < (mobileMQ.matches ? 380 : 650) && stable < 8)
+    if (performance.now() - t0 < (mobileMQ.matches ? 220 : 650) && stable < 3)
       requestAnimationFrame(correct);
     else updateProgress(true);
   })();
@@ -1847,7 +1823,6 @@ function scrollToSection(idx, secId, push, opts){
   transitionNav(function(seq){
     landOnSection(el, seq);
     scheduleTocSync(false, 40);
-    updateProgress(true);
   }, opts);
   return true;
 }
@@ -1937,7 +1912,7 @@ function renderChapter(idx, secId, token){
       window.scrollTo({ top: 0, behavior: "instant" });
       clearActiveSec();
     }
-    (function rest(){
+    var restFn = function rest(){
       if (token !== navToken) return;
       if (i >= nodes.length){ setupSpy(); updateProgress(true); return; }
       appendUpTo(Math.min(nodes.length, i + 1));
@@ -1947,11 +1922,14 @@ function renderChapter(idx, secId, token){
       if (mobileMQ.matches) setTimeout(rest, 16);
       else if (window.requestIdleCallback) requestIdleCallback(rest, { timeout: 160 });
       else setTimeout(rest, 16);
-    })();
+    };
+    /* don't append sections while the drawer is still sliding away:
+       layout slices during the close animation drop its frames */
+    if (mobileMQ.matches && drawerOpen) setTimeout(restFn, 300);
+    else restFn();
     /* idle-prefetch (decode only) the next chapter */
     var idle = window.requestIdleCallback || function(f){ setTimeout(f, 900); };
     idle(function(){ prefetchChapter(idx + 1); });
-    updateProgress(true);
   }).catch(function(){
     clearTimeout(slow);
     if (token !== navToken) return;
@@ -2038,7 +2016,8 @@ if (mobileMQ.matches){ lensSpring.k = 560; lensSpring.d = 42; }
 var drag = null, suppressClick = false;
 tabbar.addEventListener("pointerdown", function(e){
   drag = { startX: e.clientX, moved: false, idx: tabEls.indexOf(e.target.closest(".tab")) };
-  if (drag.idx >= 2) prefetchChapter(drag.idx + 5, true); /* 公式/易错/方法 */
+  if (drag.idx === 1) warmDrawer();
+  if (drag.idx >= 2) prefetchChapter(drag.idx + 5, true, true); /* 公式/易错/方法 */
   tabbar.setPointerCapture(e.pointerId);
 });
 tabbar.addEventListener("pointermove", function(e){
@@ -2095,7 +2074,6 @@ addEventListener("resize", function(){
       drawerWidth = sidebar.offsetWidth || drawerWidth;
       if (!drawerOpen){
         drawerSpring.jump("x", -(drawerWidth + 24));
-        drawerSpring.jump("s", 0.978);
       }
     }
   });
