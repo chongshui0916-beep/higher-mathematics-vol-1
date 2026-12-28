@@ -352,6 +352,12 @@ main .hero{border-radius:30px;overflow:hidden;
   box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow)}
 #view blockquote p{margin:0}
 .section{content-visibility:auto;contain-intrinsic-size:auto 900px;margin-bottom:14px}
+.section .box{content-visibility:auto;contain-intrinsic-size:auto 320px}
+html.nav-busy .glass,html.nav-busy .topbar,html.nav-busy #tabbar,
+html.nav-busy #sidebar,html.nav-busy #toast{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.nav-busy .section .box:nth-of-type(n+6){
+  content-visibility:hidden;contain-intrinsic-size:auto 320px}
 .section>h2{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:38px 0 18px;
   font-family:var(--serif);color:var(--navy);scroll-margin-top:96px}
 .section>h2 .sec-no{font-size:13px;letter-spacing:.22em;color:var(--gold);font-family:var(--sans);font-weight:700}
@@ -827,8 +833,9 @@ main .hero{
     box-shadow:inset 0 1px 0 rgba(255,255,255,.52),inset 0 -1px 0 rgba(0,0,0,.38),
       inset 0 -14px 20px -14px rgba(217,168,78,.42),
       0 10px 24px -10px rgba(90,160,230,.48)}
-  /* no content-visibility tile ghosting on mobile chapter swaps */
-  .section{content-visibility:visible}
+  /* quiz13: sections keep content-visibility on mobile too — with
+     atomic swaps + chunked first paint it no longer ghosts, and a
+     fully-read chapter no longer costs seconds to fade/remove */
   main .hero{padding:26px 20px 22px}
   .hero-card{padding:18px}
   .hero-watermark span:nth-child(1){font-size:168px;top:-22px}
@@ -3047,32 +3054,67 @@ body.board-lock{overflow:hidden}
       其他页面切换保持瞬切，reduced-motion 直接显示。
    ================================================================ */
 .q-board.expanded::before{opacity:1}
-#view.quiz-flow-out{opacity:0;transform:translateY(-8px);
+/* ================================================================
+   v2026.12.28-quiz13 — 全站统一平滑衔接（quiz12 视觉规格不变，
+   只修过渡计时/清理：背景动画过渡期暂停、章节并行预解码、
+   换入不等重任务、清理 animationend+rAF+硬超时三通道）：所有主要视图切换
+   （首页/练习/7章/附录A-C/公式/易错/方法，底栏/顶栏/目录/
+   章内入口/浏览器后退）统一走 transitionNav：旧视图 110ms
+   淡出（只动 opacity/transform）→ 原子换入新视图（旧 DOM
+   已移除，新旧绝不同屏叠影）→ 标题/卡片依次淡入+上浮 14px
+   stagger，总时长 ≤500ms。reduced-motion 直接切换；同章内
+   节切换不重播。练习内切题/筛选/组卷/洗牌题目卡轻流入。
+   ================================================================ */
+#view.view-flow-out,#pager.view-flow-out{opacity:0;transform:translateY(-8px);
   pointer-events:none;
-  transition:opacity .14s ease,transform .14s ease}
-@keyframes quizFlowIn{from{opacity:0;transform:translateY(14px)}
+  transition:opacity .11s ease,transform .11s ease}
+@keyframes viewFlowIn{from{opacity:0;transform:translateY(14px)}
   to{opacity:1;transform:translateY(0)}}
-@keyframes quizFlowPanel{from{opacity:0}to{opacity:1}}
-#view.quiz-flow-in .quiz-head{animation:quizFlowPanel .3s ease backwards}
-#view.quiz-flow-in .quiz-head h2,
-#view.quiz-flow-in .quiz-head .desc,
-#view.quiz-flow-in .quiz-head .q-stats,
-#view.quiz-flow-in .quiz-head .q-bar{
-  animation:quizFlowIn .34s cubic-bezier(.22,.61,.36,1) backwards}
-#view.quiz-flow-in #qFilters,
-#view.quiz-flow-in .quiz-head .q-actions-row{
-  animation:quizFlowIn .34s cubic-bezier(.22,.61,.36,1) 55ms backwards}
-#view.quiz-flow-in #qCardHost,
-#view.quiz-flow-in .q-loading-panel{
-  animation:quizFlowIn .34s cubic-bezier(.22,.61,.36,1) 110ms backwards}
+@keyframes viewFlowPanel{from{opacity:0}to{opacity:1}}
+#view.view-flow-in>*:nth-child(-n+5){
+  animation:viewFlowIn .28s cubic-bezier(.22,.61,.36,1) backwards}
+#view.view-flow-in>*:nth-child(2){animation-delay:35ms}
+#view.view-flow-in>*:nth-child(3){animation-delay:70ms}
+#view.view-flow-in>*:nth-child(4){animation-delay:95ms}
+#view.view-flow-in>*:nth-child(5){animation-delay:110ms}
+#pager.view-flow-in>*{
+  animation:viewFlowIn .28s cubic-bezier(.22,.61,.36,1) 110ms backwards}
+/* quiz13: the (huge) first section fades only — transform-animating
+   its layer starved swap/cleanup timers; title/quote still rise */
+#view.view-flow-in>.section{
+  animation:viewFlowPanel .28s ease 70ms backwards}
+/* 首页 hero / 练习头：面板只淡、文字依次流入 */
+#view.view-flow-in .hero,#view.view-flow-in .quiz-head{
+  animation:viewFlowPanel .26s ease backwards}
+#view.view-flow-in .hero-top,#view.view-flow-in .hero h1,
+#view.view-flow-in .quiz-head h2,#view.view-flow-in .quiz-head .desc,
+#view.view-flow-in .quiz-head .q-stats,#view.view-flow-in .quiz-head .q-bar{
+  animation:viewFlowIn .28s cubic-bezier(.22,.61,.36,1) backwards}
+#view.view-flow-in .hero-card,#view.view-flow-in #qFilters,
+#view.view-flow-in .quiz-head .q-actions-row{
+  animation:viewFlowIn .28s cubic-bezier(.22,.61,.36,1) 55ms backwards}
+#view.view-flow-in #qCardHost{
+  animation:viewFlowIn .28s cubic-bezier(.22,.61,.36,1) 95ms backwards}
+/* 练习内换题：题目卡轻流入（作答重渲染不播）；判分反馈淡入 */
+#qCardHost.q-card-in>*{
+  animation:viewFlowIn .24s cubic-bezier(.22,.61,.36,1) backwards}
+#qCardHost.q-card-in>*:nth-child(2){animation-delay:40ms}
+.q-feedback{animation:viewFlowIn .26s cubic-bezier(.22,.61,.36,1) backwards}
 @media (prefers-reduced-motion:reduce){
-  #view.quiz-flow-out{transition:none}
-  #view.quiz-flow-in .quiz-head,#view.quiz-flow-in .quiz-head h2,
-  #view.quiz-flow-in .quiz-head .desc,#view.quiz-flow-in .quiz-head .q-stats,
-  #view.quiz-flow-in .quiz-head .q-bar,#view.quiz-flow-in #qFilters,
-  #view.quiz-flow-in .quiz-head .q-actions-row,
-  #view.quiz-flow-in #qCardHost,#view.quiz-flow-in .q-loading-panel{
+  #view.view-flow-out,#pager.view-flow-out{transition:none}
+  #view.view-flow-in>*,#pager.view-flow-in>*,
+  #view.view-flow-in .hero,#view.view-flow-in .quiz-head,
+  #view.view-flow-in .hero-top,#view.view-flow-in .hero h1,
+  #view.view-flow-in .hero-card,#view.view-flow-in .quiz-head h2,
+  #view.view-flow-in .quiz-head .desc,#view.view-flow-in .quiz-head .q-stats,
+  #view.view-flow-in .quiz-head .q-bar,#view.view-flow-in #qFilters,
+  #view.view-flow-in .quiz-head .q-actions-row,
+  #view.view-flow-in #qCardHost,#qCardHost.q-card-in>*,.q-feedback{
     animation:none}
+}
+@media print{
+  #view.view-flow-out,#pager.view-flow-out{opacity:1!important;transform:none!important}
+  #view.view-flow-in>*,#pager.view-flow-in>*{animation:none!important}
 }
 
 /* ================================================================
@@ -3126,7 +3168,7 @@ body.board-lock{overflow:hidden}
 </aside>
 <div id="scrim"></div>
 
-<main><div class="wrap"><div id="view"><section class="hero" data-static-home><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书地图</button></div></div><p class="fine"><span>依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</span><span class="fx-tier">动画 60fps · 2x</span></p><div class="hero-scroll" aria-hidden="true">⌄</div></section><section class="panel glass spec quiz-entry"><div class="qe-ico" aria-hidden="true">∫</div><div class="qe-main"><h2>做题练习 · 刮开看答案</h2><p>7 章共 588 题：每章 84 题，选择、填空、解答各 196 题。其中真题 120 题（2020–2025 年考研数学二、山东/广东专升本、江苏专转本，标注年份与考试）、真题改编 66 题（源自 2020 年后真题）、自编 402 题，逐题验算。每次进入重新洗牌、同一轮不重复出题，也可随机组卷 20 题；每题配答题板草稿画板（红蓝黑三色笔），答案藏在银灰涂层下、刮开才看得到，做错自动进错题本。</p></div><div class="qe-actions"><button class="q-btn pressable" data-quiz="all">开始练习</button><button class="q-btn ghost pressable" data-quiz="paper">随机组卷 20 题</button><button class="q-btn ghost pressable" data-quiz="random">随机一题</button></div></section><section class="panel glass spec" id="contentsPanel"><h2>全书地图 · 目录</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。共 7 章、46 节（含教材补充/选学 6 处），另附录 A–C。点章名展开全部节，点节直达。</p><div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div><div class="map-list"><div class="map-item open" data-ch="0"><button class="map-row map-head pressable" data-ch="0" aria-expanded="true"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><span class="map-cap">第1章 · 10 节</span><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="0" data-sec="sec-1"><span class="ms-no">第一节</span><span class="ms-name">函数</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-2"><span class="ms-no">第二节</span><span class="ms-name">数列的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-3"><span class="ms-no">第三节</span><span class="ms-name">函数的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-4"><span class="ms-no">第四节</span><span class="ms-name">无穷小与无穷大</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-5"><span class="ms-no">第五节</span><span class="ms-name">极限的运算法则</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-6"><span class="ms-no">第六节</span><span class="ms-name">极限存在准则及两个重要极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-7"><span class="ms-no">第七节</span><span class="ms-name">无穷小的比较</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-8"><span class="ms-no">第八节</span><span class="ms-name">函数的连续性与间断点</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-9"><span class="ms-no">第九节</span><span class="ms-name">连续函数的运算与初等函数的连续性</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-10"><span class="ms-no">第十节</span><span class="ms-name">闭区间上连续函数的性质</span></button></div><button class="map-go pressable" data-ch="0">进入本章 →</button></div></div><div class="map-item" data-ch="1"><button class="map-row map-head pressable" data-ch="1" aria-expanded="false"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><span class="map-cap">第2章 · 5 节</span><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="1" data-sec="sec-11"><span class="ms-no">第一节</span><span class="ms-name">导数的基本概念</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-12"><span class="ms-no">第二节</span><span class="ms-name">函数的求导法则</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-13"><span class="ms-no">第三节</span><span class="ms-name">高阶导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-14"><span class="ms-no">第四节</span><span class="ms-name">隐函数及由参数方程确定的函数的导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-15"><span class="ms-no">第五节</span><span class="ms-name">函数的微分</span></button></div><button class="map-go pressable" data-ch="1">进入本章 →</button></div></div><div class="map-item" data-ch="2"><button class="map-row map-head pressable" data-ch="2" aria-expanded="false"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><span class="map-cap">第3章 · 8 节</span><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="2" data-sec="sec-16"><span class="ms-no">第一节</span><span class="ms-name">微分中值定理</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-17"><span class="ms-no">第二节</span><span class="ms-name">洛必达法则</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-18"><span class="ms-no">第三节</span><span class="ms-name">泰勒公式</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-19"><span class="ms-no">第四节</span><span class="ms-name">函数的单调性与曲线的凹凸性</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-20"><span class="ms-no">第五节</span><span class="ms-name">函数的极值和最值</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-21"><span class="ms-no">第六节</span><span class="ms-name">函数图形的描绘</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-22"><span class="ms-no">第七节</span><span class="ms-name">曲率</span></button><button class="map-sec pressable sup" data-ch="2" data-sec="sec-23"><span class="ms-no">第八节</span><span class="ms-name">方程的近似解（教材补充）</span></button></div><button class="map-go pressable" data-ch="2">进入本章 →</button></div></div><div class="map-item" data-ch="3"><button class="map-row map-head pressable" data-ch="3" aria-expanded="false"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><span class="map-cap">第4章 · 5 节</span><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="3" data-sec="sec-24"><span class="ms-no">第一节</span><span class="ms-name">不定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-25"><span class="ms-no">第二节</span><span class="ms-name">换元积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-26"><span class="ms-no">第三节</span><span class="ms-name">分部积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-27"><span class="ms-no">第四节</span><span class="ms-name">有理函数的积分</span></button><button class="map-sec pressable sup" data-ch="3" data-sec="sec-28"><span class="ms-no">第五节</span><span class="ms-name">积分表的使用（教材补充）</span></button></div><button class="map-go pressable" data-ch="3">进入本章 →</button></div></div><div class="map-item" data-ch="4"><button class="map-row map-head pressable" data-ch="4" aria-expanded="false"><span class="map-num">05</span><span class="map-main"><b>定积分</b><span class="map-cap">第5章 · 5 节</span><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="4" data-sec="sec-29"><span class="ms-no">第一节</span><span class="ms-name">定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-30"><span class="ms-no">第二节</span><span class="ms-name">微积分基本公式</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-31"><span class="ms-no">第三节</span><span class="ms-name">定积分的换元积分法和分部积分法</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-32"><span class="ms-no">第四节</span><span class="ms-name">反常积分</span></button><button class="map-sec pressable sup" data-ch="4" data-sec="sec-33"><span class="ms-no">第五节</span><span class="ms-name">反常积分的审敛法 Γ函数（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="4">进入本章 →</button></div></div><div class="map-item" data-ch="5"><button class="map-row map-head pressable" data-ch="5" aria-expanded="false"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><span class="map-cap">第6章 · 3 节</span><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable sup" data-ch="5" data-sec="sec-34"><span class="ms-name">定积分的元素法（教材 §6.1 前置）</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-35"><span class="ms-no">第一节</span><span class="ms-name">定积分在几何学上的应用</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-36"><span class="ms-no">第二节</span><span class="ms-name">定积分在物理学上的应用</span></button></div><button class="map-go pressable" data-ch="5">进入本章 →</button></div></div><div class="map-item" data-ch="6"><button class="map-row map-head pressable" data-ch="6" aria-expanded="false"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><span class="map-cap">第7章 · 10 节</span><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="6" data-sec="sec-37"><span class="ms-no">第一节</span><span class="ms-name">微分方程的基本概念</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-38"><span class="ms-no">第二节</span><span class="ms-name">可分离变量的微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-39"><span class="ms-no">第三节</span><span class="ms-name">齐次微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-40"><span class="ms-no">第四节</span><span class="ms-name">一阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-41"><span class="ms-no">第五节</span><span class="ms-name">可降阶的高阶微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-42"><span class="ms-no">第六节</span><span class="ms-name">高阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-43"><span class="ms-no">第七节</span><span class="ms-name">常系数齐次线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-44"><span class="ms-no">第八节</span><span class="ms-name">常系数非齐次线性微分方程</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-45"><span class="ms-no">第九节</span><span class="ms-name">欧拉方程（教材补充·选学）</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-46"><span class="ms-no">第十节</span><span class="ms-name">常系数线性微分方程组解法举例（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="6">进入本章 →</button></div></div><div class="map-appx" aria-hidden="true">附录</div><div class="map-item appx" data-ch="7"><button class="map-row map-head pressable" data-ch="7" aria-expanded="false"><span class="map-num appx"><i>附</i>A</span><span class="map-main"><b>常用公式速查</b><span class="map-cap">附录 A · 5 节</span><small>极限、导数、积分、应用与微分方程公式，考前一页扫完。</small></span><span class="pri pri-often">速查</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="7" data-sec="sec-47"><span class="ms-no">第一节</span><span class="ms-name">极限、连续与渐近线</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-48"><span class="ms-no">第二节</span><span class="ms-name">导数、中值定理与泰勒公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-49"><span class="ms-no">第三节</span><span class="ms-name">积分</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-50"><span class="ms-no">第四节</span><span class="ms-name">定积分应用与物理公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-51"><span class="ms-no">第五节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="7">进入附录 →</button></div></div><div class="map-item appx" data-ch="8"><button class="map-row map-head pressable" data-ch="8" aria-expanded="false"><span class="map-num appx"><i>附</i>B</span><span class="map-main"><b>高频易错点清单</b><span class="map-cap">附录 B · 7 节</span><small>按章列最常丢分点，做完题逐条对照。</small></span><span class="pri pri-often">对照</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="8" data-sec="sec-52"><span class="ms-no">第一节</span><span class="ms-name">函数与极限</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-53"><span class="ms-no">第二节</span><span class="ms-name">导数与微分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-54"><span class="ms-no">第三节</span><span class="ms-name">微分中值定理与导数的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-55"><span class="ms-no">第四节</span><span class="ms-name">不定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-56"><span class="ms-no">第五节</span><span class="ms-name">定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-57"><span class="ms-no">第六节</span><span class="ms-name">定积分的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-58"><span class="ms-no">第七节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="8">进入附录 →</button></div></div><div class="map-item appx" data-ch="9"><button class="map-row map-head pressable" data-ch="9" aria-expanded="false"><span class="map-num appx"><i>附</i>C</span><span class="map-main"><b>解题方法总览</b><span class="map-cap">附录 C · 4 节</span><small>通用六步、看到什么想什么、证明策略与检查清单。</small></span><span class="pri pri-often">方法</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="9" data-sec="sec-59"><span class="ms-no">第一节</span><span class="ms-name">通用六步</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-60"><span class="ms-no">第二节</span><span class="ms-name">看到什么想什么</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-61"><span class="ms-no">第三节</span><span class="ms-name">证明题策略</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-62"><span class="ms-no">第四节</span><span class="ms-name">最后检查清单</span></button></div><button class="map-go pressable" data-ch="9">进入附录 →</button></div></div></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.28-quiz11</span></p></div><div id="pager"></div></div></main>
+<main><div class="wrap"><div id="view"><section class="hero" data-static-home><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书地图</button></div></div><p class="fine"><span>依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</span><span class="fx-tier">动画 60fps · 2x</span></p><div class="hero-scroll" aria-hidden="true">⌄</div></section><section class="panel glass spec quiz-entry"><div class="qe-ico" aria-hidden="true">∫</div><div class="qe-main"><h2>做题练习 · 刮开看答案</h2><p>7 章共 588 题：每章 84 题，选择、填空、解答各 196 题。其中真题 120 题（2020–2025 年考研数学二、山东/广东专升本、江苏专转本，标注年份与考试）、真题改编 66 题（源自 2020 年后真题）、自编 402 题，逐题验算。每次进入重新洗牌、同一轮不重复出题，也可随机组卷 20 题；每题配答题板草稿画板（红蓝黑三色笔），答案藏在银灰涂层下、刮开才看得到，做错自动进错题本。</p></div><div class="qe-actions"><button class="q-btn pressable" data-quiz="all">开始练习</button><button class="q-btn ghost pressable" data-quiz="paper">随机组卷 20 题</button><button class="q-btn ghost pressable" data-quiz="random">随机一题</button></div></section><section class="panel glass spec" id="contentsPanel"><h2>全书地图 · 目录</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。共 7 章、46 节（含教材补充/选学 6 处），另附录 A–C。点章名展开全部节，点节直达。</p><div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div><div class="map-list"><div class="map-item open" data-ch="0"><button class="map-row map-head pressable" data-ch="0" aria-expanded="true"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><span class="map-cap">第1章 · 10 节</span><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="0" data-sec="sec-1"><span class="ms-no">第一节</span><span class="ms-name">函数</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-2"><span class="ms-no">第二节</span><span class="ms-name">数列的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-3"><span class="ms-no">第三节</span><span class="ms-name">函数的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-4"><span class="ms-no">第四节</span><span class="ms-name">无穷小与无穷大</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-5"><span class="ms-no">第五节</span><span class="ms-name">极限的运算法则</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-6"><span class="ms-no">第六节</span><span class="ms-name">极限存在准则及两个重要极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-7"><span class="ms-no">第七节</span><span class="ms-name">无穷小的比较</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-8"><span class="ms-no">第八节</span><span class="ms-name">函数的连续性与间断点</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-9"><span class="ms-no">第九节</span><span class="ms-name">连续函数的运算与初等函数的连续性</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-10"><span class="ms-no">第十节</span><span class="ms-name">闭区间上连续函数的性质</span></button></div><button class="map-go pressable" data-ch="0">进入本章 →</button></div></div><div class="map-item" data-ch="1"><button class="map-row map-head pressable" data-ch="1" aria-expanded="false"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><span class="map-cap">第2章 · 5 节</span><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="1" data-sec="sec-11"><span class="ms-no">第一节</span><span class="ms-name">导数的基本概念</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-12"><span class="ms-no">第二节</span><span class="ms-name">函数的求导法则</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-13"><span class="ms-no">第三节</span><span class="ms-name">高阶导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-14"><span class="ms-no">第四节</span><span class="ms-name">隐函数及由参数方程确定的函数的导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-15"><span class="ms-no">第五节</span><span class="ms-name">函数的微分</span></button></div><button class="map-go pressable" data-ch="1">进入本章 →</button></div></div><div class="map-item" data-ch="2"><button class="map-row map-head pressable" data-ch="2" aria-expanded="false"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><span class="map-cap">第3章 · 8 节</span><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="2" data-sec="sec-16"><span class="ms-no">第一节</span><span class="ms-name">微分中值定理</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-17"><span class="ms-no">第二节</span><span class="ms-name">洛必达法则</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-18"><span class="ms-no">第三节</span><span class="ms-name">泰勒公式</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-19"><span class="ms-no">第四节</span><span class="ms-name">函数的单调性与曲线的凹凸性</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-20"><span class="ms-no">第五节</span><span class="ms-name">函数的极值和最值</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-21"><span class="ms-no">第六节</span><span class="ms-name">函数图形的描绘</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-22"><span class="ms-no">第七节</span><span class="ms-name">曲率</span></button><button class="map-sec pressable sup" data-ch="2" data-sec="sec-23"><span class="ms-no">第八节</span><span class="ms-name">方程的近似解（教材补充）</span></button></div><button class="map-go pressable" data-ch="2">进入本章 →</button></div></div><div class="map-item" data-ch="3"><button class="map-row map-head pressable" data-ch="3" aria-expanded="false"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><span class="map-cap">第4章 · 5 节</span><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="3" data-sec="sec-24"><span class="ms-no">第一节</span><span class="ms-name">不定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-25"><span class="ms-no">第二节</span><span class="ms-name">换元积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-26"><span class="ms-no">第三节</span><span class="ms-name">分部积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-27"><span class="ms-no">第四节</span><span class="ms-name">有理函数的积分</span></button><button class="map-sec pressable sup" data-ch="3" data-sec="sec-28"><span class="ms-no">第五节</span><span class="ms-name">积分表的使用（教材补充）</span></button></div><button class="map-go pressable" data-ch="3">进入本章 →</button></div></div><div class="map-item" data-ch="4"><button class="map-row map-head pressable" data-ch="4" aria-expanded="false"><span class="map-num">05</span><span class="map-main"><b>定积分</b><span class="map-cap">第5章 · 5 节</span><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="4" data-sec="sec-29"><span class="ms-no">第一节</span><span class="ms-name">定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-30"><span class="ms-no">第二节</span><span class="ms-name">微积分基本公式</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-31"><span class="ms-no">第三节</span><span class="ms-name">定积分的换元积分法和分部积分法</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-32"><span class="ms-no">第四节</span><span class="ms-name">反常积分</span></button><button class="map-sec pressable sup" data-ch="4" data-sec="sec-33"><span class="ms-no">第五节</span><span class="ms-name">反常积分的审敛法 Γ函数（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="4">进入本章 →</button></div></div><div class="map-item" data-ch="5"><button class="map-row map-head pressable" data-ch="5" aria-expanded="false"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><span class="map-cap">第6章 · 3 节</span><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable sup" data-ch="5" data-sec="sec-34"><span class="ms-name">定积分的元素法（教材 §6.1 前置）</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-35"><span class="ms-no">第一节</span><span class="ms-name">定积分在几何学上的应用</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-36"><span class="ms-no">第二节</span><span class="ms-name">定积分在物理学上的应用</span></button></div><button class="map-go pressable" data-ch="5">进入本章 →</button></div></div><div class="map-item" data-ch="6"><button class="map-row map-head pressable" data-ch="6" aria-expanded="false"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><span class="map-cap">第7章 · 10 节</span><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="6" data-sec="sec-37"><span class="ms-no">第一节</span><span class="ms-name">微分方程的基本概念</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-38"><span class="ms-no">第二节</span><span class="ms-name">可分离变量的微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-39"><span class="ms-no">第三节</span><span class="ms-name">齐次微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-40"><span class="ms-no">第四节</span><span class="ms-name">一阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-41"><span class="ms-no">第五节</span><span class="ms-name">可降阶的高阶微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-42"><span class="ms-no">第六节</span><span class="ms-name">高阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-43"><span class="ms-no">第七节</span><span class="ms-name">常系数齐次线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-44"><span class="ms-no">第八节</span><span class="ms-name">常系数非齐次线性微分方程</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-45"><span class="ms-no">第九节</span><span class="ms-name">欧拉方程（教材补充·选学）</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-46"><span class="ms-no">第十节</span><span class="ms-name">常系数线性微分方程组解法举例（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="6">进入本章 →</button></div></div><div class="map-appx" aria-hidden="true">附录</div><div class="map-item appx" data-ch="7"><button class="map-row map-head pressable" data-ch="7" aria-expanded="false"><span class="map-num appx"><i>附</i>A</span><span class="map-main"><b>常用公式速查</b><span class="map-cap">附录 A · 5 节</span><small>极限、导数、积分、应用与微分方程公式，考前一页扫完。</small></span><span class="pri pri-often">速查</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="7" data-sec="sec-47"><span class="ms-no">第一节</span><span class="ms-name">极限、连续与渐近线</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-48"><span class="ms-no">第二节</span><span class="ms-name">导数、中值定理与泰勒公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-49"><span class="ms-no">第三节</span><span class="ms-name">积分</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-50"><span class="ms-no">第四节</span><span class="ms-name">定积分应用与物理公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-51"><span class="ms-no">第五节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="7">进入附录 →</button></div></div><div class="map-item appx" data-ch="8"><button class="map-row map-head pressable" data-ch="8" aria-expanded="false"><span class="map-num appx"><i>附</i>B</span><span class="map-main"><b>高频易错点清单</b><span class="map-cap">附录 B · 7 节</span><small>按章列最常丢分点，做完题逐条对照。</small></span><span class="pri pri-often">对照</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="8" data-sec="sec-52"><span class="ms-no">第一节</span><span class="ms-name">函数与极限</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-53"><span class="ms-no">第二节</span><span class="ms-name">导数与微分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-54"><span class="ms-no">第三节</span><span class="ms-name">微分中值定理与导数的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-55"><span class="ms-no">第四节</span><span class="ms-name">不定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-56"><span class="ms-no">第五节</span><span class="ms-name">定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-57"><span class="ms-no">第六节</span><span class="ms-name">定积分的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-58"><span class="ms-no">第七节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="8">进入附录 →</button></div></div><div class="map-item appx" data-ch="9"><button class="map-row map-head pressable" data-ch="9" aria-expanded="false"><span class="map-num appx"><i>附</i>C</span><span class="map-main"><b>解题方法总览</b><span class="map-cap">附录 C · 4 节</span><small>通用六步、看到什么想什么、证明策略与检查清单。</small></span><span class="pri pri-often">方法</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="9" data-sec="sec-59"><span class="ms-no">第一节</span><span class="ms-name">通用六步</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-60"><span class="ms-no">第二节</span><span class="ms-name">看到什么想什么</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-61"><span class="ms-no">第三节</span><span class="ms-name">证明题策略</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-62"><span class="ms-no">第四节</span><span class="ms-name">最后检查清单</span></button></div><button class="map-go pressable" data-ch="9">进入附录 →</button></div></div></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.28-quiz13</span></p></div><div id="pager"></div></div></main>
 
 <nav id="tabbar" class="glass" aria-label="快捷导航">
   <div id="tabLens"></div>
@@ -3436,7 +3478,8 @@ function ensureGlyphs(){
   return glyphsReady;
 }
 /* Parsed chapter nodes cached from hover/focus intent, so the click frame
-   never pays DOMParser for ~1000 formula SVGs. Capped at two chapters. */
+   never pays DOMParser for ~1000 formula SVGs. All ten chapters may
+   be cached across the parsed/rendered caches (quiz13), never duplicated. */
 var parsedChapters = new Map(), parsingChapters = new Set();
 var SIGNALS = {"sec-1": "先列定义域再化简；判奇偶先查定义域是否关于原点对称；复合函数查内层值域是否落入外层定义域。", "sec-2": "证极限用 ε-N 定义或夹逼；判收敛先看有界与单调；两个子列极限不同即可判发散，只算一个子列不能判收敛。", "sec-3": "先分清趋向（x→x₀、x→±∞、单侧）；x→∞ 必须同时看两端；含 sin(1/x)、e^(1/x) 先查左右极限。", "sec-4": "判无穷小/无穷大看极限是否为 0/∞，与函数值大小无关；无界不等于无穷大（如 x·sin x）。", "sec-5": "先代入判型：有定值直接写，0/0、∞/∞ 先变形；拆和、拆积前确认各部分极限都存在。", "sec-6": "含 sin□/□ 凑重要极限；含 (1+□)^(1/□) 凑 e；递推数列用单调有界，根式套根式用夹逼。", "sec-7": "等价替换只在乘除中放心用；加减出现抵消（如 tan x−sin x）改用泰勒展开到下一阶。", "sec-8": "分段点三查：左极限、右极限、函数值；分类先看左右极限是否存在，再看是否相等。", "sec-9": "初等函数在定义区间内直接代入求极限；复合求极限先求内层，再确认外层在该点连续。", "sec-10": "闭区间连续才有最值、介值、零点结论；证方程有根先找异号端点，再用零点定理。", "sec-11": "分段点、绝对值点用左右导数定义；可导必连续，连续不保证可导；切线题先分清切点与外部点。", "sec-12": "复合求导由外向内逐层乘；幂指函数先取对数；反函数求导先互换 x、y 再取倒数。", "sec-13": "高阶导数先找规律（周期、阶乘、莱布尼茨公式），不要逐阶硬求到 n 阶。", "sec-14": "隐函数见 y 就乘 y′，再解出 y′；参数方程二阶导：对 t 求导后还要再除以 x′(t)。", "sec-15": "求微分先求导再乘 dx；近似计算选好算的 x₀；相对误差取绝对值 |f′/f|·|Δx|。", "sec-16": "证存在 ξ 先验三条件（闭区间连续、开区间可导、端点关系）；辅助函数由结论倒推构造。", "sec-17": "只对 0/0、∞/∞ 用；每次求导后重新判型；导数之比不存在不能推出原极限不存在。", "sec-18": "分母是 xⁿ，分子展开到 xⁿ；加减抵消、求高阶无穷小优先泰勒，不要反复洛必达。", "sec-19": "f′ 定增减、f″ 定凹凸，先画符号表；定义域断开的区间分开写，不能用并集合并单调性。", "sec-20": "极值候选=驻点+不可导点；闭区间最值再加端点；f″(x₀)=0 时二阶判别失效，回到符号表。", "sec-21": "作图顺序：定义域→奇偶周期→交点→f′→f″→渐近线；分母为零先区分可去间断与铅直渐近线。", "sec-22": "曲率公式分清 y=f(x) 型与参数型；曲率半径 ρ=1/K，K=0 时 ρ 为无穷大。", "sec-23": "二分法先找异号区间；牛顿法初值选在根附近且导数不接近 0，否则可能发散。", "sec-24": "先想「像哪个导数」；结果必须带 +C；∫(1/x)dx=ln|x|+C，绝对值不能漏。", "sec-25": "被积式含复合函数且伴随内层导数→凑微分；含根式 √(a²−x²) 等→三角代换，记得回代。", "sec-26": "乘积型积分用分部：对数、反三角优先取 u；指数乘三角循环出现时移项解方程。", "sec-27": "有理函数先做多项式除法化为真分式，再部分分式拆分；分母因式分解要彻底。", "sec-28": "查积分表前先化简到标准形；查完求导验算，符号与系数最容易错。", "sec-29": "看到 (1/n)Σf(i/n) 想定积分定义；比较大小先比被积函数，且必须同一区间、a<b。", "sec-30": "变上限积分求导先看上限是否为复合函数，要乘上限的导数；积分方程两边求导后回代验初值。", "sec-31": "定积分换元必须换上下限；对称区间先判奇偶；周期函数积分可平移到任意一个周期。", "sec-32": "先找瑕点与无穷端并拆段，每段单独取极限；主值存在不等于反常积分收敛。", "sec-33": "非负用比较/极限比较，变号先看绝对收敛；p 积分：无穷远 p>1 收敛，瑕点 p<1 收敛。", "sec-34": "元素法四步：选变量、取小区间、写 dU、定上下限；近似误差必须是 o(Δx) 才成立。", "sec-35": "面积上减下、右减左；绕轴旋转分清薄片法与柱壳法；弧长元素是 √(1+y′²)dx 不是 dy。", "sec-36": "功、水压力、引力先设坐标系再写元素；水压力看深度，抽水看提升距离，功的正负看方向。", "sec-37": "先判阶数与线性；通解常数个数=阶数且相互独立；含常数的解不一定是通解。", "sec-38": "可分离先分离变量，分离时除掉的因子对应常数解要单独检查，不要丢解。", "sec-39": "齐次方程令 u=y/x；形如 (ax+by+c) 的先平移坐标消去常数项再化齐次。", "sec-40": "一阶线性先化标准形 y′+P(x)y=Q(x) 再套公式；伯努利方程令 z=y^(1−n) 化线性。", "sec-41": "缺 y 型令 p=y′(x)；缺 x 型令 p=y′(y)，且 y″=p·dp/dy，少乘 p 是最高频错误。", "sec-42": "齐次通解=C₁y₁+C₂y₂（y₁,y₂ 线性无关）；非齐次通解=齐次通解+一个特解。", "sec-43": "特征方程求根后按三类写通解：不等实根、重根乘 x、共轭复根写 e^(αx)(cos,sin)。", "sec-44": "特解形式看右端类型与特征根重数 k，乘 x^k；含 cos 或 sin 时试探解两项都要设。", "sec-45": "欧拉方程令 x=e^t（x>0）化常系数；x<0 时令 x=−e^t，不要直接套。", "sec-46": "方程组先消元化为高阶方程或用特征方程；解出一个未知函数后回代求另一个。"};
 var TEXT_FIXES = [["单调函数一定存在反函数", "严格单调函数一定存在反函数（弱单调如常值函数不保证）"], ["经有限次四则运算和复合构成，并在其定义区间内连续", "经有限次四则运算和复合构成；它在定义区间内连续（连续是结论，不是定义的一部分）"], ["左右极限都存在且相等：若函数值不等于该极限或无定义，为可去间断点；若不等，为跳跃间断点", "左右极限都存在时：相等且函数值缺失或不等于该极限，为可去间断点；左右极限不等，为跳跃间断点"], ["左右极限都不存在且振荡是第二类", "左右极限至少一个不存在（趋于无穷或振荡）就是第二类"], ["即使函数值无穷或不存在", "哪怕函数在该点无定义"], ["比较性质</strong>：若", "比较性质</strong>（以下设下限小于上限）：若"], ["绝对值不等式", "绝对值不等式（准确写法是 |∫f|≤∫|f|）"], ["估值定理：", "估值定理（m、M 为下、上界，连续时取最小、最大值）："], ["对称性</strong>：在对称区间上，奇函数", "对称性</strong>：函数可积时，在对称区间上奇函数"], ["定理条件</strong>：在", "定理条件</strong>：先确认分子、分母同趋于 0 或同趋于无穷；在"], ["结果为正（面积、体积、弧长、功）", "面积、体积、弧长为正（功可正可负，看力的方向）"], ["面积、体积、弧长、功、压力应为正（或有明确符号意义）", "面积、体积、弧长、压力大小为正；功的正负由方向决定"], ["第一判别法</strong>：在驻点或导数不存在的点两侧，若", "第一判别法</strong>：设函数在该点连续，且在驻点或导数不存在的点两侧，若"]];
@@ -3468,23 +3511,90 @@ function parseChapterNodes(html){
   decorateSections(doc);
   return Array.prototype.slice.call(doc.body.childNodes);
 }
+/* quiz13: chapters build in section chunks. Only the head + first
+   section (or up to a deep-link target) parse before the swap; the
+   remaining sections stay as HTML strings and parse one per slice
+   after the transition, so a cold chapter never pays a whole-chapter
+   DOMParser block inside the 500ms window and the caches hold small
+   first-chunk DOMs plus strings instead of ten full chapter DOMs. */
+function splitChapterHTML(html){
+  var parts = html.split(/(?=<section class="section">)/);
+  return { head: parts[0], sections: parts.slice(1) };
+}
+function builtHasId(nodes, id){
+  for (var i = 0; i < nodes.length; i++)
+    if (nodes[i].querySelector && nodes[i].querySelector("#" + id)) return true;
+  return false;
+}
+function yieldSlice(){
+  return new Promise(function(r){ setTimeout(r, 0); });
+}
+function expandBuilt(built, secId){
+  /* parse tail chunks (yielding between) until the target section
+     plus one following chunk are in nodes, or the tail runs out */
+  var extra = false;
+  function step(){
+    if (!built.tail.length) return built;
+    if (secId && builtHasId(built.nodes, secId)){
+      if (extra) return built;
+      extra = true;
+    }
+    built.nodes = built.nodes.concat(parseChapterNodes(built.tail.shift()));
+    return yieldSlice().then(step);
+  }
+  return Promise.resolve().then(step);
+}
+function buildChapterBuilt(html, secId){
+  var parts = splitChapterHTML(html);
+  var built = { nodes: parseChapterNodes(parts.head), tail: parts.sections };
+  if (!secId){
+    if (built.tail.length)
+      built.nodes = built.nodes.concat(parseChapterNodes(built.tail.shift()));
+    return Promise.resolve(built);
+  }
+  return expandBuilt(built, secId);
+}
+function trimParsedChapters(keepIdx){
+  while (parsedChapters.size > META.length){
+    var dropped = false;
+    for (var k of parsedChapters.keys()){
+      if (k !== keepIdx){ parsedChapters.delete(k); dropped = true; break; }
+    }
+    if (!dropped) break;
+  }
+}
 function prefetchChapter(i, parse, urgent){
   if (!META[i]) return;
   ensureGlyphs().catch(function(){});
   var p = embeddedText(META[i].file).catch(function(){ return null; });
-  if (!parse || parsedChapters.has(i) || parsingChapters.has(i)) return;
+  if (!parse || parsedChapters.has(i) || parsingChapters.has(i) ||
+      renderedChapters.has(i) || viewChapterIdx === i) return;
   parsingChapters.add(i);
+  var tries = 0;
   var run = function(){
     p.then(function(html){
-      if (html){
-        if (parsedChapters.size >= (mobileMQ.matches ? 3 : META.length))
-          parsedChapters.delete(parsedChapters.keys().next().value);
-        parsedChapters.set(i, parseChapterNodes(html));
+      /* quiz13: a parse slice must never land inside (or just after)
+         a view transition; defer to idle slices until quiet */
+      if (html && !urgent && tries < 60 && navQuietFor() < 150){
+        tries++;
+        if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 400 });
+        else setTimeout(run, 80);
+        return;
       }
+      if (!html || parsedChapters.has(i) || renderedChapters.has(i) ||
+          viewChapterIdx === i) return null;
+      return buildChapterBuilt(html).then(function(built){
+        if (!parsedChapters.has(i) && !renderedChapters.has(i) &&
+            viewChapterIdx !== i){
+          parsedChapters.set(i, built);
+          trimParsedChapters(i);
+          embedCache.delete(META[i].file);
+        }
+      });
     }).catch(function(){}).then(function(){ parsingChapters.delete(i); });
   };
-  /* pointerdown intent is urgent: parse as soon as the decode lands so
-     the click frame never pays DOMParser; hover intent stays idle */
+  /* pointerdown intent is urgent: build the first chunk as soon as
+     the decode lands so the click frame never pays DOMParser */
   if (urgent) run();
   else if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 });
   else setTimeout(run, 150);
@@ -4030,41 +4140,192 @@ if (mobileMQ.matches){
 var view = $("#view"), pager = $("#pager"), crumbText = $("#crumbText");
 var state = { type: "home", idx: -1, sec: null };
 var navToken = 0, viewPhase = "idle";
-/* Content switching is an atomic swap on every platform: the old view
-   stays fully opaque while the target decodes/parses off-screen, then
-   replaces it in one frame. No opacity/transform spring over a
-   chapter-sized subtree (that repaint was the ghosting + frame
-   drop), no old+new double layer. On mobile the drawer closes only
-   after the swap has painted, so its slide never competes with
-   decode/render for the main thread; if decoding is slow it closes
-   anyway after 180ms so the loading state is visible. Rapid clicks:
-   last one wins via navToken. */
+/* v2026.12.28-quiz13 — unified view flow, timing/cleanup fix.
+   Visual spec is quiz12's (110ms fade-out, stagger fade+14px rise);
+   what changed is only when work runs and how classes are cleaned:
+   - the background canvas pauses for the whole transition window
+     (nav-busy gates fxShouldRun), so it cannot starve timers/rAF;
+   - opts.prebuild(seq) starts at click time, in parallel with the
+     fade-out (chapter decode/parse, home build, quiz bank), and the
+     swap happens at fade end without waiting past 200ms for heavy
+     work: a placeholder flows in instead and the late result swaps
+     in via opts.onLate without re-adding flow classes; a superseded
+     result goes to opts.onDrop so it can be cached, not re-parsed;
+   - cleanup is triple-channel and idempotent: animationend of a
+     late stagger child, an rAF deadline, and a hard timeout at
+     click+390ms — whichever fires first removes every flow class
+     and nav-busy and resumes the background. Seq-guarded, so rapid
+     clicks hand ownership to the newest navigation only.
+   Same-chapter section moves (opts.same), boot (opts.noFlow) and
+   reduced-motion swap instantly through the same prebuild path. */
+var navFlowTimer = 0, navHardTimer = 0, navFlowOutUntil = 0;
+var lastNavEndAt = -1e9, fxResumeTimer = 0, liveTrimmed = null;
+function trimLiveChapter(){
+  /* quiz13: a fully-read chapter (or the home map panel) is a huge
+     DOM; detaching everything past the first screen before the fade
+     keeps fade/swap/removal cheap. min-height preserves scroll
+     geometry while it fades; the stash folds trimmed nodes back. */
+  if (liveTrimmed) return;
+  var keep = viewChapterIdx >= 0 ? 3
+    : (view.querySelector("[data-static-home]") ? 2 : 0);
+  if (!keep) return;
+  var kids = Array.prototype.slice.call(view.childNodes);
+  if (kids.length <= keep) return;
+  liveTrimmed = { idx: viewChapterIdx, nodes: kids.slice(keep) };
+  view.style.minHeight = view.offsetHeight + "px";
+  liveTrimmed.nodes.forEach(function(n){ view.removeChild(n); });
+}
+function restoreLiveTrimmed(){
+  if (!liveTrimmed) return;
+  var frag = document.createDocumentFragment();
+  liveTrimmed.nodes.forEach(function(n){ frag.appendChild(n); });
+  view.appendChild(frag);
+  liveTrimmed = null;
+  view.style.minHeight = "";
+}
+function navQuietFor(){
+  return document.documentElement.classList.contains("nav-busy")
+    ? 0 : performance.now() - lastNavEndAt;
+}
+function navClearFlow(){
+  view.classList.remove("view-flow-out", "view-flow-in");
+  pager.classList.remove("view-flow-out", "view-flow-in");
+}
 function transitionNav(prepare, opts){
-  var seq = ++navToken;
-  document.documentElement.classList.add("nav-busy");
+  opts = opts || {};
+  var seq = ++navToken, t0 = performance.now();
+  var root = document.documentElement;
+  root.classList.add("nav-busy");
   viewPhase = "idle";
-  view.style.transform = ""; view.style.opacity = ""; view.style.willChange = "";
-  view.classList.remove("quiz-flow-out", "quiz-flow-in");
-  var p;
-  try { p = Promise.resolve(prepare(seq)); }
-  catch (e) { p = Promise.resolve(); }
+  clearTimeout(navFlowTimer); clearTimeout(navHardTimer);
+  if (typeof fxSync === "function") fxSync(); /* pause background canvas */
+  var instant = !!(reduced || opts.same || opts.noFlow);
+  if (!opts.same) trimLiveChapter();
+  var cleaned = false, swapped = false, placeholderSwapped = false;
+  var swapAt = 0, resolveDone = null, resolveSwap = null;
+  var done = new Promise(function(r){ resolveDone = r; });
+  var swapP = new Promise(function(r){ resolveSwap = r; });
+  function onAnimEnd(e){
+    if (e.animationName !== "viewFlowIn" &&
+        e.animationName !== "viewFlowPanel") return;
+    if (swapAt && performance.now() - swapAt >= 300) cleanup();
+  }
+  function cleanup(){
+    if (cleaned || seq !== navToken) return;
+    cleaned = true;
+    clearTimeout(navFlowTimer); clearTimeout(navHardTimer);
+    view.removeEventListener("animationend", onAnimEnd);
+    pager.removeEventListener("animationend", onAnimEnd);
+    navClearFlow();
+    root.classList.remove("nav-busy");
+    lastNavEndAt = performance.now();
+    /* resume the background after a quiet beat: a full-viewport
+       canvas draw must not contend with the next switch */
+    clearTimeout(fxResumeTimer);
+    fxResumeTimer = setTimeout(function(){
+      if (typeof fxSync === "function") fxSync();
+    }, 250);
+    if (state.type === "chapter") setupSpy();
+    resolveDone();
+  }
+  /* hard deadline: even if animationend/rAF are starved, no flow
+     class or nav-busy survives past click+390ms */
+  navHardTimer = setTimeout(cleanup, 390);
+  (function rafDeadline(){
+    if (cleaned || seq !== navToken) return;
+    if (performance.now() - t0 >= 390) cleanup();
+    else requestAnimationFrame(rafDeadline);
+  })();
+  if (!instant){
+    view.addEventListener("animationend", onAnimEnd);
+    pager.addEventListener("animationend", onAnimEnd);
+  }
+  /* mobile drawer closes once the swap has painted, never competing
+     with decode/render; 180ms cap if the swap is somehow delayed */
   if (mobileMQ.matches && drawerOpen){
-    var closed = false;
+    var drawerClosed = false;
     var doClose = function(){
-      if (closed || seq !== navToken) return;
-      closed = true; closeDrawer();
+      if (drawerClosed || seq !== navToken) return;
+      drawerClosed = true; closeDrawer();
     };
     var slowT = setTimeout(doClose, 180);
-    p.then(function(){
+    swapP.then(function(){
       requestAnimationFrame(function(){ clearTimeout(slowT); doClose(); });
     });
   }
-  return p.then(function(){
-    if (seq === navToken){
-      document.documentElement.classList.remove("nav-busy");
-      if (state.type === "chapter") setupSpy();
+  /* prebuild in parallel with the fade; starts next frame so the
+     fade paints first, and is skipped if already superseded */
+  var preP = null, preSettled = false, preFailed = false, preValue = null;
+  function maybeLate(){
+    if (!placeholderSwapped) return;
+    if (seq !== navToken){
+      if (opts.onDrop && !preFailed && preValue) opts.onDrop(preValue);
+      return;
     }
-  });
+    if (opts.onLate){
+      try { opts.onLate(preFailed ? null : preValue, seq); }
+      catch (e) { if (window.console) console.error("nav onLate", e); }
+    }
+    if (cleaned) navClearFlow();
+  }
+  if (opts.prebuild){
+    preP = new Promise(function(resolve, reject){
+      requestAnimationFrame(function(){
+        if (seq !== navToken){ resolve(null); return; }
+        try { Promise.resolve(opts.prebuild(seq)).then(resolve, reject); }
+        catch (e) { reject(e); }
+      });
+    });
+    preP.then(function(v){
+      preSettled = true; preValue = v; trySwap(); maybeLate();
+    }, function(){
+      preSettled = true; preFailed = true; trySwap(); maybeLate();
+    });
+    /* never wait past 200ms for heavy work: placeholder swaps in */
+    setTimeout(function(){ capDone = true; trySwap(); }, 200);
+  }
+  var fadeDone = instant, capDone = false;
+  function trySwap(){
+    if (swapped || seq !== navToken || !fadeDone) return;
+    if (preP && !preSettled && !capDone) return;
+    swapped = true;
+    placeholderSwapped = !!(preP && !preSettled);
+    swapAt = performance.now();
+    try {
+      prepare(seq, preSettled && !preFailed ? preValue : null,
+              placeholderSwapped);
+    } catch (e) { if (window.console) console.error("nav prepare", e); }
+    if (instant){
+      cleanup();
+    } else {
+      navClearFlow();
+      void view.offsetWidth; /* restart stagger on reused nodes */
+      view.classList.add("view-flow-in");
+      pager.classList.add("view-flow-in");
+    }
+    resolveSwap();
+  }
+  if (instant){
+    navClearFlow();
+    view.style.transform = ""; view.style.opacity = "";
+    view.style.willChange = "";
+    trySwap();
+  } else {
+    var now = performance.now(), wait;
+    if (view.classList.contains("view-flow-out")){
+      wait = Math.max(0, Math.min(110, navFlowOutUntil - now));
+    } else {
+      view.classList.add("view-flow-out");
+      pager.classList.add("view-flow-out");
+      navFlowOutUntil = now + 110;
+      wait = 110;
+    }
+    if (crumbText.animate)
+      crumbText.animate([{ opacity: .25 }, { opacity: 1 }],
+        { duration: 320, easing: "ease" });
+    navFlowTimer = setTimeout(function(){ fadeDone = true; trySwap(); }, wait);
+  }
+  return done;
 }
 function setCrumb(text){ crumbText.textContent = text; }
 
@@ -4101,6 +4362,16 @@ function armRise(){
      " #view > .section, #view > .foot, #pager .pager-btn")
     .forEach(function(el){
       if (el.dataset.rise) return;
+      /* quiz12: blocks covered by the view-flow stagger must not
+         also arm rise, or the entrance would replay after it */
+      if (view.classList.contains("view-flow-out") ||
+          view.classList.contains("view-flow-in")){
+        var vi = el.parentNode === view
+          ? Array.prototype.indexOf.call(view.children, el) : -1;
+        if ((vi >= 0 && vi < 5) || el.parentNode === pager){
+          el.dataset.rise = "done"; return;
+        }
+      }
       /* long chapters: only the first-screen blocks stagger in,
          the rest appear instantly (v2026.12.27-solid) */
       if (riseLeft <= 0){ el.dataset.rise = "done"; return; }
@@ -4134,9 +4405,36 @@ function esc(s){ return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 function setMapOpen(item, open){
   $$(".map-item", view).forEach(function(it){
     var on = !!open && it === item;
-    it.classList.toggle("open", on);
+    var was = it.classList.contains("open");
     var head = $(".map-head", it);
     if (head) head.setAttribute("aria-expanded", on ? "true" : "false");
+    var secs = $(".map-secs", it);
+    if (!secs || reduced || !secs.animate ||
+        (on === was && !it._mapClosing)){
+      it.classList.toggle("open", on);
+      return;
+    }
+    if (secs._anim){ secs._anim.cancel(); secs._anim = null; }
+    secs.style.overflow = "hidden";
+    var a;
+    if (on){
+      it.classList.add("open"); it._mapClosing = false;
+      a = secs.animate([{ height: "0px" },
+                        { height: secs.scrollHeight + "px" }],
+                       { duration: 240, easing: "cubic-bezier(.22,.61,.36,1)" });
+    } else {
+      it._mapClosing = true;
+      a = secs.animate(
+        [{ height: secs.getBoundingClientRect().height + "px", opacity: 1 },
+         { height: "0px", opacity: 0 }],
+        { duration: 220, easing: "ease" });
+    }
+    secs._anim = a;
+    a.onfinish = function(){
+      if (secs._anim !== a) return;
+      secs._anim = null; secs.style.overflow = "";
+      if (!on){ it._mapClosing = false; it.classList.remove("open"); }
+    };
   });
 }
 function bindHome(){
@@ -4239,11 +4537,20 @@ function mapPanel(){
     '<div class="map-list">' + items + '</div>' +
     '<div class="map-note">' + MAP_NOTE + '</div></section>';
 }
-function renderHome(){
-  stashCurrentChapter();
-  riseLeft = 8;
-  view.innerHTML =
-    '<section class="hero" data-static-home>' +
+var homeStash = null;
+function stashHome(){
+  if (homeStash) return;
+  if ($("#view [data-static-home]")){
+    homeStash = Array.prototype.slice.call(view.childNodes);
+    if (liveTrimmed && liveTrimmed.idx < 0){
+      homeStash = homeStash.concat(liveTrimmed.nodes);
+      liveTrimmed = null;
+      view.style.minHeight = "";
+    }
+  }
+}
+function homeHTML(){
+  return '<section class="hero" data-static-home>' +
       '<div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span>' +
       '<span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div>' +
       '<h1>高等数学<span class="gold">上册解题技巧大全</span></h1>' +
@@ -4269,7 +4576,29 @@ function renderHome(){
       }).join("") + '</div>' +
       '<div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div>' +
     '</section>' +
-    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.28-quiz11</span></p>';
+    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.28-quiz13</span></p>';
+}
+function buildHomeNodes(){
+  var div = document.createElement("div");
+  div.innerHTML = homeHTML();
+  return Array.prototype.slice.call(div.childNodes);
+}
+function renderHome(builtNodes){
+  stashCurrentChapter();
+  riseLeft = 8;
+  /* quiz13: home nodes are stashed on leave and restored atomically
+     (listeners intact), so returning home never rebuilds the map
+     panel inside the transition window */
+  var nodes = homeStash || builtNodes;
+  homeStash = null;
+  if (nodes){
+    var frag = document.createDocumentFragment();
+    nodes.forEach(function(n){ frag.appendChild(n); });
+    if (view.replaceChildren) view.replaceChildren(frag);
+    else { view.innerHTML = ""; view.appendChild(frag); }
+  } else {
+    view.innerHTML = homeHTML();
+  }
   pager.innerHTML = "";
   bindHome();
   armRise();
@@ -4424,7 +4753,7 @@ function scrollToSection(idx, secId, push, opts){
    found no element and paid a full re-decode/re-parse/replace of the
    whole chapter. Now the un-appended tail is kept as pendingAppend and
    flushed in one fragment on demand (zero re-parse), and a chapter
-   being left is stashed detached (cap 3) so returning is an atomic
+   being left is stashed detached (cap 10, quiz13) so returning is an atomic
    node swap with no DOMParser at all. */
 var pendingAppend = null;   /* {idx, nodes, i, token} tail not yet in DOM */
 var renderedChapters = new Map(); /* idx -> detached node array */
@@ -4432,35 +4761,55 @@ var viewChapterIdx = -1;
 function flushPendingAppend(){
   if (!pendingAppend) return;
   var p = pendingAppend; pendingAppend = null;
-  if (p.i < p.nodes.length){
+  if (p.tail.length){
     var frag = document.createDocumentFragment();
-    while (p.i < p.nodes.length) frag.appendChild(p.nodes[p.i++]);
+    while (p.tail.length)
+      parseChapterNodes(p.tail.shift()).forEach(function(n){
+        frag.appendChild(n);
+      });
     view.appendChild(frag);
   }
   setupSpy();
 }
 function stashCurrentChapter(){
-  if (viewChapterIdx < 0) return;
+  if (viewChapterIdx < 0) return; /* home trim is stashHome's to fold */
   var nodes = Array.prototype.slice.call(view.childNodes);
+  if (liveTrimmed && liveTrimmed.idx === viewChapterIdx)
+    nodes = nodes.concat(liveTrimmed.nodes);
+  liveTrimmed = null;
+  view.style.minHeight = "";
+  var tail = [];
   if (pendingAppend && pendingAppend.idx === viewChapterIdx){
-    nodes = nodes.concat(pendingAppend.nodes.slice(pendingAppend.i));
+    tail = pendingAppend.tail;
     pendingAppend = null;
   }
   if (nodes.length){
     renderedChapters.delete(viewChapterIdx);
-    renderedChapters.set(viewChapterIdx, nodes);
-    while (renderedChapters.size > 3)
+    renderedChapters.set(viewChapterIdx, { nodes: nodes, tail: tail });
+    /* full rendered DOMs are the heavy cache: cap at four */
+    var cap = 4;
+    while (renderedChapters.size > cap)
       renderedChapters.delete(renderedChapters.keys().next().value);
   }
   viewChapterIdx = -1;
 }
 function goHome(push, opts){
+  /* already home: glide to top instead of re-rendering the page */
+  if (state.type === "home" && $("#view [data-static-home]")){
+    setTab(0);
+    if (push) setHash("#/");
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    return;
+  }
   state = { type: "home", idx: -1, sec: null };
   clearActiveSec(); setCrumb("\u9ad8\u7b49\u6570\u5b66 \u00b7 \u4e0a\u518c");
   setTab(0);
   if (push) setHash("#/");
-  transitionNav(function(){
-    renderHome();
+  opts = opts || {};
+  /* build detached during the fade unless stashed nodes exist */
+  opts.prebuild = function(){ return homeStash ? null : buildHomeNodes(); };
+  transitionNav(function(seq, built){
+    renderHome(built);
     window.scrollTo({ top: 0, behavior: "instant" });
     updateProgress(true);
   }, opts);
@@ -4468,8 +4817,13 @@ function goHome(push, opts){
 function goChapter(idx, secId, push, opts){
   var ch = META[idx]; if (!ch) return;
   prefetchChapter(idx);
-  /* already reading this chapter: just move, do not re-render 1000+ formulas */
-  if (state.type === "chapter" && state.idx === idx && $(".chapter-title", view)){
+  /* already reading this chapter: just move, do not re-render 1000+ formulas.
+     viewChapterIdx must match too: state is set synchronously at nav
+     start, so a duplicate route event mid-transition would otherwise
+     take this branch and cancel the pending swap (quiz13) */
+  if (state.type === "chapter" && state.idx === idx &&
+      viewChapterIdx === idx && $(".chapter-title", view)){
+    restoreLiveTrimmed();
     if (secId && !document.getElementById(secId)) flushPendingAppend();
     if (secId && document.getElementById(secId)){ scrollToSection(idx, secId, push, opts); return; }
     if (!secId){
@@ -4494,118 +4848,129 @@ function goChapter(idx, secId, push, opts){
     setActiveSecBtn(secBtns[secId]);
     moveTocLens(secBtns[secId]);
   }
-  transitionNav(function(seq){ return renderChapter(idx, secId, seq); }, opts);
+  opts = opts || {};
+  /* quiz13: decode+parse runs parallel with the fade-out; the swap
+     itself is one atomic replaceChildren and never waits on it */
+  opts.prebuild = function(){ return chapterNodesReady(idx, secId); };
+  opts.onLate = function(built){
+    if (state.type === "chapter" && state.idx === idx)
+      swapChapter(idx, secId, navToken, built, false);
+    else cacheChapterNodes(idx, built);
+  };
+  opts.onDrop = function(built){ cacheChapterNodes(idx, built); };
+  transitionNav(function(seq, built, placeholder){
+    swapChapter(idx, secId, seq, built, placeholder);
+  }, opts);
 }
-function renderChapter(idx, secId, token){
+/* Resolve chapter nodes without touching the live view: rendered
+   stash first, then the pre-parsed cache, then decode+parse. */
+function chapterNodesReady(idx, secId){
+  var stash = renderedChapters.get(idx);
+  if (stash){
+    stash.from = "rendered";
+    return secId ? expandBuilt(stash, secId) : Promise.resolve(stash);
+  }
+  var parsed = parsedChapters.get(idx);
+  if (parsed){
+    parsed.from = "parsed";
+    return secId ? expandBuilt(parsed, secId) : Promise.resolve(parsed);
+  }
+  return Promise.all([ensureGlyphs(), embeddedText(META[idx].file)])
+    .then(function(res){ return buildChapterBuilt(res[1], secId); })
+    .then(function(built){ built.from = "fresh"; return built; });
+}
+function cacheChapterNodes(idx, built){
+  if (!built || !built.nodes || built.from !== "fresh") return;
+  if (viewChapterIdx === idx || renderedChapters.has(idx) ||
+      parsedChapters.has(idx)) return;
+  parsedChapters.set(idx, built);
+  trimParsedChapters(idx);
+}
+function swapChapter(idx, secId, token, built, placeholder){
   var ch = META[idx];
-  var slow = setTimeout(function(){
-    if (token === navToken){
-      stashCurrentChapter();
-      view.innerHTML = '<div class="loading"><div class="droplet"></div>\u6b63\u5728\u8f7d\u5165' + esc(ch.name) + "\u2026</div>";
-    }
-  }, 260);
-  var cachedNodes = renderedChapters.get(idx) || null;
-  var ready = cachedNodes
-    ? ensureGlyphs().then(function(){ return null; })
-    : Promise.all([ensureGlyphs(), embeddedText(ch.file)])
-        .then(function(res){ return res[1]; });
-  return ready.then(function(html){
-    clearTimeout(slow);
-    if (token !== navToken) return;
-    var nodes = cachedNodes;
-    if (nodes) renderedChapters.delete(idx);
-    else {
-      nodes = parsedChapters.get(idx);
-      if (nodes) parsedChapters.delete(idx);
-      else nodes = parseChapterNodes(html);
-    }
-    if (viewChapterIdx === idx){ pendingAppend = null; viewChapterIdx = -1; }
-    else stashCurrentChapter();
-    if (!cachedNodes) renderedChapters.delete(idx);
-    riseLeft = 8;
-    /* atomic swap below: old chapter stays fully painted until the new
-       first chunk is built detached, then one replaceChildren — no
-       empty/partial frame, no new-over-old double layer */
-    /* First paint = everything up to the target section (off-screen parts
-       stay content-visibility-skipped, so their formulas never lay out);
-       the remaining sections append one per idle slice after the switch. */
-    var targetAt = -1;
-    if (secId) nodes.forEach(function(n, i){
-      if (n.querySelector && n.querySelector("#" + secId)) targetAt = i;
-    });
-    var first = targetAt >= 0 ? Math.min(nodes.length, targetAt + 2)
-                              : Math.min(nodes.length, 4);
-    var i = 0;
-    function appendUpTo(end){
-      var frag = document.createDocumentFragment();
-      while (i < end) frag.appendChild(nodes[i++]);
-      view.appendChild(frag);
-    }
-    var firstFrag = document.createDocumentFragment();
-    while (i < first) firstFrag.appendChild(nodes[i++]);
-    pendingAppend = i < nodes.length
-      ? { idx: idx, nodes: nodes, i: i, token: token } : null;
-    viewChapterIdx = idx;
-    if (view.replaceChildren) view.replaceChildren(firstFrag);
-    else { view.innerHTML = ""; view.appendChild(firstFrag); }
-    if (pager.replaceChildren) pager.replaceChildren(); else pager.innerHTML = "";
-    var chLbl = $(".chapter-title .ch-label", view);
-    if (chLbl) chLbl.classList.toggle("appx", idx >= 7);
-    renderPager(idx); setupSpy(true); fxMountChapter();
-    if (secId && document.getElementById(secId)){
-      var btn = secBtns[secId];
-      if (btn){ setActiveSecBtn(btn); moveTocLens(btn); }
-      landOnSection(document.getElementById(secId), token);
-      scheduleTocSync(false, 40);
-    } else {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      clearActiveSec(idx);
-    }
-    if (secId){
-      /* deep-link landing must be pixel-stable: the first chunk does
-         not rise (its transform would fight the landing correction);
-         later sections and the pager still stagger in on scroll */
-      $$("#view > .chapter-title, #view > blockquote, #view > .section")
-        .forEach(function(el){ el.dataset.rise = "done"; });
-    }
-    armRise();
-    var restFn = function rest(){
-      if (token !== navToken) return;
-      if (!pendingAppend || pendingAppend.token !== token) return;
-      if (i >= nodes.length){
-        pendingAppend = null; setupSpy(); updateProgress(true); return;
-      }
-      appendUpTo(Math.min(nodes.length, i + 1));
-      if (pendingAppend && pendingAppend.token === token){
-        pendingAppend.i = i;
-        if (i >= nodes.length) pendingAppend = null;
-      }
-      setupSpy();
-      armRise();
-      /* mobile: steady 16ms slices — idle callbacks can starve in the
-         WeChat WebView and leave below-fold sections missing mid-scroll */
-      if (mobileMQ.matches) setTimeout(rest, 16);
-      else if (window.requestIdleCallback) requestIdleCallback(rest, { timeout: 160 });
-      else setTimeout(rest, 16);
-    };
-    /* don't append sections while the drawer is still sliding away:
-       layout slices during the close animation drop its frames */
-    if (mobileMQ.matches && drawerOpen) setTimeout(restFn, 300);
-    else restFn();
-    /* idle-prefetch (decode only) the next chapter */
-    var idle = window.requestIdleCallback || function(f){ setTimeout(f, 900); };
-    idle(function(){ prefetchChapter(idx + 1); });
-  }).catch(function(){
-    clearTimeout(slow);
-    if (token !== navToken) return;
+  if (!built || !built.nodes){
+    stashCurrentChapter(); stashHome();
     pendingAppend = null; viewChapterIdx = -1;
-    view.innerHTML = '<div class="panel glass" style="text-align:center;padding:56px 28px">' +
-      '<h2>\u8fd9\u4e00\u7ae0\u6ca1\u80fd\u8f7d\u5165</h2><p class="desc">\u8bf7\u91cd\u8bd5\u4e00\u6b21\uff1b\u82e5\u53cd\u590d\u51fa\u73b0\uff0c\u5237\u65b0\u9875\u9762\u540e\u518d\u6253\u5f00\u3002</p>' +
-      '<button class="cta pressable" id="retryBtn">\u91cd\u65b0\u8f7d\u5165</button></div>';
+    if (placeholder){
+      view.innerHTML = '<div class="loading"><div class="droplet"></div>' +
+        "\u6b63\u5728\u8f7d\u5165" + esc(ch.name) + "\u2026</div>";
+    } else {
+      view.innerHTML = '<div class="panel glass" style="text-align:center;padding:56px 28px">' +
+        '<h2>\u8fd9\u4e00\u7ae0\u6ca1\u80fd\u8f7d\u5165</h2><p class="desc">\u8bf7\u91cd\u8bd5\u4e00\u6b21\uff1b\u82e5\u53cd\u590d\u51fa\u73b0\uff0c\u5237\u65b0\u9875\u9762\u540e\u518d\u6253\u5f00\u3002</p>' +
+        '<button class="cta pressable" id="retryBtn">\u91cd\u65b0\u8f7d\u5165</button></div>';
+      $("#retryBtn").addEventListener("click", function(){ goChapter(idx, secId, false); });
+      toast("\u8f7d\u5165\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5");
+    }
     pager.innerHTML = "";
-    $("#retryBtn").addEventListener("click", function(){ goChapter(idx, secId, false); });
-    toast("\u8f7d\u5165\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5");
-  });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return;
+  }
+  if (built.from === "rendered") renderedChapters.delete(idx);
+  if (built.from === "parsed") parsedChapters.delete(idx);
+  if (viewChapterIdx === idx){
+    pendingAppend = null; viewChapterIdx = -1;
+    if (liveTrimmed && liveTrimmed.idx === idx){
+      liveTrimmed = null; view.style.minHeight = "";
+    }
+  }
+  else stashCurrentChapter();
+  stashHome();
+  riseLeft = 8;
+  /* First paint = head + first section (or up to the deep-link
+     target); remaining sections parse+append one per quiet slice
+     after the transition window (quiz13). */
+  var frag = document.createDocumentFragment();
+  built.nodes.forEach(function(n){ frag.appendChild(n); });
+  pendingAppend = built.tail.length
+    ? { idx: idx, tail: built.tail.slice(), token: token } : null;
+  viewChapterIdx = idx;
+  if (view.replaceChildren) view.replaceChildren(frag);
+  else { view.innerHTML = ""; view.appendChild(frag); }
+  if (pager.replaceChildren) pager.replaceChildren(); else pager.innerHTML = "";
+  var chLbl = $(".chapter-title .ch-label", view);
+  if (chLbl) chLbl.classList.toggle("appx", idx >= 7);
+  /* pager/spy/rise/fx-mount are below-fold or bookkeeping work:
+     defer past cleanup so the swap frame only pays replace+scroll */
+  $$("#view > .chapter-title, #view > blockquote, #view > .section")
+    .forEach(function(el){ el.dataset.rise = "done"; });
+  setTimeout(function(){
+    if (token !== navToken || viewChapterIdx !== idx) return;
+    renderPager(idx); setupSpy(true); armRise(); fxMountChapter();
+  }, 520);
+  if (secId && document.getElementById(secId)){
+    var btn = secBtns[secId];
+    if (btn){ setActiveSecBtn(btn); moveTocLens(btn); }
+    landOnSection(document.getElementById(secId), token);
+    scheduleTocSync(false, 40);
+  } else {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    clearActiveSec(idx);
+  }
+  /* first-chunk rise already marked done above; armRise runs deferred */
+  var restFn = function rest(){
+    if (token !== navToken) return;
+    if (!pendingAppend || pendingAppend.token !== token) return;
+    if (navQuietFor() < 650 || (mobileMQ.matches && drawerOpen)){
+      setTimeout(rest, 80); return;
+    }
+    if (!pendingAppend.tail.length){
+      pendingAppend = null; setupSpy(); updateProgress(true); return;
+    }
+    var chunkFrag = document.createDocumentFragment();
+    parseChapterNodes(pendingAppend.tail.shift()).forEach(function(n){
+      chunkFrag.appendChild(n);
+    });
+    view.appendChild(chunkFrag);
+    if (pendingAppend && !pendingAppend.tail.length) pendingAppend = null;
+    setupSpy();
+    armRise();
+    if (pendingAppend)
+      setTimeout(rest, mobileMQ.matches ? 90 : 50);
+    else updateProgress(true);
+  };
+  if (pendingAppend) setTimeout(restFn, 700);
+  var idle = window.requestIdleCallback || function(f){ setTimeout(f, 900); };
+  idle(function(){ prefetchChapter(idx + 1); });
 }
 /* ============ function-graph animation (single resident source) ============
    v2026.12.27-fullpage — the function graph lives on the fixed
@@ -4700,7 +5065,9 @@ function fxRegister(s){
   fxScenes.push(s);
   if (fxIO) fxIO.observe(s.el); else s.visible = true;
   fxGraceUntil = Math.max(fxGraceUntil, performance.now() + 1200);
-  if (fxSizeScene(s)) fxDrawScene(s, reduced ? 2.6 : fxTime);
+  if (document.documentElement.classList.contains("nav-busy")){
+    s.w = 0; s.dirty = true; /* size+draw on resume, not mid-transition */
+  } else if (fxSizeScene(s)) fxDrawScene(s, reduced ? 2.6 : fxTime);
   fxSync();
 }
 function fxSceneLive(s){
@@ -4711,6 +5078,9 @@ function fxSceneLive(s){
 }
 function fxShouldRun(){
   if (reduced || document.hidden) return false;
+  /* quiz13: background canvas pauses for the whole view-transition
+     window so it cannot starve inflow/cleanup timers */
+  if (document.documentElement.classList.contains("nav-busy")) return false;
   if (document.documentElement.classList.contains("drawer-lock")) return false;
   return fxScenes.some(fxSceneLive);
 }
@@ -4773,18 +5143,23 @@ new MutationObserver(function(){
   if (key === fxObsState) return;
   fxObsState = key;
   fxGraceUntil = performance.now() + 1200;
+  var navBusy = document.documentElement.classList.contains("nav-busy");
   fxScenes.forEach(function(s){
     s.dirty = true;
-    if (s.el.isConnected && fxSizeScene(s)) fxDrawScene(s, reduced ? 2.6 : fxTime);
+    if (!navBusy && s.el.isConnected && fxSizeScene(s))
+      fxDrawScene(s, reduced ? 2.6 : fxTime);
   });
   fxSync();
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
 var fxResizeQueued = false, fxResizeTimer = 0, fxLastWinW = window.innerWidth;
 function fxHandleResize(){
   fxGraceUntil = performance.now() + 1200;
+  var navBusy = document.documentElement.classList.contains("nav-busy");
   fxScenes.forEach(function(s){
     s.w = 0; /* force re-measure */
-    if (s.el.isConnected && fxSizeScene(s)) fxDrawScene(s, reduced ? 2.6 : fxTime);
+    s.dirty = true;
+    if (!navBusy && s.el.isConnected && fxSizeScene(s))
+      fxDrawScene(s, reduced ? 2.6 : fxTime);
   });
   fxSync();
 }
@@ -5210,15 +5585,22 @@ function setHash(h){
   try { history.pushState(null, "", h); } catch (e) { location.hash = h; }
   setTimeout(function(){ hashGuard = false; }, 0);
 }
-var booted = false;
+var booted = false, lastRoutedHash = null, lastRoutedAt = 0;
 function routeFromHash(){
+  /* hashchange and popstate both fire for one fragment navigation;
+     routing the same hash twice would restart (or, chapter->chapter,
+     cancel) the transition, so dedupe within a short window */
+  var h = location.hash, nowMs = performance.now();
+  if (h === lastRoutedHash && nowMs - lastRoutedAt < 200) return;
+  lastRoutedHash = h; lastRoutedAt = nowMs;
   var qm = location.hash.match(/^#\/quiz(?:\/ch([1-7]))?/);
   if (qm){ var wasBooted = booted; booted = true;
     goQuiz(qm[1] ? +qm[1] : null, false, wasBooted ? null : { noFlow: true }); return; }
   var m = location.hash.match(/^#\/(ch\d+)(?:\/(sec-\d+))?/);
   if (m){
     var idx = META.findIndex(function(c){ return c.file === m[1]; });
-    if (idx >= 0){ booted = true; goChapter(idx, m[2] || null, false); return; }
+    if (idx >= 0){ var wasBooted2 = booted; booted = true;
+      goChapter(idx, m[2] || null, false, wasBooted2 ? null : { noFlow: true }); return; }
   }
   if (!booted){
     booted = true;
@@ -5599,61 +5981,13 @@ function quizEntryHTML(){
     '<button class="q-btn ghost pressable" data-quiz="paper">随机组卷 20 题</button>' +
     '<button class="q-btn ghost pressable" data-quiz="random">随机一题</button></div></section>';
 }
-/* quiz10 首页→练习渐变流入：只在从首页点进练习时启用。
-   首页内容先 140ms 淡出（题库同时并行加载），再换入练习页
-   并以 .quiz-flow-in 做标题/筛选/题目卡 stagger 流入；
-   其他入口（章节页、直达链接、reduced-motion）保持瞬切。 */
-var quizFlowSeq = 0;
-function quizFlowOutStart(){
-  view.classList.remove("quiz-flow-in");
-  view.classList.add("quiz-flow-out");
-}
-function goQuiz(ch, push, opts){
-  opts = opts || {};
-  if (opts.fromHome === undefined)
-    opts.fromHome = !reduced && state.type === "home" && !opts.noFlow;
-  opts.flowSeq = ++quizFlowSeq;
-  if (!quizBankLoaded){
-    state = { type: "quiz", idx: -1, sec: null };
-    clearActiveSec(); setCrumb("练习"); setTab(-1);
-    if (push) setHash("#/quiz" + (typeof ch === "number" ? "/ch" + ch : ""));
-    var seq = opts.flowSeq;
-    var fadeDone = Promise.resolve();
-    if (opts.fromHome){
-      quizFlowOutStart();
-      fadeDone = new Promise(function(res){ setTimeout(res, 140); });
-      /* 题库慢于淡出时才露加载面板，同样渐变流入 */
-      fadeDone.then(function(){
-        if (seq !== quizFlowSeq || state.type !== "quiz" || quizBankLoaded)
-          return;
-        view.classList.remove("quiz-flow-out");
-        view.innerHTML = '<section class="panel glass spec q-loading-panel">' +
-          '<div class="q-empty">正在加载题库（588 题）…</div></section>';
-        pager.innerHTML = "";
-        view.classList.add("quiz-flow-in");
-      });
-    } else {
-      view.innerHTML = '<section class="panel glass spec"><div class="q-empty">' +
-        "正在加载题库（588 题）…</div></section>";
-      pager.innerHTML = "";
-    }
-    Promise.all([ensureQuizBank(), fadeDone]).then(function(){
-      if (seq === quizFlowSeq && state.type === "quiz"){
-        opts.flowOutDone = true;
-        goQuizReady(ch, false, opts);
-      }
-    }).catch(function(){
-      if (seq !== quizFlowSeq || state.type !== "quiz") return;
-      view.classList.remove("quiz-flow-out");
-      view.innerHTML = '<section class="panel glass spec"><div class="q-empty">' +
-        "题库加载失败，请刷新页面重试。</div></section>";
-      pager.innerHTML = "";
-    });
-    return;
-  }
-  goQuizReady(ch, push, opts);
-}
-function goQuizReady(ch, push, opts){
+/* quiz13: entering practice uses the same unified view flow as
+   every other switch; the bank decode is the prebuild, running
+   parallel with the fade-out. Cold bank past the 200ms cap: the
+   loading panel flows in and settles, then the quiz swaps in via
+   onLate without re-adding flow classes. The bank is also decoded
+   in the boot warm-up, so this is normally already loaded. */
+function quizSetupState(ch){
   if (!quizState)
     quizState = { ch: "all", type: "all", diff: "all", list: [], pos: 0, ans: {}, paper: false };
   if (ch === "random"){
@@ -5674,34 +6008,42 @@ function goQuizReady(ch, push, opts){
     /* 每次进入练习都重新洗牌抽题（组卷模式则重新组一卷） */
     quizBuildList();
   }
+}
+function goQuiz(ch, push, opts){
+  opts = opts || {};
   state = { type: "quiz", idx: -1, sec: null };
-  clearActiveSec();
-  setCrumb("练习");
-  setTab(-1);
-  if (push) setHash("#/quiz" + (typeof quizState.ch === "number" ? "/ch" + quizState.ch : ""));
-  var flowIn = !reduced && opts && opts.fromHome;
-  var seq = opts && opts.flowSeq;
-  var doRender = function(){
-    transitionNav(function(){
-      renderQuiz();
-      if (flowIn){
-        view.classList.add("quiz-flow-in");
-        /* 流入结束摘类：之后切题/筛选不再重播，画板展开的
-           fixed 定位也不受残留 transform 影响 */
-        setTimeout(function(){
-          if (seq === quizFlowSeq) view.classList.remove("quiz-flow-in");
-        }, 560);
-      }
-      window.scrollTo({ top: 0, behavior: "instant" });
-      updateProgress(true);
-    }, opts);
+  clearActiveSec(); setCrumb("练习"); setTab(-1);
+  if (push) setHash("#/quiz" + (typeof ch === "number" ? "/ch" + ch : ""));
+  function showQuiz(){
+    quizSetupState(ch);
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    updateProgress(true);
+  }
+  function showPanel(placeholder){
+    stashCurrentChapter(); stashHome();
+    view.innerHTML = placeholder
+      ? '<section class="panel glass spec q-loading-panel">' +
+        '<div class="q-empty">正在加载题库（588 题）…</div></section>'
+      : '<section class="panel glass spec"><div class="q-empty">' +
+        "题库加载失败，请刷新页面重试。</div></section>";
+    pager.innerHTML = "";
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  if (quizBankLoaded){
+    transitionNav(showQuiz, opts);
+    return;
+  }
+  opts.prebuild = function(){
+    return ensureQuizBank().then(function(){ return true; });
   };
-  if (flowIn && !opts.flowOutDone){
-    quizFlowOutStart();
-    setTimeout(function(){
-      if (seq === quizFlowSeq && state.type === "quiz") doRender();
-    }, 140);
-  } else doRender();
+  opts.onLate = function(built){
+    if (state.type !== "quiz") return;
+    if (built) showQuiz(); else showPanel(false);
+  };
+  transitionNav(function(seq, built, placeholder){
+    if (built) showQuiz(); else showPanel(placeholder);
+  }, opts);
 }
 function quizChipsHTML(){
   var st = quizState;
@@ -5773,7 +6115,7 @@ addEventListener("resize", function(){
   if (document.getElementById("qFilters")) quizSyncChips(false);
 });
 function renderQuiz(){
-  stashCurrentChapter();
+  stashCurrentChapter(); stashHome();
   viewChapterIdx = -1;
   view.innerHTML =
     '<section class="panel glass spec quiz-head"><h2>做题练习</h2>' +
@@ -5796,11 +6138,13 @@ function renderQuiz(){
     quizState.type = "all"; quizState.diff = "all";
     quizBuildList();
     quizSyncChips(true);
+    quizCardFlowNext = true;
     renderQuestion();
     toast("已随机组卷 20 题");
   });
   if (reshuffleBtn) reshuffleBtn.addEventListener("click", function(){
     quizBuildList();
+    quizCardFlowNext = true;
     renderQuestion();
     toast(quizState.paper ? "已重新组卷 20 题" : "已重新洗牌");
   });
@@ -5814,6 +6158,7 @@ function renderQuizBindFilters(){
       quizState[k] = (k === "ch" && /^[1-7]$/.test(v)) ? +v : v;
       quizBuildList();
       quizSyncChips(true);
+      quizCardFlowNext = true;
       renderQuestion();
       if (k === "ch")
         setHash("#/quiz" + (typeof quizState.ch === "number" ? "/ch" + quizState.ch : ""));
@@ -5919,6 +6264,16 @@ function boardHTML(type){
     '<canvas class="q-board-canvas" id="qBoardCanvas" role="img" aria-label="答题板，在此书写演算步骤"></canvas>' +
     "</div></div>";
 }
+var quizCardFlowNext = false;
+function quizCardFlow(host){
+  if (!quizCardFlowNext) return;
+  quizCardFlowNext = false;
+  if (reduced || !host) return;
+  host.classList.remove("q-card-in");
+  void host.offsetWidth;
+  host.classList.add("q-card-in");
+  setTimeout(function(){ host.classList.remove("q-card-in"); }, 340);
+}
 function renderQuestion(){
   var host = $("#qCardHost");
   if (!host) return;
@@ -5930,6 +6285,7 @@ function renderQuestion(){
         ? "错题本是空的——做错的题会自动收进来。先去综合随机练几题吧。"
         : "当前筛选下没有题目，换个章节或题型试试。") +
       '</div></section>';
+    quizCardFlow(host);
     return;
   }
   if (st.pos >= st.list.length) st.pos = st.list.length - 1;
@@ -6001,6 +6357,7 @@ function renderQuestion(){
     "</div></section>";
   host.innerHTML = html;
   quizBindQuestion(q);
+  quizCardFlow(host);
 }
 function quizBindQuestion(q){
   var st = quizState;
@@ -6069,6 +6426,7 @@ function quizBindQuestion(q){
   var prev = $("#qPrev"), next = $("#qNext"), redo = $("#qRedo"), rnd = $("#qRandom");
   function gotoPos(p){
     st.pos = Math.max(0, Math.min(st.list.length - 1, p));
+    quizCardFlowNext = true;
     renderQuestion();
     var card = $(".q-card", $("#qCardHost"));
     if (card) card.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
@@ -6646,38 +7004,65 @@ if (quizTopBtn) quizTopBtn.addEventListener("click", function(){
 routeFromHash();
 requestAnimationFrame(function(){ measureTabs(); setTab(activeTab, true); });
 var idleInit = window.requestIdleCallback || function(f){ setTimeout(f, 1200); };
+function idleSlice(fn){
+  if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 900 });
+  else setTimeout(fn, 50);
+}
 /* First paint first: home renders with zero chapter/glyph decoding.
-   Then idle warm-up (v2026.12.27-solid): glyphs first, then one
-   chapter per idle slice — decode every chapter into the text cache
-   and pre-parse its nodes (desktop all, mobile first four; parsed
-   cache cap in prefetchChapter) so a cold first-to-last-section jump
-   never pays decode+DOMParser on the tap frame. Slices defer while
-   scrolling, navigating, or the drawer is open, so warm-up never
-   competes with the user's first scroll or tap. */
+   Then warm-up (quiz13): every chapter, the glyphs and the quiz bank
+   decode in parallel (gunzip is async; each atob starts in its own
+   macrotask so they never stack into one block), and chapter nodes
+   pre-parse one per idle slice — all ten, so any switch combination
+   hits the cache. Parse slices defer while scrolling, navigating or
+   the drawer is open, and re-check nav-busy after the decode lands,
+   so warm-up never competes with a transition window. */
 function warmUpChapters(){
+  ensureGlyphs().catch(function(){});
+  ensureQuizBank().catch(function(){});
+  var decodes = META.map(function(ch){
+    return new Promise(function(resolve){
+      setTimeout(function(){
+        embeddedText(ch.file).then(resolve, function(){ resolve(null); });
+      }, 0);
+    });
+  });
   var queue = META.map(function(_, i){ return i; });
-  var parseLimit = mobileMQ.matches ? 4 : META.length;
   var step = function(){
     if (!queue.length) return;
     var root = document.documentElement;
-    if (document.hidden || drawerOpen ||
-        root.classList.contains("nav-busy") ||
+    if (document.hidden || drawerOpen || navQuietFor() < 1 ||
         root.classList.contains("scrolling")){
-      idleInit(step); return;
+      idleSlice(step); return;
     }
     var i = queue.shift();
-    embeddedText(META[i].file).then(function(html){
-      if (i < parseLimit && viewChapterIdx !== i &&
-          !parsedChapters.has(i) && !renderedChapters.has(i) &&
-          !parsingChapters.has(i))
-        parsedChapters.set(i, parseChapterNodes(html));
-    }).catch(function(){}).then(function(){ idleInit(step); });
+    if (parsedChapters.has(i) || renderedChapters.has(i) ||
+        viewChapterIdx === i || parsingChapters.has(i)){
+      idleSlice(step); return;
+    }
+    parsingChapters.add(i);
+    decodes[i].then(function(html){
+      if (!html){ parsingChapters.delete(i); idleSlice(step); return; }
+      if (document.hidden || navQuietFor() < 1){
+        parsingChapters.delete(i);
+        queue.unshift(i); idleSlice(step); return;
+      }
+      return buildChapterBuilt(html).then(function(built){
+        parsingChapters.delete(i);
+        if (!parsedChapters.has(i) && !renderedChapters.has(i) &&
+            viewChapterIdx !== i){
+          parsedChapters.set(i, built);
+          trimParsedChapters(i);
+          embedCache.delete(META[i].file);
+        }
+        idleSlice(step);
+      });
+    }).catch(function(){
+      parsingChapters.delete(i); idleSlice(step);
+    });
   };
-  ensureGlyphs().catch(function(){}).then(function(){ idleInit(step); });
+  idleSlice(step);
 }
-if (mobileMQ.matches)
-  setTimeout(function(){ idleInit(warmUpChapters); }, 900);
-else idleInit(warmUpChapters);
+warmUpChapters();
 </script>
 <script>
 /* ============ embedded data: every chapter + glyph defs live inside this
