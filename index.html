@@ -6,11 +6,11 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e9eff5">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a111d">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="高等数学上册（同济第八版）解题技巧大全：7章46节考点、题型与易错点，附63道练习题（选择/填空/解答）与刮开看答案的做题系统。">
+<meta name="description" content="高等数学上册（同济第八版）解题技巧大全：7章46节考点、题型与易错点，附588道练习题（真题/真题改编/自编，选择/填空/解答）与刮开看答案的做题系统。">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="高等数学上册解题技巧大全 · 同济第八版">
-<meta property="og:description" content="逐节拆解考点、题型与易错点；63道练习题先做后刮，答案藏在涂层下。">
+<meta property="og:description" content="逐节拆解考点、题型与易错点；588道练习题先做后刮，答案藏在涂层下，每次进入重新洗牌。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23dcecf9'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='%2317507f' font-family='Georgia,serif'%3E%E2%88%AB%3C/text%3E%3C/svg%3E">
 <title>高等数学上册解题技巧大全 · 同济第八版</title>
 <script>document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
@@ -2730,7 +2730,7 @@ html[data-theme="dark"].drawer-moving #sidebar{background:#14263c}
 .int .lims{display:inline-flex;flex-direction:column;font-size:.64em;line-height:1.25;
   margin-left:.06em;text-align:left}
 /* ================================================================
-   v2026.12.28-quiz2 — 手机端练习页字体与排版紧凑化（≤768px）。
+   v2026.12.28-quiz3 — 手机端练习页字体与排版紧凑化（≤768px）。
    真机反馈：筛选胶囊过大、三组筛选占大半屏、题目被挤到
    底栏下。只收手机端练习页的字号/间距/网格：章节 9 项
    3×3 等宽网格、题型 4 项一行、难度 3 项一行，胶囊
@@ -2787,6 +2787,12 @@ html[data-theme="dark"].drawer-moving #sidebar{background:#14263c}
   .q-summary{margin-top:12px;padding:14px 16px;font-size:14px;line-height:1.7}
   .q-empty{padding:32px 18px;font-size:14.5px}
 }
+/* v2026.12.28-quiz3 — 588 题题库：组卷/洗牌操作行，沿用紧凑胶囊 */
+.q-actions-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+@media (max-width:768px){
+  .q-actions-row{margin-top:10px}
+  .q-actions-row .q-chip{min-height:35px;height:35px;padding:0 12px;font-size:13px}
+}
 @media (prefers-reduced-motion:reduce){
   .q-bar i,.scratch-canvas{transition:none}
 }
@@ -2829,7 +2835,7 @@ html[data-theme="dark"].drawer-moving #sidebar{background:#14263c}
 </aside>
 <div id="scrim"></div>
 
-<main><div class="wrap"><div id="view"><section class="hero" data-static-home><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书地图</button></div></div><p class="fine"><span>依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</span><span class="fx-tier">动画 60fps · 2x</span></p><div class="hero-scroll" aria-hidden="true">⌄</div></section><section class="panel glass spec quiz-entry"><div class="qe-ico" aria-hidden="true">∫</div><div class="qe-main"><h2>做题练习 · 刮开看答案</h2><p>7 章共 63 题：选择、填空、解答各 21 题，按同济第八版各节知识点自编并逐题验算。先自己做，答案解析藏在银灰涂层下，刮开才看得到；做错的题自动进错题本。</p></div><div class="qe-actions"><button class="q-btn pressable" data-quiz="all">开始练习</button><button class="q-btn ghost pressable" data-quiz="random">随机一题</button></div></section><section class="panel glass spec" id="contentsPanel"><h2>全书地图 · 目录</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。共 7 章、46 节（含教材补充/选学 6 处），另附录 A–C。点章名展开全部节，点节直达。</p><div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div><div class="map-list"><div class="map-item open" data-ch="0"><button class="map-row map-head pressable" data-ch="0" aria-expanded="true"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><span class="map-cap">第1章 · 10 节</span><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="0" data-sec="sec-1"><span class="ms-no">第一节</span><span class="ms-name">函数</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-2"><span class="ms-no">第二节</span><span class="ms-name">数列的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-3"><span class="ms-no">第三节</span><span class="ms-name">函数的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-4"><span class="ms-no">第四节</span><span class="ms-name">无穷小与无穷大</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-5"><span class="ms-no">第五节</span><span class="ms-name">极限的运算法则</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-6"><span class="ms-no">第六节</span><span class="ms-name">极限存在准则及两个重要极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-7"><span class="ms-no">第七节</span><span class="ms-name">无穷小的比较</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-8"><span class="ms-no">第八节</span><span class="ms-name">函数的连续性与间断点</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-9"><span class="ms-no">第九节</span><span class="ms-name">连续函数的运算与初等函数的连续性</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-10"><span class="ms-no">第十节</span><span class="ms-name">闭区间上连续函数的性质</span></button></div><button class="map-go pressable" data-ch="0">进入本章 →</button></div></div><div class="map-item" data-ch="1"><button class="map-row map-head pressable" data-ch="1" aria-expanded="false"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><span class="map-cap">第2章 · 5 节</span><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="1" data-sec="sec-11"><span class="ms-no">第一节</span><span class="ms-name">导数的基本概念</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-12"><span class="ms-no">第二节</span><span class="ms-name">函数的求导法则</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-13"><span class="ms-no">第三节</span><span class="ms-name">高阶导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-14"><span class="ms-no">第四节</span><span class="ms-name">隐函数及由参数方程确定的函数的导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-15"><span class="ms-no">第五节</span><span class="ms-name">函数的微分</span></button></div><button class="map-go pressable" data-ch="1">进入本章 →</button></div></div><div class="map-item" data-ch="2"><button class="map-row map-head pressable" data-ch="2" aria-expanded="false"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><span class="map-cap">第3章 · 8 节</span><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="2" data-sec="sec-16"><span class="ms-no">第一节</span><span class="ms-name">微分中值定理</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-17"><span class="ms-no">第二节</span><span class="ms-name">洛必达法则</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-18"><span class="ms-no">第三节</span><span class="ms-name">泰勒公式</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-19"><span class="ms-no">第四节</span><span class="ms-name">函数的单调性与曲线的凹凸性</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-20"><span class="ms-no">第五节</span><span class="ms-name">函数的极值和最值</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-21"><span class="ms-no">第六节</span><span class="ms-name">函数图形的描绘</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-22"><span class="ms-no">第七节</span><span class="ms-name">曲率</span></button><button class="map-sec pressable sup" data-ch="2" data-sec="sec-23"><span class="ms-no">第八节</span><span class="ms-name">方程的近似解（教材补充）</span></button></div><button class="map-go pressable" data-ch="2">进入本章 →</button></div></div><div class="map-item" data-ch="3"><button class="map-row map-head pressable" data-ch="3" aria-expanded="false"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><span class="map-cap">第4章 · 5 节</span><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="3" data-sec="sec-24"><span class="ms-no">第一节</span><span class="ms-name">不定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-25"><span class="ms-no">第二节</span><span class="ms-name">换元积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-26"><span class="ms-no">第三节</span><span class="ms-name">分部积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-27"><span class="ms-no">第四节</span><span class="ms-name">有理函数的积分</span></button><button class="map-sec pressable sup" data-ch="3" data-sec="sec-28"><span class="ms-no">第五节</span><span class="ms-name">积分表的使用（教材补充）</span></button></div><button class="map-go pressable" data-ch="3">进入本章 →</button></div></div><div class="map-item" data-ch="4"><button class="map-row map-head pressable" data-ch="4" aria-expanded="false"><span class="map-num">05</span><span class="map-main"><b>定积分</b><span class="map-cap">第5章 · 5 节</span><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="4" data-sec="sec-29"><span class="ms-no">第一节</span><span class="ms-name">定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-30"><span class="ms-no">第二节</span><span class="ms-name">微积分基本公式</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-31"><span class="ms-no">第三节</span><span class="ms-name">定积分的换元积分法和分部积分法</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-32"><span class="ms-no">第四节</span><span class="ms-name">反常积分</span></button><button class="map-sec pressable sup" data-ch="4" data-sec="sec-33"><span class="ms-no">第五节</span><span class="ms-name">反常积分的审敛法 Γ函数（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="4">进入本章 →</button></div></div><div class="map-item" data-ch="5"><button class="map-row map-head pressable" data-ch="5" aria-expanded="false"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><span class="map-cap">第6章 · 3 节</span><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable sup" data-ch="5" data-sec="sec-34"><span class="ms-name">定积分的元素法（教材 §6.1 前置）</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-35"><span class="ms-no">第一节</span><span class="ms-name">定积分在几何学上的应用</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-36"><span class="ms-no">第二节</span><span class="ms-name">定积分在物理学上的应用</span></button></div><button class="map-go pressable" data-ch="5">进入本章 →</button></div></div><div class="map-item" data-ch="6"><button class="map-row map-head pressable" data-ch="6" aria-expanded="false"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><span class="map-cap">第7章 · 10 节</span><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="6" data-sec="sec-37"><span class="ms-no">第一节</span><span class="ms-name">微分方程的基本概念</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-38"><span class="ms-no">第二节</span><span class="ms-name">可分离变量的微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-39"><span class="ms-no">第三节</span><span class="ms-name">齐次微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-40"><span class="ms-no">第四节</span><span class="ms-name">一阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-41"><span class="ms-no">第五节</span><span class="ms-name">可降阶的高阶微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-42"><span class="ms-no">第六节</span><span class="ms-name">高阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-43"><span class="ms-no">第七节</span><span class="ms-name">常系数齐次线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-44"><span class="ms-no">第八节</span><span class="ms-name">常系数非齐次线性微分方程</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-45"><span class="ms-no">第九节</span><span class="ms-name">欧拉方程（教材补充·选学）</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-46"><span class="ms-no">第十节</span><span class="ms-name">常系数线性微分方程组解法举例（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="6">进入本章 →</button></div></div><div class="map-appx" aria-hidden="true">附录</div><div class="map-item appx" data-ch="7"><button class="map-row map-head pressable" data-ch="7" aria-expanded="false"><span class="map-num appx"><i>附</i>A</span><span class="map-main"><b>常用公式速查</b><span class="map-cap">附录 A · 5 节</span><small>极限、导数、积分、应用与微分方程公式，考前一页扫完。</small></span><span class="pri pri-often">速查</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="7" data-sec="sec-47"><span class="ms-no">第一节</span><span class="ms-name">极限、连续与渐近线</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-48"><span class="ms-no">第二节</span><span class="ms-name">导数、中值定理与泰勒公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-49"><span class="ms-no">第三节</span><span class="ms-name">积分</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-50"><span class="ms-no">第四节</span><span class="ms-name">定积分应用与物理公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-51"><span class="ms-no">第五节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="7">进入附录 →</button></div></div><div class="map-item appx" data-ch="8"><button class="map-row map-head pressable" data-ch="8" aria-expanded="false"><span class="map-num appx"><i>附</i>B</span><span class="map-main"><b>高频易错点清单</b><span class="map-cap">附录 B · 7 节</span><small>按章列最常丢分点，做完题逐条对照。</small></span><span class="pri pri-often">对照</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="8" data-sec="sec-52"><span class="ms-no">第一节</span><span class="ms-name">函数与极限</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-53"><span class="ms-no">第二节</span><span class="ms-name">导数与微分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-54"><span class="ms-no">第三节</span><span class="ms-name">微分中值定理与导数的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-55"><span class="ms-no">第四节</span><span class="ms-name">不定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-56"><span class="ms-no">第五节</span><span class="ms-name">定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-57"><span class="ms-no">第六节</span><span class="ms-name">定积分的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-58"><span class="ms-no">第七节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="8">进入附录 →</button></div></div><div class="map-item appx" data-ch="9"><button class="map-row map-head pressable" data-ch="9" aria-expanded="false"><span class="map-num appx"><i>附</i>C</span><span class="map-main"><b>解题方法总览</b><span class="map-cap">附录 C · 4 节</span><small>通用六步、看到什么想什么、证明策略与检查清单。</small></span><span class="pri pri-often">方法</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="9" data-sec="sec-59"><span class="ms-no">第一节</span><span class="ms-name">通用六步</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-60"><span class="ms-no">第二节</span><span class="ms-name">看到什么想什么</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-61"><span class="ms-no">第三节</span><span class="ms-name">证明题策略</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-62"><span class="ms-no">第四节</span><span class="ms-name">最后检查清单</span></button></div><button class="map-go pressable" data-ch="9">进入附录 →</button></div></div></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.28-quiz2</span></p></div><div id="pager"></div></div></main>
+<main><div class="wrap"><div id="view"><section class="hero" data-static-home><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书地图</button></div></div><p class="fine"><span>依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</span><span class="fx-tier">动画 60fps · 2x</span></p><div class="hero-scroll" aria-hidden="true">⌄</div></section><section class="panel glass spec quiz-entry"><div class="qe-ico" aria-hidden="true">∫</div><div class="qe-main"><h2>做题练习 · 刮开看答案</h2><p>7 章共 588 题：每章 84 题，选择、填空、解答各 196 题。其中真题 84 题（考研数二、广东/山东专升本，标注年份与考试）、真题改编 102 题、自编 402 题，逐题验算。每次进入重新洗牌、同一轮不重复出题，也可随机组卷 20 题；答案藏在银灰涂层下，刮开才看得到，做错自动进错题本。</p></div><div class="qe-actions"><button class="q-btn pressable" data-quiz="all">开始练习</button><button class="q-btn ghost pressable" data-quiz="paper">随机组卷 20 题</button><button class="q-btn ghost pressable" data-quiz="random">随机一题</button></div></section><section class="panel glass spec" id="contentsPanel"><h2>全书地图 · 目录</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。共 7 章、46 节（含教材补充/选学 6 处），另附录 A–C。点章名展开全部节，点节直达。</p><div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div><div class="map-list"><div class="map-item open" data-ch="0"><button class="map-row map-head pressable" data-ch="0" aria-expanded="true"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><span class="map-cap">第1章 · 10 节</span><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="0" data-sec="sec-1"><span class="ms-no">第一节</span><span class="ms-name">函数</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-2"><span class="ms-no">第二节</span><span class="ms-name">数列的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-3"><span class="ms-no">第三节</span><span class="ms-name">函数的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-4"><span class="ms-no">第四节</span><span class="ms-name">无穷小与无穷大</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-5"><span class="ms-no">第五节</span><span class="ms-name">极限的运算法则</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-6"><span class="ms-no">第六节</span><span class="ms-name">极限存在准则及两个重要极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-7"><span class="ms-no">第七节</span><span class="ms-name">无穷小的比较</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-8"><span class="ms-no">第八节</span><span class="ms-name">函数的连续性与间断点</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-9"><span class="ms-no">第九节</span><span class="ms-name">连续函数的运算与初等函数的连续性</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-10"><span class="ms-no">第十节</span><span class="ms-name">闭区间上连续函数的性质</span></button></div><button class="map-go pressable" data-ch="0">进入本章 →</button></div></div><div class="map-item" data-ch="1"><button class="map-row map-head pressable" data-ch="1" aria-expanded="false"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><span class="map-cap">第2章 · 5 节</span><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="1" data-sec="sec-11"><span class="ms-no">第一节</span><span class="ms-name">导数的基本概念</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-12"><span class="ms-no">第二节</span><span class="ms-name">函数的求导法则</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-13"><span class="ms-no">第三节</span><span class="ms-name">高阶导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-14"><span class="ms-no">第四节</span><span class="ms-name">隐函数及由参数方程确定的函数的导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-15"><span class="ms-no">第五节</span><span class="ms-name">函数的微分</span></button></div><button class="map-go pressable" data-ch="1">进入本章 →</button></div></div><div class="map-item" data-ch="2"><button class="map-row map-head pressable" data-ch="2" aria-expanded="false"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><span class="map-cap">第3章 · 8 节</span><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="2" data-sec="sec-16"><span class="ms-no">第一节</span><span class="ms-name">微分中值定理</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-17"><span class="ms-no">第二节</span><span class="ms-name">洛必达法则</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-18"><span class="ms-no">第三节</span><span class="ms-name">泰勒公式</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-19"><span class="ms-no">第四节</span><span class="ms-name">函数的单调性与曲线的凹凸性</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-20"><span class="ms-no">第五节</span><span class="ms-name">函数的极值和最值</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-21"><span class="ms-no">第六节</span><span class="ms-name">函数图形的描绘</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-22"><span class="ms-no">第七节</span><span class="ms-name">曲率</span></button><button class="map-sec pressable sup" data-ch="2" data-sec="sec-23"><span class="ms-no">第八节</span><span class="ms-name">方程的近似解（教材补充）</span></button></div><button class="map-go pressable" data-ch="2">进入本章 →</button></div></div><div class="map-item" data-ch="3"><button class="map-row map-head pressable" data-ch="3" aria-expanded="false"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><span class="map-cap">第4章 · 5 节</span><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="3" data-sec="sec-24"><span class="ms-no">第一节</span><span class="ms-name">不定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-25"><span class="ms-no">第二节</span><span class="ms-name">换元积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-26"><span class="ms-no">第三节</span><span class="ms-name">分部积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-27"><span class="ms-no">第四节</span><span class="ms-name">有理函数的积分</span></button><button class="map-sec pressable sup" data-ch="3" data-sec="sec-28"><span class="ms-no">第五节</span><span class="ms-name">积分表的使用（教材补充）</span></button></div><button class="map-go pressable" data-ch="3">进入本章 →</button></div></div><div class="map-item" data-ch="4"><button class="map-row map-head pressable" data-ch="4" aria-expanded="false"><span class="map-num">05</span><span class="map-main"><b>定积分</b><span class="map-cap">第5章 · 5 节</span><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="4" data-sec="sec-29"><span class="ms-no">第一节</span><span class="ms-name">定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-30"><span class="ms-no">第二节</span><span class="ms-name">微积分基本公式</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-31"><span class="ms-no">第三节</span><span class="ms-name">定积分的换元积分法和分部积分法</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-32"><span class="ms-no">第四节</span><span class="ms-name">反常积分</span></button><button class="map-sec pressable sup" data-ch="4" data-sec="sec-33"><span class="ms-no">第五节</span><span class="ms-name">反常积分的审敛法 Γ函数（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="4">进入本章 →</button></div></div><div class="map-item" data-ch="5"><button class="map-row map-head pressable" data-ch="5" aria-expanded="false"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><span class="map-cap">第6章 · 3 节</span><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable sup" data-ch="5" data-sec="sec-34"><span class="ms-name">定积分的元素法（教材 §6.1 前置）</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-35"><span class="ms-no">第一节</span><span class="ms-name">定积分在几何学上的应用</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-36"><span class="ms-no">第二节</span><span class="ms-name">定积分在物理学上的应用</span></button></div><button class="map-go pressable" data-ch="5">进入本章 →</button></div></div><div class="map-item" data-ch="6"><button class="map-row map-head pressable" data-ch="6" aria-expanded="false"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><span class="map-cap">第7章 · 10 节</span><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="6" data-sec="sec-37"><span class="ms-no">第一节</span><span class="ms-name">微分方程的基本概念</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-38"><span class="ms-no">第二节</span><span class="ms-name">可分离变量的微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-39"><span class="ms-no">第三节</span><span class="ms-name">齐次微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-40"><span class="ms-no">第四节</span><span class="ms-name">一阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-41"><span class="ms-no">第五节</span><span class="ms-name">可降阶的高阶微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-42"><span class="ms-no">第六节</span><span class="ms-name">高阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-43"><span class="ms-no">第七节</span><span class="ms-name">常系数齐次线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-44"><span class="ms-no">第八节</span><span class="ms-name">常系数非齐次线性微分方程</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-45"><span class="ms-no">第九节</span><span class="ms-name">欧拉方程（教材补充·选学）</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-46"><span class="ms-no">第十节</span><span class="ms-name">常系数线性微分方程组解法举例（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="6">进入本章 →</button></div></div><div class="map-appx" aria-hidden="true">附录</div><div class="map-item appx" data-ch="7"><button class="map-row map-head pressable" data-ch="7" aria-expanded="false"><span class="map-num appx"><i>附</i>A</span><span class="map-main"><b>常用公式速查</b><span class="map-cap">附录 A · 5 节</span><small>极限、导数、积分、应用与微分方程公式，考前一页扫完。</small></span><span class="pri pri-often">速查</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="7" data-sec="sec-47"><span class="ms-no">第一节</span><span class="ms-name">极限、连续与渐近线</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-48"><span class="ms-no">第二节</span><span class="ms-name">导数、中值定理与泰勒公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-49"><span class="ms-no">第三节</span><span class="ms-name">积分</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-50"><span class="ms-no">第四节</span><span class="ms-name">定积分应用与物理公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-51"><span class="ms-no">第五节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="7">进入附录 →</button></div></div><div class="map-item appx" data-ch="8"><button class="map-row map-head pressable" data-ch="8" aria-expanded="false"><span class="map-num appx"><i>附</i>B</span><span class="map-main"><b>高频易错点清单</b><span class="map-cap">附录 B · 7 节</span><small>按章列最常丢分点，做完题逐条对照。</small></span><span class="pri pri-often">对照</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="8" data-sec="sec-52"><span class="ms-no">第一节</span><span class="ms-name">函数与极限</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-53"><span class="ms-no">第二节</span><span class="ms-name">导数与微分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-54"><span class="ms-no">第三节</span><span class="ms-name">微分中值定理与导数的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-55"><span class="ms-no">第四节</span><span class="ms-name">不定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-56"><span class="ms-no">第五节</span><span class="ms-name">定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-57"><span class="ms-no">第六节</span><span class="ms-name">定积分的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-58"><span class="ms-no">第七节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="8">进入附录 →</button></div></div><div class="map-item appx" data-ch="9"><button class="map-row map-head pressable" data-ch="9" aria-expanded="false"><span class="map-num appx"><i>附</i>C</span><span class="map-main"><b>解题方法总览</b><span class="map-cap">附录 C · 4 节</span><small>通用六步、看到什么想什么、证明策略与检查清单。</small></span><span class="pri pri-often">方法</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="9" data-sec="sec-59"><span class="ms-no">第一节</span><span class="ms-name">通用六步</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-60"><span class="ms-no">第二节</span><span class="ms-name">看到什么想什么</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-61"><span class="ms-no">第三节</span><span class="ms-name">证明题策略</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-62"><span class="ms-no">第四节</span><span class="ms-name">最后检查清单</span></button></div><button class="map-go pressable" data-ch="9">进入附录 →</button></div></div></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.28-quiz3</span></p></div><div id="pager"></div></div></main>
 
 <nav id="tabbar" class="glass" aria-label="快捷导航">
   <div id="tabLens"></div>
@@ -3970,7 +3976,7 @@ function renderHome(){
       }).join("") + '</div>' +
       '<div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div>' +
     '</section>' +
-    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.28-quiz2</span></p>';
+    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.28-quiz3</span></p>';
   pager.innerHTML = "";
   bindHome();
   armRise();
@@ -3983,7 +3989,7 @@ function renderPager(idx){
       ? '<button class="quiz-pager glass spec pressable" data-quiz="ch' + (idx + 1) + '">' +
         '<span class="qe-ico" aria-hidden="true">∫</span><span style="flex:1;min-width:min(220px,100%)">' +
         "<b>本章练习 · 第" + (idx + 1) + "章 " + esc(META[idx].name) + "</b>" +
-        "<small>选择 3 + 填空 3 + 解答 3，先做再刮开涂层看答案，错题自动进错题本。</small></span>" +
+        "<small>本章 84 题（选择/填空/解答各 28），每次进入重新洗牌不重复，先做再刮开涂层看答案。</small></span>" +
         '<span class="q-btn" aria-hidden="true">开始做题 →</span></button>'
       : "") +
     (prev ? '<button class="pager-btn glass spec pressable" data-go="' + (idx - 1) + '"><small>← 上一章</small><b>' +
@@ -5186,6 +5192,38 @@ var QUIZ = [
  sol:"<p>分离变量：<span class=\"m\"><i>y</i>d<i>y</i> = <i>x</i>d<i>x</i></span>，积分得 <span class=\"m\"><span class=\"fr\"><span><i>y</i><sup>2</sup></span><span>2</span></span> = <span class=\"fr\"><span><i>x</i><sup>2</sup></span><span>2</span></span> + <i>C</i><sub>1</sub></span>，即 <span class=\"m\"><i>y</i><sup>2</sup> = <i>x</i><sup>2</sup> + <i>C</i></span>。</p><p>代入 <span class=\"m\"><i>y</i>(0)=1</span> 得 <span class=\"m\"><i>C</i>=1</span>；又 <span class=\"m\"><i>y</i>(0)&gt;0</span> 取正支：</p><p><span class=\"m\"><b><i>y</i> = √<span class=\"rad\"><i>x</i><sup>2</sup> + 1</span></b></span>。</p>"}
 ];
 var QUIZ_CH_NAMES = ["函数与极限","导数与微分","中值定理与导数应用","不定积分","定积分","定积分的应用","微分方程"];
+/* v2026.12.28-quiz3 — 扩充题库 525 题（真题 84 + 真题改编 102 +
+   自编 339）以 gzip+base64 存入 EMBED.quiz，进入练习页时才按需
+   解码，首屏不背题库体积；与原 63 题合计 588 题（每章 84、
+   选择/填空/解答各 196）。紧凑记录格式：
+   [id, 章, 题型码, 难度码, 出处, 题干, 选项/可接受答案,
+    答案序号/数值答案, 解析]。旧题 id 不变，错题本数据兼容。 */
+var QUIZ_TYPES = ["choice", "fill", "solve"];
+var quizBankLoaded = false, quizBankPromise = null, quizIndex = {};
+function quizIndexRebuild(){
+  quizIndex = {};
+  QUIZ.forEach(function(q){ quizIndex[q.id] = q; });
+}
+quizIndexRebuild();
+function ensureQuizBank(){
+  if (quizBankLoaded) return Promise.resolve();
+  if (!quizBankPromise)
+    quizBankPromise = embeddedText("quiz").then(function(txt){
+      JSON.parse(txt).forEach(function(r){
+        var q = { id: r[0], ch: r[1], type: QUIZ_TYPES[r[2]],
+                  diff: r[3] ? "进阶" : "基础", src: r[4], q: r[5], sol: r[8] };
+        if (r[2] === 0){ q.opts = r[6]; q.ans = r[7]; }
+        else if (r[2] === 1){
+          q.accept = r[6];
+          if (typeof r[7] === "number") q.num = r[7];
+        }
+        QUIZ.push(q);
+      });
+      quizIndexRebuild();
+      quizBankLoaded = true;
+    }).catch(function(e){ quizBankPromise = null; throw e; });
+  return quizBankPromise;
+}
 var quizStore = (function(){
   try {
     var s = JSON.parse(localStorage.getItem("gaoshu-quiz-v1") || "null");
@@ -5198,8 +5236,7 @@ function quizSaveStore(){
 }
 var quizState = null; /* {ch,type,diff,list,pos,ans:{}} session only */
 function quizById(id){
-  for (var i = 0; i < QUIZ.length; i++) if (QUIZ[i].id === id) return QUIZ[i];
-  return null;
+  return quizIndex[id] || null;
 }
 function quizShuffle(a){
   for (var i = a.length - 1; i > 0; i--){
@@ -5207,8 +5244,39 @@ function quizShuffle(a){
   }
   return a;
 }
+function quizPaperList(){
+  /* 随机组卷 20 题：选择 8 + 填空 6 + 解答 6，每章至少 2 题，
+     全卷不重复；抽不到合格卷就重新洗牌重试（题池足够大）。 */
+  for (var attempt = 0; attempt < 200; attempt++){
+    var pool = quizShuffle(QUIZ.slice());
+    var picked = [], used = {}, chCount = {};
+    var typeNeed = { choice: 8, fill: 6, solve: 6 };
+    function take(q){
+      picked.push(q.id); used[q.id] = 1;
+      chCount[q.ch] = (chCount[q.ch] || 0) + 1;
+      typeNeed[q.type]--;
+    }
+    var ok = true;
+    for (var ch = 1; ch <= 7 && ok; ch++){
+      var got = 0;
+      for (var i = 0; i < pool.length && got < 2; i++){
+        var q = pool[i];
+        if (q.ch === ch && !used[q.id] && typeNeed[q.type] > 0){ take(q); got++; }
+      }
+      if (got < 2) ok = false;
+    }
+    if (!ok) continue;
+    for (var j = 0; j < pool.length && picked.length < 20; j++){
+      var q2 = pool[j];
+      if (!used[q2.id] && typeNeed[q2.type] > 0) take(q2);
+    }
+    if (picked.length === 20) return quizShuffle(picked);
+  }
+  return quizShuffle(QUIZ.slice()).slice(0, 20).map(function(q){ return q.id; });
+}
 function quizBuildList(){
   var st = quizState;
+  if (st.paper){ st.list = quizPaperList(); st.pos = 0; return; }
   var pool = QUIZ.filter(function(q){
     if (st.ch === "wrong"){ if (quizStore.wrong.indexOf(q.id) < 0) return false; }
     else if (st.ch !== "all" && q.ch !== st.ch) return false;
@@ -5217,31 +5285,56 @@ function quizBuildList(){
     return true;
   });
   st.list = pool.map(function(q){ return q.id; });
-  if (st.ch === "all") quizShuffle(st.list);
+  /* 每次进入/切换筛选都重新洗牌；list 是一轮的完整排列，
+     顺序做下去同一轮内不重复，直到题池抽完。 */
+  quizShuffle(st.list);
   st.pos = 0;
 }
 function quizEntryHTML(){
   return '<section class="panel glass spec quiz-entry"><div class="qe-ico" aria-hidden="true">∫</div>' +
     '<div class="qe-main"><h2>做题练习 · 刮开看答案</h2>' +
-    '<p>7 章共 63 题：选择、填空、解答各 21 题，按同济第八版各节知识点自编并逐题验算。先自己做，答案解析藏在银灰涂层下，刮开才看得到；做错的题自动进错题本。</p></div>' +
+    '<p>7 章共 588 题：每章 84 题，选择、填空、解答各 196 题。其中真题 84 题（考研数二、广东/山东专升本，标注年份与考试）、真题改编 102 题、自编 402 题，逐题验算。每次进入重新洗牌、同一轮不重复出题，也可随机组卷 20 题；答案藏在银灰涂层下，刮开才看得到，做错自动进错题本。</p></div>' +
     '<div class="qe-actions"><button class="q-btn pressable" data-quiz="all">开始练习</button>' +
+    '<button class="q-btn ghost pressable" data-quiz="paper">随机组卷 20 题</button>' +
     '<button class="q-btn ghost pressable" data-quiz="random">随机一题</button></div></section>';
 }
 function goQuiz(ch, push, opts){
+  if (!quizBankLoaded){
+    state = { type: "quiz", idx: -1, sec: null };
+    clearActiveSec(); setCrumb("练习"); setTab(-1);
+    if (push) setHash("#/quiz" + (typeof ch === "number" ? "/ch" + ch : ""));
+    view.innerHTML = '<section class="panel glass spec"><div class="q-empty">' +
+      "正在加载题库（588 题）…</div></section>";
+    pager.innerHTML = "";
+    ensureQuizBank().then(function(){
+      if (state.type === "quiz") goQuizReady(ch, false, opts);
+    }).catch(function(){
+      view.innerHTML = '<section class="panel glass spec"><div class="q-empty">' +
+        "题库加载失败，请刷新页面重试。</div></section>";
+    });
+    return;
+  }
+  goQuizReady(ch, push, opts);
+}
+function goQuizReady(ch, push, opts){
   if (!quizState)
-    quizState = { ch: "all", type: "all", diff: "all", list: [], pos: 0, ans: {} };
+    quizState = { ch: "all", type: "all", diff: "all", list: [], pos: 0, ans: {}, paper: false };
   if (ch === "random"){
+    quizState.paper = false;
     quizState.ch = "all"; quizState.type = "all"; quizState.diff = "all";
     quizBuildList();
-    if (quizState.list.length)
-      quizState.pos = Math.floor(Math.random() * quizState.list.length);
+  } else if (ch === "paper"){
+    quizState.paper = true; quizState.ch = "paper";
+    quizState.type = "all"; quizState.diff = "all";
+    quizBuildList();
   } else if (ch === "wrong"){
-    quizState.ch = "wrong"; quizBuildList();
+    quizState.paper = false; quizState.ch = "wrong"; quizBuildList();
   } else if (typeof ch === "number" && ch >= 1 && ch <= 7){
-    quizState.ch = ch; quizBuildList();
+    quizState.paper = false; quizState.ch = ch; quizBuildList();
   } else if (ch === "all"){
-    quizState.ch = "all"; quizBuildList();
-  } else if (!quizState.list.length){
+    quizState.paper = false; quizState.ch = "all"; quizBuildList();
+  } else {
+    /* 每次进入练习都重新洗牌抽题（组卷模式则重新组一卷） */
     quizBuildList();
   }
   state = { type: "quiz", idx: -1, sec: null };
@@ -5277,15 +5370,20 @@ function renderQuiz(){
   viewChapterIdx = -1;
   view.innerHTML =
     '<section class="panel glass spec quiz-head"><h2>做题练习</h2>' +
-    '<p class="desc">先作答、再刮开涂层看解析。选择与填空自动判分，解答题刮开看步骤后自评；做错自动进错题本（保存在本机浏览器）。题目按同济第八版各节知识点自编，每题标注出处并已验算。</p>' +
+    '<p class="desc">共 588 题（每章 84，选择/填空/解答各 196）：真题 84、真题改编 102、自编 402，每题标注出处并已验算。先作答、再刮开涂层看解析；选择与填空自动判分，解答题自评；做错自动进错题本。每次进入重新洗牌，同一轮不重复出题。</p>' +
     '<div class="q-stats" id="qStats"></div>' +
     '<div class="q-bar" aria-hidden="true"><i id="qBarFill"></i></div>' +
-    '<div id="qFilters">' + quizChipsHTML() + "</div></section>" +
+    '<div id="qFilters">' + quizChipsHTML() + "</div>" +
+    '<div class="q-actions-row">' +
+    '<button class="q-chip pressable" id="qPaperBtn">随机组卷 20 题</button>' +
+    '<button class="q-chip pressable" id="qReshuffleBtn">重新洗牌</button>' +
+    '<span class="scratch-note">组卷含选择 8 · 填空 6 · 解答 6，每章至少 2 题</span></div></section>' +
     '<div id="qCardHost"></div>';
   pager.innerHTML = "";
   $$("#qFilters .q-chip").forEach(function(b){
     b.addEventListener("click", function(){
       var k = b.dataset.qf, v = b.dataset.qv;
+      quizState.paper = false;
       quizState[k] = (k === "ch" && /^[1-7]$/.test(v)) ? +v : v;
       quizBuildList();
       $("#qFilters").innerHTML = quizChipsHTML();
@@ -5295,12 +5393,28 @@ function renderQuiz(){
         setHash("#/quiz" + (typeof quizState.ch === "number" ? "/ch" + quizState.ch : ""));
     });
   });
+  var paperBtn = $("#qPaperBtn"), reshuffleBtn = $("#qReshuffleBtn");
+  if (paperBtn) paperBtn.addEventListener("click", function(){
+    quizState.paper = true; quizState.ch = "paper";
+    quizState.type = "all"; quizState.diff = "all";
+    quizBuildList();
+    $("#qFilters").innerHTML = quizChipsHTML();
+    renderQuizBindFilters();
+    renderQuestion();
+    toast("已随机组卷 20 题");
+  });
+  if (reshuffleBtn) reshuffleBtn.addEventListener("click", function(){
+    quizBuildList();
+    renderQuestion();
+    toast(quizState.paper ? "已重新组卷 20 题" : "已重新洗牌");
+  });
   renderQuestion();
 }
 function renderQuizBindFilters(){
   $$("#qFilters .q-chip").forEach(function(b){
     b.addEventListener("click", function(){
       var k = b.dataset.qf, v = b.dataset.qv;
+      quizState.paper = false;
       quizState[k] = (k === "ch" && /^[1-7]$/.test(v)) ? +v : v;
       quizBuildList();
       $("#qFilters").innerHTML = quizChipsHTML();
@@ -5322,6 +5436,7 @@ function quizStats(){
 function quizUpdateStats(){
   var s = quizStats(), el = $("#qStats"), bar = $("#qBarFill");
   if (el) el.innerHTML =
+    (quizState.paper ? "<span><b>随机组卷</b></span>" : "") +
     "<span>本组 <b>" + s.total + "</b> 题</span>" +
     "<span>已答 <b>" + s.done + "</b></span>" +
     "<span>答对 <b>" + s.right + "</b></span>" +
@@ -5343,6 +5458,9 @@ function quizNorm(s){
     .replace(/（/g, "(").replace(/）/g, ")").replace(/，/g, ",")
     .replace(/²/g, "^2").replace(/³/g, "^3").replace(/⁻/g, "-")
     .replace(/π/g, "pi").replace(/√/g, "sqrt")
+    .replace(/sqrt\((\d+(?:\.\d+)?)\)/g, "sqrt$1")
+    .replace(/−/g, "-").replace(/⁴/g, "^4")
+    .replace(/₁/g, "1").replace(/₂/g, "2").replace(/∞/g, "inf")
     .replace(/\*/g, "").replace(/＋/g, "+").replace(/－/g, "-").replace(/＝/g, "=");
 }
 function quizFillCorrect(q, input){
@@ -5354,7 +5472,10 @@ function quizFillCorrect(q, input){
     var n = null, m = v.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
     if (m) n = parseFloat(m[1]) / parseFloat(m[2]);
     else if (/^-?\d+(?:\.\d+)?$/.test(v)) n = parseFloat(v);
-    if (n != null && Math.abs(n - q.num) <= Math.max(0.01, Math.abs(q.num) * 0.01))
+    var tol = Math.abs(q.num) < 0.1
+      ? Math.max(0.001, Math.abs(q.num) * 0.05)
+      : Math.max(0.01, Math.abs(q.num) * 0.01);
+    if (n != null && Math.abs(n - q.num) <= tol)
       return true;
   }
   return false;
@@ -5524,9 +5645,20 @@ function quizBindQuestion(q){
   });
   if (rnd) rnd.addEventListener("click", function(){
     if (st.list.length < 2){ toast("本组只有这一题"); return; }
-    var p = st.pos;
-    while (p === st.pos) p = Math.floor(Math.random() * st.list.length);
-    gotoPos(p);
+    /* 随机抽一道本轮还没做过的题；全部做完才重新洗牌开新一轮 */
+    var unseen = [];
+    st.list.forEach(function(id, i){
+      var a = st.ans[id];
+      if (i !== st.pos && !(a && a.status)) unseen.push(i);
+    });
+    if (!unseen.length){
+      quizShuffle(st.list);
+      st.ans = {};
+      gotoPos(0);
+      toast("本轮题池已抽完，已重新洗牌");
+      return;
+    }
+    gotoPos(unseen[Math.floor(Math.random() * unseen.length)]);
   });
 }
 /* ---- scratch coating: matte silver canvas, destination-out erase.
@@ -5645,6 +5777,7 @@ document.addEventListener("click", function(e){
   e.preventDefault();
   var v = b.dataset.quiz;
   if (v === "random") goQuiz("random", true);
+  else if (v === "paper") goQuiz("paper", true);
   else if (v === "wrong") goQuiz("wrong", true);
   else if (/^ch[1-7]$/.test(v)) goQuiz(+v.slice(2), true);
   else goQuiz("all", true);
@@ -5697,6 +5830,365 @@ else idleInit(warmUpChapters);
    file (gzip + base64), decoded on demand per chapter. No network, no
    sibling files — the page works from any static host or a lone .html. ==== */
 var EMBED = {
+"quiz":
+"H4sIAHq7MWsC/+y923MUV5Yv/K/U8DBf1RSC3HtnZlXFWI6Y6RMd0ec75zycE3HmgQNfcHObGJr2GHxCRPAgjIUkkJCMxcUgrpaBtg2yLBp0Q0R43rv/B7qy"+
+"Snryv/DtnTsza2fmvualqkTb02NLpcqd+7L2uv7WWocO7QNnLAvs2w/8/9sHWs3Wzvil7sOFzo0f2xsz3cUHu49v79u/74Oznxw9Uzl++ujZs6P/Z98f/s++"+
+"D+OfnD5FPsP//uDsZ8c+/ODUh2MfHDz14bvL160PDvqfHCRfj/5QOf7HcxUY/hb8sTJa+f/8f/btx/M6CPFrrQPOvsP78b/xDD75kDMJ7nh4oPhXP/o0nPCH"+
+"IJyJ/28Y/sZ8yHvq+B/Ppqb7gfyRs6fOCB5JfSr5zy9bM537F3e/nm+vbVQ46z/2YcaVHozO5G/jn39w8JMP8T5TaoBqath5sV3hHsZHZFnVcH01chCnPjzq"+
+"n0md/HjMX3a4/LOffeLPC//nl62p6PTeTS9VrF+2pvHa+UPKtjz1kthhcTeeffc//v7cP/sv7+2/t/isIqa8USukXm/pi52397ubz8kzU197a2t41/hP+juy"+
+"vzfXcISNhc7mo51Xq8w9ODp6DJ/Mmc9On/avgPf6SUgP17zJN/gN3viWd29SQB7Bq5jFzK3S5ys5bjQ5sDo9t/jtLvhgKPkci6+A7vHOk4udlc8FNyIkOfZx"+
+"IbkjQu4WIXdoWQ1v/W17bbG99pU3O9lZ/GH3+9t4iyO6pzuuS/qwcvqMcEu42/Bu6k78gU+PnsBPgDrvyoSb9G7qegVwmUele+cL78Wd9vq09+BB5/Yyoaf0"+
+"3Kt4gHdT9/dXrBoe67tK1dpfqeMPasEoXO7PPCT9ms5Y76Ymwj8f3g8pmU9d7izPVnjfNd8hPFUQXGzmxgtv9Lvph73vESaEj58QwQ9PvLnX+NpJmEG073fX"+
+"vPkZ/Oju4rjk62ROFnM3w6PikzWzl0JitikxWzrEnJcPwNjdjygf7zasVfCN1xVM+AGpQCRU230+3d64Rkgd6yrhb1bvR/Jpe23We34bc2u8G8Cnos7zb7yt"+
+"J53F6e6Nmb+NX+SQZ2zSgbYSnsbS+i5mrdu3wn069qFFdj655U4kLtVbnnmv8bEndlvFV8hWcVlsPcErav6NYU6AYS2sQnbyyAjRyE4eqY7Amq+UAeQg5MAm"+
+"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",
 "ch1":
 "H4sIAAAAAAACA+y9b3MUV9Iv+P5+igr2zZ1YKE6e/2eXIcIYe2M3nn0m4s7GE/sWG67t+zADazPPnXkngSUkIyGNDQYs2Ribf2MbhAcGC0lAxL3fxNPV3XrFV9hzuqVW/6s+p1RZUnerJjwgWt2nq+rkyfxl5i8z/9OxDyH66PRvD73/4RE4FL1/9tQnn7h/nDp/4czH"+
 "Ry58dOHsmUPHj31y/tQfd3535Oyp986cPXS89tNPUPvx22NH3a973vTHU3+wH00uv6xef1JZvVr9ZnLz1uL2e49+CMePvXf23Pv//v/96dyFM8ePnbefv/DxuT9+cLy6/JNdtLK6Xlt7bd/efPHNxlfNlao3V2rfXqv97Xmy8qL+8503G3PNhXde/+VeMvXLPycu2jcn"+
