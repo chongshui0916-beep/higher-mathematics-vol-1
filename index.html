@@ -3535,6 +3535,46 @@ html.nav-busy .hero .hero-link{
    100lvh (100vh fallback) never changes while scrolling: the bar
    hiding only reveals scene that was already painted underneath. */
 .bg,#splash{bottom:auto;height:100vh;height:100lvh}
+/* ================================================================
+   v2026.12.28-quiz36 — 只彻底修复电脑端流畅（≥1081px，手机
+   一字不动），已有功能/效果全保留（字体流入、液态玻璃、阴影、
+   背景常驻移动都在）。PC 卡的根源是叠加：全屏 DPR2 画布每帧
+   clear+整幅 blit+clip 填充；切换/滚动/抽屉窗又把画布降到
+   7–30fps lite、把小胶囊毛玻璃关掉再打开，切换后余节还分片
+   拼入——背景一顿、落定再重绘，就是「一切界面卡一下」。
+   本版 PC：1) 背景画布脏带重绘+积分面积预渲染切片（见
+   fxDrawScene），全帧 60fps 不降载、不自动降级；2) 小胶囊
+   毛玻璃所有交互窗内常驻不开关（侧栏/顶栏现行实色设计
+   不动），消除切换首尾重绘与明暗跳变；3) 章节预解析节点整章一次换入
+   （content-visibility 挡住屏外布局），不再切换后分片拼入
+   与流入抢帧；4) PC 不再自动进 low-power 档删效果。
+   ================================================================ */
+@media (min-width:1081px){
+  /* sidebar/topbar are already solid with no backdrop blur in
+     the current design (v2026.12.27-solid) — left exactly as
+     they are. The only PC backdrop blur left is the small hero
+     capsules; never toggle it off/on around an interaction
+     window: each toggle repainted them and popped their
+     brightness at switch start and settle. The canvas is cheap
+     enough now to keep the capsule glass resident. */
+  html.nav-busy .hero-eyebrow,html.nav-busy .hero-meta,
+  html.nav-busy .fx-tier,html.nav-busy .hero-scroll,
+  html.nav-busy .hero .hero-link,
+  html.toc-anim .hero-eyebrow,html.toc-anim .hero-meta,
+  html.toc-anim .fx-tier,html.toc-anim .hero-scroll,
+  html.toc-anim .hero .hero-link,
+  html.lens-anim .hero-eyebrow,html.lens-anim .hero-meta,
+  html.lens-anim .fx-tier,html.lens-anim .hero-scroll,
+  html.lens-anim .hero .hero-link,
+  html.toc-scroll .hero-eyebrow,html.toc-scroll .hero-meta,
+  html.toc-scroll .fx-tier,html.toc-scroll .hero-scroll,
+  html.toc-scroll .hero .hero-link,
+  html.drawer-moving .hero-eyebrow,html.drawer-moving .hero-meta,
+  html.drawer-moving .fx-tier,html.drawer-moving .hero-scroll,
+  html.drawer-moving .hero .hero-link{
+    -webkit-backdrop-filter:blur(10px) saturate(1.4)!important;
+    backdrop-filter:blur(10px) saturate(1.4)!important}
+}
 </style>
 </head>
 <body>
@@ -3717,7 +3757,7 @@ setTimeout(function(){ /* hard cleanup if rAF/timers were throttled */
 </aside>
 <div id="scrim"></div>
 
-<main><div class="wrap"><div id="view"><section class="hero" data-static-home><div class="hero-deco" aria-hidden="true"><span class="hd-big">∫</span><div class="hd-plate"><div class="hd-row"><span class="m hd-f hd-f1"><span class="int">∫<span class="lims"><span><i>b</i></span><span><i>a</i></span></span></span> <i>f</i>(<i>x</i>) d<i>x</i> = <i>F</i>(<i>b</i>) − <i>F</i>(<i>a</i>)</span><small>牛顿–莱布尼茨公式</small></div><div class="hd-row"><span class="m hd-f hd-f2"><span class="lim">lim<sub><i>x</i>→0</sub></span><span class="fr"><span>sin <i>x</i></span><span><i>x</i></span></span> = 1</span><small>第一个重要极限</small></div></div></div><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书地图</button></div></div><p class="fine"><span>依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</span><span class="fx-tier">动画 60fps · 2x</span></p><div class="hero-scroll" aria-hidden="true">⌄</div></section><section class="panel glass spec quiz-entry"><div class="qe-ico" aria-hidden="true">∫</div><div class="qe-main"><h2>做题练习 · 刮开看答案</h2><p>588 题 · 真题与自编 · 刮开看答案，错题自动进错题本。</p></div><div class="qe-actions"><button class="q-btn pressable" data-quiz="all">开始练习</button><button class="q-btn ghost pressable" data-quiz="paper">随机组卷 20 题</button><button class="q-btn ghost pressable" data-quiz="random">随机一题</button></div></section><section class="panel glass spec" id="contentsPanel"><h2>全书地图 · 目录</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。共 7 章、46 节（含教材补充/选学 6 处），另附录 A–C。点章名展开全部节，点节直达。</p><div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div><div class="map-list"><div class="map-item open" data-ch="0"><button class="map-row map-head pressable" data-ch="0" aria-expanded="true"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><span class="map-cap">第1章 · 10 节</span><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="0" data-sec="sec-1"><span class="ms-no">第一节</span><span class="ms-name">函数</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-2"><span class="ms-no">第二节</span><span class="ms-name">数列的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-3"><span class="ms-no">第三节</span><span class="ms-name">函数的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-4"><span class="ms-no">第四节</span><span class="ms-name">无穷小与无穷大</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-5"><span class="ms-no">第五节</span><span class="ms-name">极限的运算法则</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-6"><span class="ms-no">第六节</span><span class="ms-name">极限存在准则及两个重要极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-7"><span class="ms-no">第七节</span><span class="ms-name">无穷小的比较</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-8"><span class="ms-no">第八节</span><span class="ms-name">函数的连续性与间断点</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-9"><span class="ms-no">第九节</span><span class="ms-name">连续函数的运算与初等函数的连续性</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-10"><span class="ms-no">第十节</span><span class="ms-name">闭区间上连续函数的性质</span></button></div><button class="map-go pressable" data-ch="0">进入本章 →</button></div></div><div class="map-item" data-ch="1"><button class="map-row map-head pressable" data-ch="1" aria-expanded="false"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><span class="map-cap">第2章 · 5 节</span><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="1" data-sec="sec-11"><span class="ms-no">第一节</span><span class="ms-name">导数的基本概念</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-12"><span class="ms-no">第二节</span><span class="ms-name">函数的求导法则</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-13"><span class="ms-no">第三节</span><span class="ms-name">高阶导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-14"><span class="ms-no">第四节</span><span class="ms-name">隐函数及由参数方程确定的函数的导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-15"><span class="ms-no">第五节</span><span class="ms-name">函数的微分</span></button></div><button class="map-go pressable" data-ch="1">进入本章 →</button></div></div><div class="map-item" data-ch="2"><button class="map-row map-head pressable" data-ch="2" aria-expanded="false"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><span class="map-cap">第3章 · 8 节</span><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="2" data-sec="sec-16"><span class="ms-no">第一节</span><span class="ms-name">微分中值定理</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-17"><span class="ms-no">第二节</span><span class="ms-name">洛必达法则</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-18"><span class="ms-no">第三节</span><span class="ms-name">泰勒公式</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-19"><span class="ms-no">第四节</span><span class="ms-name">函数的单调性与曲线的凹凸性</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-20"><span class="ms-no">第五节</span><span class="ms-name">函数的极值和最值</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-21"><span class="ms-no">第六节</span><span class="ms-name">函数图形的描绘</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-22"><span class="ms-no">第七节</span><span class="ms-name">曲率</span></button><button class="map-sec pressable sup" data-ch="2" data-sec="sec-23"><span class="ms-no">第八节</span><span class="ms-name">方程的近似解（教材补充）</span></button></div><button class="map-go pressable" data-ch="2">进入本章 →</button></div></div><div class="map-item" data-ch="3"><button class="map-row map-head pressable" data-ch="3" aria-expanded="false"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><span class="map-cap">第4章 · 5 节</span><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="3" data-sec="sec-24"><span class="ms-no">第一节</span><span class="ms-name">不定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-25"><span class="ms-no">第二节</span><span class="ms-name">换元积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-26"><span class="ms-no">第三节</span><span class="ms-name">分部积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-27"><span class="ms-no">第四节</span><span class="ms-name">有理函数的积分</span></button><button class="map-sec pressable sup" data-ch="3" data-sec="sec-28"><span class="ms-no">第五节</span><span class="ms-name">积分表的使用（教材补充）</span></button></div><button class="map-go pressable" data-ch="3">进入本章 →</button></div></div><div class="map-item" data-ch="4"><button class="map-row map-head pressable" data-ch="4" aria-expanded="false"><span class="map-num">05</span><span class="map-main"><b>定积分</b><span class="map-cap">第5章 · 5 节</span><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="4" data-sec="sec-29"><span class="ms-no">第一节</span><span class="ms-name">定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-30"><span class="ms-no">第二节</span><span class="ms-name">微积分基本公式</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-31"><span class="ms-no">第三节</span><span class="ms-name">定积分的换元积分法和分部积分法</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-32"><span class="ms-no">第四节</span><span class="ms-name">反常积分</span></button><button class="map-sec pressable sup" data-ch="4" data-sec="sec-33"><span class="ms-no">第五节</span><span class="ms-name">反常积分的审敛法 Γ函数（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="4">进入本章 →</button></div></div><div class="map-item" data-ch="5"><button class="map-row map-head pressable" data-ch="5" aria-expanded="false"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><span class="map-cap">第6章 · 3 节</span><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable sup" data-ch="5" data-sec="sec-34"><span class="ms-name">定积分的元素法（教材 §6.1 前置）</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-35"><span class="ms-no">第一节</span><span class="ms-name">定积分在几何学上的应用</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-36"><span class="ms-no">第二节</span><span class="ms-name">定积分在物理学上的应用</span></button></div><button class="map-go pressable" data-ch="5">进入本章 →</button></div></div><div class="map-item" data-ch="6"><button class="map-row map-head pressable" data-ch="6" aria-expanded="false"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><span class="map-cap">第7章 · 10 节</span><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="6" data-sec="sec-37"><span class="ms-no">第一节</span><span class="ms-name">微分方程的基本概念</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-38"><span class="ms-no">第二节</span><span class="ms-name">可分离变量的微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-39"><span class="ms-no">第三节</span><span class="ms-name">齐次微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-40"><span class="ms-no">第四节</span><span class="ms-name">一阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-41"><span class="ms-no">第五节</span><span class="ms-name">可降阶的高阶微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-42"><span class="ms-no">第六节</span><span class="ms-name">高阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-43"><span class="ms-no">第七节</span><span class="ms-name">常系数齐次线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-44"><span class="ms-no">第八节</span><span class="ms-name">常系数非齐次线性微分方程</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-45"><span class="ms-no">第九节</span><span class="ms-name">欧拉方程（教材补充·选学）</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-46"><span class="ms-no">第十节</span><span class="ms-name">常系数线性微分方程组解法举例（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="6">进入本章 →</button></div></div><div class="map-appx" aria-hidden="true">附录</div><div class="map-item appx" data-ch="7"><button class="map-row map-head pressable" data-ch="7" aria-expanded="false"><span class="map-num appx"><i>附</i>A</span><span class="map-main"><b>常用公式速查</b><span class="map-cap">附录 A · 5 节</span><small>极限、导数、积分、应用与微分方程公式，考前一页扫完。</small></span><span class="pri pri-often">速查</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="7" data-sec="sec-47"><span class="ms-no">第一节</span><span class="ms-name">极限、连续与渐近线</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-48"><span class="ms-no">第二节</span><span class="ms-name">导数、中值定理与泰勒公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-49"><span class="ms-no">第三节</span><span class="ms-name">积分</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-50"><span class="ms-no">第四节</span><span class="ms-name">定积分应用与物理公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-51"><span class="ms-no">第五节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="7">进入附录 →</button></div></div><div class="map-item appx" data-ch="8"><button class="map-row map-head pressable" data-ch="8" aria-expanded="false"><span class="map-num appx"><i>附</i>B</span><span class="map-main"><b>高频易错点清单</b><span class="map-cap">附录 B · 7 节</span><small>按章列最常丢分点，做完题逐条对照。</small></span><span class="pri pri-often">对照</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="8" data-sec="sec-52"><span class="ms-no">第一节</span><span class="ms-name">函数与极限</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-53"><span class="ms-no">第二节</span><span class="ms-name">导数与微分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-54"><span class="ms-no">第三节</span><span class="ms-name">微分中值定理与导数的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-55"><span class="ms-no">第四节</span><span class="ms-name">不定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-56"><span class="ms-no">第五节</span><span class="ms-name">定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-57"><span class="ms-no">第六节</span><span class="ms-name">定积分的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-58"><span class="ms-no">第七节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="8">进入附录 →</button></div></div><div class="map-item appx" data-ch="9"><button class="map-row map-head pressable" data-ch="9" aria-expanded="false"><span class="map-num appx"><i>附</i>C</span><span class="map-main"><b>解题方法总览</b><span class="map-cap">附录 C · 4 节</span><small>通用六步、看到什么想什么、证明策略与检查清单。</small></span><span class="pri pri-often">方法</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="9" data-sec="sec-59"><span class="ms-no">第一节</span><span class="ms-name">通用六步</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-60"><span class="ms-no">第二节</span><span class="ms-name">看到什么想什么</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-61"><span class="ms-no">第三节</span><span class="ms-name">证明题策略</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-62"><span class="ms-no">第四节</span><span class="ms-name">最后检查清单</span></button></div><button class="map-go pressable" data-ch="9">进入附录 →</button></div></div></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.28-quiz35</span></p></div><div id="pager"></div></div></main>
+<main><div class="wrap"><div id="view"><section class="hero" data-static-home><div class="hero-deco" aria-hidden="true"><span class="hd-big">∫</span><div class="hd-plate"><div class="hd-row"><span class="m hd-f hd-f1"><span class="int">∫<span class="lims"><span><i>b</i></span><span><i>a</i></span></span></span> <i>f</i>(<i>x</i>) d<i>x</i> = <i>F</i>(<i>b</i>) − <i>F</i>(<i>a</i>)</span><small>牛顿–莱布尼茨公式</small></div><div class="hd-row"><span class="m hd-f hd-f2"><span class="lim">lim<sub><i>x</i>→0</sub></span><span class="fr"><span>sin <i>x</i></span><span><i>x</i></span></span> = 1</span><small>第一个重要极限</small></div></div></div><div class="hero-top"><span class="hero-eyebrow">同济第八版 · 上册</span><span class="hero-meta">7 章 · 46 节 · 附录 A–C</span></div><h1>高等数学<span class="gold">上册解题技巧大全</span></h1><div class="hero-rule" aria-hidden="true"></div><div class="hero-card"><p class="lead">逐节拆解考点、题型与易错点——先知道考什么，再知道从哪一步下手。一章一幅知识地图，一节一套方法清单。</p><div class="hero-actions"><button class="cta pressable" id="startBtn">从第 1 章开始 <span aria-hidden="true">→</span></button><button class="hero-link pressable" id="tocBtn">全书地图</button></div></div><p class="fine"><span>依据同济大学数学科学学院《高等数学》（第八版）上册目录编写 · 非官方辅导资料</span><span class="fx-tier">动画 60fps · 2x</span></p><div class="hero-scroll" aria-hidden="true">⌄</div></section><section class="panel glass spec quiz-entry"><div class="qe-ico" aria-hidden="true">∫</div><div class="qe-main"><h2>做题练习 · 刮开看答案</h2><p>588 题 · 真题与自编 · 刮开看答案，错题自动进错题本。</p></div><div class="qe-actions"><button class="q-btn pressable" data-quiz="all">开始练习</button><button class="q-btn ghost pressable" data-quiz="paper">随机组卷 20 题</button><button class="q-btn ghost pressable" data-quiz="random">随机一题</button></div></section><section class="panel glass spec" id="contentsPanel"><h2>全书地图 · 目录</h2><p class="desc">七章一条链：函数 → 极限 → 导数 → 中值定理 → 积分 → 微分方程。共 7 章、46 节（含教材补充/选学 6 处），另附录 A–C。点章名展开全部节，点节直达。</p><div class="map-chain" role="group" aria-label="七章逻辑链"><button class="map-node pressable" data-ch="0"><span class="mn-num">1</span><span class="mn-name">函数与极限</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="1"><span class="mn-num">2</span><span class="mn-name">导数与微分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="2"><span class="mn-num">3</span><span class="mn-name">中值定理</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="3"><span class="mn-num">4</span><span class="mn-name">不定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="4"><span class="mn-num">5</span><span class="mn-name">定积分</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="5"><span class="mn-num">6</span><span class="mn-name">定积分应用</span></button><span class="mn-arrow" aria-hidden="true">→</span><button class="map-node pressable" data-ch="6"><span class="mn-num">7</span><span class="mn-name">微分方程</span></button></div><div class="map-list"><div class="map-item open" data-ch="0"><button class="map-row map-head pressable" data-ch="0" aria-expanded="true"><span class="map-num">01</span><span class="map-main"><b>函数与极限</b><span class="map-cap">第1章 · 10 节</span><small>极限计算、连续与间断点分类。导数、积分的定义都建立在极限上，先过这一关。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="0" data-sec="sec-1"><span class="ms-no">第一节</span><span class="ms-name">函数</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-2"><span class="ms-no">第二节</span><span class="ms-name">数列的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-3"><span class="ms-no">第三节</span><span class="ms-name">函数的极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-4"><span class="ms-no">第四节</span><span class="ms-name">无穷小与无穷大</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-5"><span class="ms-no">第五节</span><span class="ms-name">极限的运算法则</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-6"><span class="ms-no">第六节</span><span class="ms-name">极限存在准则及两个重要极限</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-7"><span class="ms-no">第七节</span><span class="ms-name">无穷小的比较</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-8"><span class="ms-no">第八节</span><span class="ms-name">函数的连续性与间断点</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-9"><span class="ms-no">第九节</span><span class="ms-name">连续函数的运算与初等函数的连续性</span></button><button class="map-sec pressable" data-ch="0" data-sec="sec-10"><span class="ms-no">第十节</span><span class="ms-name">闭区间上连续函数的性质</span></button></div><button class="map-go pressable" data-ch="0">进入本章 →</button></div></div><div class="map-item" data-ch="1"><button class="map-row map-head pressable" data-ch="1" aria-expanded="false"><span class="map-num">02</span><span class="map-main"><b>导数与微分</b><span class="map-cap">第2章 · 5 节</span><small>求导法则、隐函数与参数方程求导、微分近似。第 3 章判单调极值、第 4 章求原函数都要用。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="1" data-sec="sec-11"><span class="ms-no">第一节</span><span class="ms-name">导数的基本概念</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-12"><span class="ms-no">第二节</span><span class="ms-name">函数的求导法则</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-13"><span class="ms-no">第三节</span><span class="ms-name">高阶导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-14"><span class="ms-no">第四节</span><span class="ms-name">隐函数及由参数方程确定的函数的导数</span></button><button class="map-sec pressable" data-ch="1" data-sec="sec-15"><span class="ms-no">第五节</span><span class="ms-name">函数的微分</span></button></div><button class="map-go pressable" data-ch="1">进入本章 →</button></div></div><div class="map-item" data-ch="2"><button class="map-row map-head pressable" data-ch="2" aria-expanded="false"><span class="map-num">03</span><span class="map-main"><b>微分中值定理与导数的应用</b><span class="map-cap">第3章 · 8 节</span><small>洛必达、泰勒、单调极值凹凸、作图与渐近线。证明题与极限题的高频出口；曲率、方程近似解了解即可。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="2" data-sec="sec-16"><span class="ms-no">第一节</span><span class="ms-name">微分中值定理</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-17"><span class="ms-no">第二节</span><span class="ms-name">洛必达法则</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-18"><span class="ms-no">第三节</span><span class="ms-name">泰勒公式</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-19"><span class="ms-no">第四节</span><span class="ms-name">函数的单调性与曲线的凹凸性</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-20"><span class="ms-no">第五节</span><span class="ms-name">函数的极值和最值</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-21"><span class="ms-no">第六节</span><span class="ms-name">函数图形的描绘</span></button><button class="map-sec pressable" data-ch="2" data-sec="sec-22"><span class="ms-no">第七节</span><span class="ms-name">曲率</span></button><button class="map-sec pressable sup" data-ch="2" data-sec="sec-23"><span class="ms-no">第八节</span><span class="ms-name">方程的近似解（教材补充）</span></button></div><button class="map-go pressable" data-ch="2">进入本章 →</button></div></div><div class="map-item" data-ch="3"><button class="map-row map-head pressable" data-ch="3" aria-expanded="false"><span class="map-num">04</span><span class="map-main"><b>不定积分</b><span class="map-cap">第4章 · 5 节</span><small>换元、分部、有理函数积分。第 5 章定积分计算的工具箱，熟练度决定速度。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="3" data-sec="sec-24"><span class="ms-no">第一节</span><span class="ms-name">不定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-25"><span class="ms-no">第二节</span><span class="ms-name">换元积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-26"><span class="ms-no">第三节</span><span class="ms-name">分部积分法</span></button><button class="map-sec pressable" data-ch="3" data-sec="sec-27"><span class="ms-no">第四节</span><span class="ms-name">有理函数的积分</span></button><button class="map-sec pressable sup" data-ch="3" data-sec="sec-28"><span class="ms-no">第五节</span><span class="ms-name">积分表的使用（教材补充）</span></button></div><button class="map-go pressable" data-ch="3">进入本章 →</button></div></div><div class="map-item" data-ch="4"><button class="map-row map-head pressable" data-ch="4" aria-expanded="false"><span class="map-num">05</span><span class="map-main"><b>定积分</b><span class="map-cap">第5章 · 5 节</span><small>基本公式、换元分部、对称性、反常积分。连接不定积分与应用题；审敛法与 Γ 函数为选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="4" data-sec="sec-29"><span class="ms-no">第一节</span><span class="ms-name">定积分的概念与性质</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-30"><span class="ms-no">第二节</span><span class="ms-name">微积分基本公式</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-31"><span class="ms-no">第三节</span><span class="ms-name">定积分的换元积分法和分部积分法</span></button><button class="map-sec pressable" data-ch="4" data-sec="sec-32"><span class="ms-no">第四节</span><span class="ms-name">反常积分</span></button><button class="map-sec pressable sup" data-ch="4" data-sec="sec-33"><span class="ms-no">第五节</span><span class="ms-name">反常积分的审敛法 Γ函数（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="4">进入本章 →</button></div></div><div class="map-item" data-ch="5"><button class="map-row map-head pressable" data-ch="5" aria-expanded="false"><span class="map-num">06</span><span class="map-main"><b>定积分的应用</b><span class="map-cap">第6章 · 3 节</span><small>面积、体积、弧长、功、水压力。靠元素法建模，公式现推不硬背。</small></span><span class="pri pri-often">常考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable sup" data-ch="5" data-sec="sec-34"><span class="ms-name">定积分的元素法（教材 §6.1 前置）</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-35"><span class="ms-no">第一节</span><span class="ms-name">定积分在几何学上的应用</span></button><button class="map-sec pressable" data-ch="5" data-sec="sec-36"><span class="ms-no">第二节</span><span class="ms-name">定积分在物理学上的应用</span></button></div><button class="map-go pressable" data-ch="5">进入本章 →</button></div></div><div class="map-item" data-ch="6"><button class="map-row map-head pressable" data-ch="6" aria-expanded="false"><span class="map-num">07</span><span class="map-main"><b>微分方程</b><span class="map-cap">第7章 · 10 节</span><small>一阶三型、可降阶、常系数线性方程。常与积分、初值条件结合出综合题；欧拉方程、方程组选学。</small></span><span class="pri pri-must">必考</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="6" data-sec="sec-37"><span class="ms-no">第一节</span><span class="ms-name">微分方程的基本概念</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-38"><span class="ms-no">第二节</span><span class="ms-name">可分离变量的微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-39"><span class="ms-no">第三节</span><span class="ms-name">齐次微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-40"><span class="ms-no">第四节</span><span class="ms-name">一阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-41"><span class="ms-no">第五节</span><span class="ms-name">可降阶的高阶微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-42"><span class="ms-no">第六节</span><span class="ms-name">高阶线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-43"><span class="ms-no">第七节</span><span class="ms-name">常系数齐次线性微分方程</span></button><button class="map-sec pressable" data-ch="6" data-sec="sec-44"><span class="ms-no">第八节</span><span class="ms-name">常系数非齐次线性微分方程</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-45"><span class="ms-no">第九节</span><span class="ms-name">欧拉方程（教材补充·选学）</span></button><button class="map-sec pressable sup" data-ch="6" data-sec="sec-46"><span class="ms-no">第十节</span><span class="ms-name">常系数线性微分方程组解法举例（教材补充·选学）</span></button></div><button class="map-go pressable" data-ch="6">进入本章 →</button></div></div><div class="map-appx" aria-hidden="true">附录</div><div class="map-item appx" data-ch="7"><button class="map-row map-head pressable" data-ch="7" aria-expanded="false"><span class="map-num appx"><i>附</i>A</span><span class="map-main"><b>常用公式速查</b><span class="map-cap">附录 A · 5 节</span><small>极限、导数、积分、应用与微分方程公式，考前一页扫完。</small></span><span class="pri pri-often">速查</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="7" data-sec="sec-47"><span class="ms-no">第一节</span><span class="ms-name">极限、连续与渐近线</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-48"><span class="ms-no">第二节</span><span class="ms-name">导数、中值定理与泰勒公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-49"><span class="ms-no">第三节</span><span class="ms-name">积分</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-50"><span class="ms-no">第四节</span><span class="ms-name">定积分应用与物理公式</span></button><button class="map-sec pressable" data-ch="7" data-sec="sec-51"><span class="ms-no">第五节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="7">进入附录 →</button></div></div><div class="map-item appx" data-ch="8"><button class="map-row map-head pressable" data-ch="8" aria-expanded="false"><span class="map-num appx"><i>附</i>B</span><span class="map-main"><b>高频易错点清单</b><span class="map-cap">附录 B · 7 节</span><small>按章列最常丢分点，做完题逐条对照。</small></span><span class="pri pri-often">对照</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="8" data-sec="sec-52"><span class="ms-no">第一节</span><span class="ms-name">函数与极限</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-53"><span class="ms-no">第二节</span><span class="ms-name">导数与微分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-54"><span class="ms-no">第三节</span><span class="ms-name">微分中值定理与导数的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-55"><span class="ms-no">第四节</span><span class="ms-name">不定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-56"><span class="ms-no">第五节</span><span class="ms-name">定积分</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-57"><span class="ms-no">第六节</span><span class="ms-name">定积分的应用</span></button><button class="map-sec pressable" data-ch="8" data-sec="sec-58"><span class="ms-no">第七节</span><span class="ms-name">微分方程</span></button></div><button class="map-go pressable" data-ch="8">进入附录 →</button></div></div><div class="map-item appx" data-ch="9"><button class="map-row map-head pressable" data-ch="9" aria-expanded="false"><span class="map-num appx"><i>附</i>C</span><span class="map-main"><b>解题方法总览</b><span class="map-cap">附录 C · 4 节</span><small>通用六步、看到什么想什么、证明策略与检查清单。</small></span><span class="pri pri-often">方法</span><span class="map-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="map-secs"><div class="map-sec-grid"><button class="map-sec pressable" data-ch="9" data-sec="sec-59"><span class="ms-no">第一节</span><span class="ms-name">通用六步</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-60"><span class="ms-no">第二节</span><span class="ms-name">看到什么想什么</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-61"><span class="ms-no">第三节</span><span class="ms-name">证明题策略</span></button><button class="map-sec pressable" data-ch="9" data-sec="sec-62"><span class="ms-no">第四节</span><span class="ms-name">最后检查清单</span></button></div><button class="map-go pressable" data-ch="9">进入附录 →</button></div></div></div><div class="map-note">复习顺序：1 → 2 → 3 打地基，4 → 5 → 6 练积分，7 收尾。时间紧先保四类计算题——极限、求导、积分、微分方程；证明题抓中值定理与单调性。附录 A 考前速查，附录 B 做完题对照，附录 C 卡题时查入口。</div></section><section class="panel glass spec"><h2>怎么用这份资料</h2><p class="desc">高数题难，大多不是公式没背，而是“看到题不知道该动哪一步”。本资料把每一节拆成“考点—题型—技巧—易错”四个层次，帮助你建立从题干到方法的稳定路线。</p><div class="steps"><div class="step"><div class="no">01</div><h3>先看考点，建立地图</h3><p>先看每节开头的「入口」条定方法，再扫“考点速览”和“核心公式”确认条件。</p></div><div class="step"><div class="no">02</div><h3>按题型找入口</h3><p>每个“题型”先给识别特征，再给步骤。做题时先对号入座，不要一上来就硬算。</p></div><div class="step"><div class="no">03</div><h3>例题看“为什么”</h3><p>例题不只给答案，重点看第一步为什么这样变形、条件用在哪里。</p></div><div class="step"><div class="no">04</div><h3>易错处反复看</h3><p>“易错提醒”是最常丢分的地方。做完题对照一遍，比多刷十道题更有效。</p></div></div></section><section class="panel glass spec"><h2>板块图例</h2><p class="desc">按颜色定位板块；每节先看「入口」条，再看考点与题型。</p><div class="legend"><div class="item"><span class="glyph-badge" style="--c:#1d5fa8">考</span><span><b>考点速览</b><small>本节概念与结论</small></span></div><div class="item"><span class="glyph-badge" style="--c:#0e7c86">式</span><span><b>核心公式</b><small>做题要调用的式子</small></span></div><div class="item"><span class="glyph-badge" style="--c:#4f46c8">法</span><span><b>题型解法</b><small>识别特征与步骤</small></span></div><div class="item"><span class="glyph-badge" style="--c:#b07d2b">例</span><span><b>典型例题</b><small>示范关键变形</small></span></div><div class="item"><span class="glyph-badge" style="--c:#1c8a4d">技</span><span><b>解题技巧</b><small>提速与破局思路</small></span></div><div class="item"><span class="glyph-badge" style="--c:#c93a4b">易</span><span><b>易错提醒</b><small>常见丢分点</small></span></div><div class="item"><span class="glyph-badge" style="--c:#64748b">注</span><span><b>补充说明</b><small>边界与拓展</small></span></div><div class="item"><span class="glyph-badge" style="--c:#8b3fa8">记</span><span><b>本节速记</b><small>一句话带走</small></span></div></div><div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div></section><p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.28-quiz36</span></p></div><div id="pager"></div></div></main>
 
 <nav id="tabbar" class="glass" aria-label="快捷导航">
   <div id="tabLens"></div>
@@ -3736,12 +3776,14 @@ var mobileMQ = matchMedia("(max-width: 1080px)");
    The loop also samples frame intervals while anything animates: sustained
    >34ms frames switch the page to the low-power tier (no backdrop blur,
    no drifting glyphs, shorter transitions) for the rest of the session. */
-var lowPower = reduced || mobileMQ.matches ||
-  (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
-  (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+/* quiz36: PC never drops into the low-power tier (it deleted the
+   glass blur mid-session — a visible pop + full chrome repaint).
+   Desktop keeps every effect; the cheaper canvas carries it.
+   Mobile/reduced-motion behaviour is unchanged. */
+var lowPower = reduced || mobileMQ.matches;
 if (lowPower) document.documentElement.classList.add("low-power");
 function enableLowPower(){
-  if (lowPower) return;
+  if (lowPower || !mobileMQ.matches) return;
   lowPower = true;
   document.documentElement.classList.add("low-power");
 }
@@ -5583,7 +5625,7 @@ function homeHTML(){
       }).join("") + '</div>' +
       '<div class="note"><strong>关于教材补全：</strong>为覆盖同济第八版上册全目录，教材中带 * 的选学内容（如 §5.5 审敛法与 Γ 函数、§7.6 常数变易法、§7.9 欧拉方程、§7.10 微分方程组）以及 §3.8 方程的近似解、§4.5 积分表的使用、§6.1 元素法，均已收录并以“补充 / 选学 / 前置”标出，目录里带“补”字。</div>' +
     '</section>' +
-    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.28-quiz35</span></p>';
+    '<p class="foot">本资料依据同济大学数学科学学院《高等数学》（第八版）上册目录编写，供学习与复习使用，非教材官方配套资料。<br>公式与例题请在练习中自行复核；发现笔误，以教材为准。<span class="ver"><br>v2026.12.28-quiz36</span></p>';
 }
 function buildHomeNodes(){
   var div = document.createElement("div");
@@ -6022,10 +6064,23 @@ function swapChapter(idx, secId, token, built, placeholder){
   riseLeft = 8;
   /* First paint = head + first section (or up to the deep-link
      target); remaining sections parse+append one per quiet slice
-     after the transition window (quiz13). */
+     after the transition window (quiz13).
+     quiz36 PC: when every remaining section is already a
+     pre-parsed node block (the preload steady state), the whole
+     chapter swaps in atomically in this one frame —
+     content-visibility keeps off-screen sections unlaid, so the
+     swap pays no extra layout, and no sliced appends land during
+     the inflow/scroll afterwards to hitch it. Raw-HTML tails
+     (cold chapter before preload) keep the sliced path. */
+  var pcAllIn = !mobileMQ.matches && built.chunks.every(function(c){
+    return !!c.nodes;
+  });
   var frag = document.createDocumentFragment();
   built.nodes.forEach(function(n){ frag.appendChild(n); });
-  pendingAppend = built.chunks.length
+  if (pcAllIn) built.chunks.forEach(function(c){
+    c.nodes.forEach(function(n){ frag.appendChild(n); });
+  });
+  pendingAppend = (!pcAllIn && built.chunks.length)
     ? { idx: idx, chunks: built.chunks.slice(), token: token } : null;
   viewChapterIdx = idx;
   if (view.replaceChildren) view.replaceChildren(frag);
@@ -6033,14 +6088,49 @@ function swapChapter(idx, secId, token, built, placeholder){
   if (pager.replaceChildren) pager.replaceChildren(); else pager.innerHTML = "";
   var chLbl = $(".chapter-title .ch-label", view);
   if (chLbl) chLbl.classList.toggle("appx", idx >= 7);
-  /* pager/spy/rise/fx-mount are below-fold or bookkeeping work:
-     defer past cleanup so the swap frame only pays replace+scroll */
-  $$("#view > .chapter-title, #view > blockquote, #view > .section")
-    .forEach(function(el){ el.dataset.rise = "done"; });
-  setTimeout(function(){
-    if (token !== navToken || viewChapterIdx !== idx) return;
-    renderPager(idx); setupSpy(true); armRise(); fxMountChapter();
-  }, 520);
+  if (pcAllIn){
+    /* first-screen (or deep-link target) sections are covered by
+       the inflow; later sections keep their desktop rise */
+    var blocks = $$("#view > .chapter-title, #view > blockquote," +
+                    " #view > .section");
+    var markSecs = 2, seenSecs = 0;
+    if (secId){
+      var tEl = document.getElementById(secId);
+      var tSec = tEl && tEl.closest ? tEl.closest(".section") : null;
+      if (tSec){
+        var n = 0;
+        for (var bi = 0; bi < blocks.length; bi++){
+          if (!blocks[bi].classList.contains("section")) continue;
+          n++;
+          if (blocks[bi] === tSec){ markSecs = n + 1; break; }
+        }
+      }
+    }
+    blocks.forEach(function(el){
+      if (el.classList.contains("section")){
+        seenSecs++;
+        if (seenSecs > markSecs) return;
+      }
+      el.dataset.rise = "done";
+    });
+    /* pager + spy land in the swap frame (one layout, no 520ms
+       pop-in at the page bottom); rise arming stays deferred so
+       it never double-animates the inflow */
+    renderPager(idx); setupSpy(true); updateProgress(true);
+    setTimeout(function(){
+      if (token !== navToken || viewChapterIdx !== idx) return;
+      armRise(); fxMountChapter();
+    }, 520);
+  } else {
+    /* pager/spy/rise/fx-mount are below-fold or bookkeeping work:
+       defer past cleanup so the swap frame only pays replace+scroll */
+    $$("#view > .chapter-title, #view > blockquote, #view > .section")
+      .forEach(function(el){ el.dataset.rise = "done"; });
+    setTimeout(function(){
+      if (token !== navToken || viewChapterIdx !== idx) return;
+      renderPager(idx); setupSpy(true); armRise(); fxMountChapter();
+    }, 520);
+  }
   if (secId && document.getElementById(secId)){
     var btn = secBtns[secId];
     if (btn){ setActiveSecBtn(btn); moveTocLens(btn); }
@@ -6158,7 +6248,7 @@ var FX_TIERS = [
   { fps: 30, dpr: 1.25 }
 ];
 var fxTier = 0, fxBadMs = 0, fxGraceUntil = 0, fxLastScrollY = 0;
-var fxScenes = [], fxRaf = 0, fxLast = 0, fxLastDraw = 0;
+var fxScenes = [], fxRaf = 0, fxLast = 0, fxLastDraw = 0, fxParity = false;
 /* quiz35: mobile bg graph is static — one frame at t=9.0 (point
    low on the right of the curve, clear of the hero buttons and
    fine print; f'(x) and integral labels both on screen), then no
@@ -6178,10 +6268,24 @@ var fxIO = ("IntersectionObserver" in window) ? new IntersectionObserver(functio
   fxSync();
 }, { rootMargin: "90px 0px", threshold: 0.01 }) : null;
 function fxDark(){ return document.documentElement.dataset.theme === "dark"; }
+/* quiz36: effective canvas scale on PC. Full DPR up to 2, but the
+   backing store is capped at ~4M device px: a 4K/retina viewport
+   at native 2x is 6–8M px of clear+blit+blur backdrop every frame
+   for a decorative scene behind near-opaque glass. The cap only
+   bites on very large/high-DPR desktops, where the curve is
+   already huge; ordinary 1080p/1440p keeps native scale. */
+function fxEffDpr(w, h){
+  var d = Math.min(window.devicePixelRatio || 1, FX_TIERS[fxTier].dpr);
+  if (!mobileMQ.matches && w && h){
+    var px = w * h * d * d;
+    if (px > 4000000) d = Math.max(1, d * Math.sqrt(4000000 / px));
+  }
+  return d;
+}
 function fxTierLabel(){
   if (reduced) return "动画 静态帧";
   if (fxBgStatic()) return "函数图 静态";
-  var d = Math.min(window.devicePixelRatio || 1, FX_TIERS[fxTier].dpr);
+  var d = fxEffDpr(window.innerWidth, window.innerHeight);
   var ds = String(Math.round(d * 100) / 100);
   return "动画 " + FX_TIERS[fxTier].fps + "fps · " + ds + "x" +
     (fxTier ? " · 已自动降级" : "");
@@ -6191,6 +6295,8 @@ function fxUpdateTierBadge(){
   $$(".fx-tier").forEach(function(el){ el.textContent = label; });
 }
 function fxDegrade(){
+  /* quiz36: PC holds the full 60fps tier — no silent downgrade */
+  if (!mobileMQ.matches) return;
   if (fxTier >= FX_TIERS.length - 1) return;
   fxTier++;
   fxBadMs = 0;
@@ -6226,9 +6332,11 @@ function fxSizeScene(s){
       h = s.pinH;
     else { s.pinW = w; s.pinH = h; }
   }
-  var dpr = Math.min(window.devicePixelRatio || 1, FX_TIERS[fxTier].dpr);
+  var dpr = s.kind === "bg" ? fxEffDpr(w, h)
+    : Math.min(window.devicePixelRatio || 1, FX_TIERS[fxTier].dpr);
   if (s.w === w && s.h === h && s.dpr === dpr) return true;
   s.w = w; s.h = h; s.dpr = dpr; s.dirty = true;
+  s.prevRects = null; /* quiz36: backing store reset, full redraw */
   if (s.canvas){
     s.canvas.width = Math.round(w * dpr);
     s.canvas.height = Math.round(h * dpr);
@@ -6252,7 +6360,8 @@ function fxRegister(s){
   fxScenes.push(s);
   if (fxIO) fxIO.observe(s.el); else s.visible = true;
   fxGraceUntil = Math.max(fxGraceUntil, performance.now() + 1200);
-  if (document.documentElement.classList.contains("nav-busy")){
+  if (mobileMQ.matches &&
+      document.documentElement.classList.contains("nav-busy")){
     s.w = 0; s.dirty = true; /* size+draw on resume, not mid-transition */
   } else if (fxSizeScene(s)) fxDrawScene(s, fxFrameTime());
   fxSync();
@@ -6273,6 +6382,10 @@ function fxSceneLive(s){
    drawer slide (whose resident-layer ghost fix is untouched).
    Full frames resume the moment things settle. */
 function fxLite(){
+  /* quiz36: PC never sheds — scroll / switch / drawer / toc all
+     keep the background at full frame rate (the lite stepping
+     during a switch was the reported background stutter) */
+  if (!mobileMQ.matches) return false;
   var cl = document.documentElement.classList;
   /* quiz29: toc scrolling and lens travel join the lite windows —
      both previously ran against a full-rate 60fps canvas */
@@ -6360,10 +6473,22 @@ function fxTick(now){
      ~7fps so a full-viewport blit rarely lands mid-rise. */
   var navBusy = lite &&
     document.documentElement.classList.contains("nav-busy");
-  var interval = (!lite && FX_TIERS[fxTier].fps >= 60) ? 15
+  /* quiz36: PC draws on every vsync at 60Hz. The old 15ms gate
+     capped 120Hz at 60 but dropped 144Hz screens to 48fps
+     (frames at 13.9ms never passed the gate); high-refresh
+     desktops now draw every other vsync instead — a steady
+     60fps at 120Hz, 72fps at 144Hz, never a stepped 48. */
+  var pcFull = !mobileMQ.matches;
+  var skipDraw = false;
+  if (pcFull && rawMs > 0 && rawMs < 12){
+    fxParity = !fxParity;
+    skipDraw = fxParity;
+  }
+  var interval = pcFull ? 0
+    : (!lite && FX_TIERS[fxTier].fps >= 60) ? 15
     : navBusy ? 140
     : (lite && fxHeavyWindow()) ? 64 : 32;
-  if (now - fxLastDraw >= interval){
+  if (!skipDraw && now - fxLastDraw >= interval){
     fxLastDraw = now;
     fxScenes.forEach(function(s){
       if (!fxSceneLive(s)) return;
@@ -6377,8 +6502,10 @@ function fxTick(now){
       /* quiz32: lite frames reuse the measured size — reading
          clientWidth mid-transition can force a layout flush right
          after the DOM swap. Resize/theme/tier paths all zero s.w
-         (or call fxSizeScene themselves), so a set s.w is current. */
-      if (lite && s.kind === "bg" && s.w && !s.dirty)
+         (or call fxSizeScene themselves), so a set s.w is current.
+         quiz36: PC full frames reuse it too — no per-frame layout
+         read at 60fps; resize still re-measures via fxHandleResize. */
+      if ((lite || pcFull) && s.kind === "bg" && s.w && !s.dirty)
         fxDrawScene(s, fxTime, lite);
       else if (fxSizeScene(s)) fxDrawScene(s, fxTime, lite);
     });
@@ -6405,25 +6532,24 @@ new MutationObserver(function(){
   fxObsState = key;
   fxGraceUntil = performance.now() + 1200;
   var navBusy = document.documentElement.classList.contains("nav-busy");
-  /* quiz29: a sidebar toggle only shifts the axis origin; rebuilding
-     the full-viewport static layer in the same frame as the main
-     column reflow + FLIP was the toggle hitch. Mark stale and let
-     the first post-slide full frame rebuild it (fxDrawScene);
-     theme swaps still repaint immediately. */
-  var sliding = !themeChanged &&
-    document.documentElement.classList.contains("drawer-moving");
+  /* quiz36: a sidebar toggle only shifts the y-axis origin, and
+     the y-axis is drawn in the dynamic layer now — so the toggle
+     just re-aims geom.oy and the next full frame paints it at the
+     new origin. No static-layer rebuild in the slide frame, and
+     no 320ms-later rebuild hitch + axis jump after it (quiz29). */
+  if (!themeChanged){
+    fxScenes.forEach(function(s){
+      if (s.kind === "bg" && s.geom) s.geom.oy = fxOy(s);
+    });
+    fxSync();
+    return;
+  }
   fxScenes.forEach(function(s){
-    if (sliding && s.geom){ s.staleGeom = true; return; }
     s.dirty = true;
-    if (!navBusy && s.el.isConnected && fxSizeScene(s))
+    if ((!navBusy || !mobileMQ.matches) && s.el.isConnected &&
+        fxSizeScene(s))
       fxDrawScene(s, fxFrameTime());
   });
-  if (sliding) setTimeout(function(){
-    fxScenes.forEach(function(s){
-      if (s.staleGeom && s.el.isConnected && fxSizeScene(s))
-        fxDrawScene(s, fxFrameTime());
-    });
-  }, 320);
   fxSync();
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
 var fxResizeQueued = false, fxLastWinW = window.innerWidth;
@@ -6433,7 +6559,8 @@ function fxHandleResize(){
   fxScenes.forEach(function(s){
     s.w = 0; /* force re-measure */
     s.dirty = true;
-    if (!navBusy && s.el.isConnected && fxSizeScene(s))
+    if ((!navBusy || !mobileMQ.matches) && s.el.isConnected &&
+        fxSizeScene(s))
       fxDrawScene(s, fxFrameTime());
   });
   fxSync();
@@ -6489,11 +6616,22 @@ function fxGeom(s){
   for (var x3 = xa; x3 <= xb; x3 += step) area.lineTo(x3, f(x3));
   area.lineTo(xb, axisY);
   area.closePath();
+  /* quiz36: curve band bounds for the dynamic layer's dirty rect */
+  var ymin = Infinity, ymax = -Infinity;
+  pts.forEach(function(p){
+    if (p[1] < ymin) ymin = p[1];
+    if (p[1] > ymax) ymax = p[1];
+  });
   return { hero: hero, axisY: axisY, amp: amp, f: f, curve: curve,
-           area: area, xa: xa, xb: xb,
-           oy: hero ? w * (mobile ||
-             document.documentElement.classList.contains("sidebar-hidden")
-             ? 0.06 : 0.24) : h * 0.16 };
+           area: area, xa: xa, xb: xb, ymin: ymin, ymax: ymax,
+           oy: fxOy(s) };
+}
+/* y-axis origin: the only geometry a sidebar toggle changes */
+function fxOy(s){
+  if (s.kind !== "bg") return s.h * 0.16;
+  return s.w * (mobileMQ.matches ||
+    document.documentElement.classList.contains("sidebar-hidden")
+    ? 0.06 : 0.24);
 }
 /* static layer: grid, axes, dashed curve, glyphs, fixed labels */
 function fxBuildStatic(s){
@@ -6507,19 +6645,18 @@ function fxBuildStatic(s){
   ctx.clearRect(0, 0, w, h);
   /* grid: the .bg::after CSS grid already covers the full viewport
      (and paints before JS runs), so the canvas adds no second grid */
-  /* axes with arrowheads */
+  /* x-axis with arrowhead (quiz36: the y-axis moved to the
+     dynamic layer — its origin is the one thing a sidebar toggle
+     changes, so the static sheet no longer rebuilds for it) */
   ctx.strokeStyle = dark ? "rgba(205,232,255,.38)" : "rgba(23,58,86,.30)";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(10, g.axisY + .5); ctx.lineTo(w - 14, g.axisY + .5);
   ctx.moveTo(w - 22, g.axisY - 4); ctx.lineTo(w - 13, g.axisY + .5); ctx.lineTo(w - 22, g.axisY + 5);
-  ctx.moveTo(g.oy + .5, h - 12); ctx.lineTo(g.oy + .5, 14);
-  ctx.moveTo(g.oy - 4, 22); ctx.lineTo(g.oy + .5, 13); ctx.lineTo(g.oy + 5, 22);
   ctx.stroke();
   ctx.fillStyle = dark ? "rgba(205,232,255,.55)" : "rgba(23,58,86,.5)";
   ctx.font = "italic 14px Georgia, serif";
   ctx.fillText("x", w - 26, g.axisY + 20);
-  ctx.fillText("y", g.oy + 9, 24);
   /* secondary dashed curve */
   ctx.strokeStyle = dark ? "rgba(79,209,217,.34)" : "rgba(14,124,134,.34)";
   ctx.lineWidth = 1.6;
@@ -6555,33 +6692,101 @@ function fxBuildStatic(s){
   if (dark){ grad.addColorStop(0, "#4fd1d9"); grad.addColorStop(0.55, "#9fd8c9"); grad.addColorStop(1, "#eec27e"); }
   else { grad.addColorStop(0, "#0e7c86"); grad.addColorStop(0.55, "#7fae7a"); grad.addColorStop(1, "#c9963c"); }
   s.curveGrad = grad;
+  /* quiz36 (PC dirty band): pre-render the full integral area
+     once; each frame blits only the a..x slice of it instead of
+     clip+filling the whole polygon against the gradient */
+  if (hero && !mobileMQ.matches){
+    var top = Math.min(g.ymin, g.axisY) - 2;
+    var bot = Math.max(g.ymax, g.axisY) + 2;
+    s.areaBox = { x: g.xa, y: top, w: g.xb - g.xa, h: bot - top };
+    if (!s.areaCanvas) s.areaCanvas = document.createElement("canvas");
+    s.areaCanvas.width = Math.max(1, Math.ceil(s.areaBox.w * s.dpr));
+    s.areaCanvas.height = Math.max(1, Math.ceil(s.areaBox.h * s.dpr));
+    var actx = s.areaCanvas.getContext("2d");
+    actx.setTransform(s.dpr, 0, 0, s.dpr,
+      -s.areaBox.x * s.dpr, -s.areaBox.y * s.dpr);
+    actx.fillStyle = s.areaGrad;
+    actx.fill(g.area);
+  } else {
+    s.areaBox = null;
+  }
   s.dirty = false;
 }
 function fxDrawScene(s, t, lite){
   if (s.kind === "map") return fxDrawMap(s, t);
   var ctx = s.ctx, w = s.w, h = s.h, dark = fxDark();
-  /* quiz29: a stale axis origin (sidebar toggle) rebuilds on the
-     first non-lite frame, never mid-slide */
-  if (s.dirty || !s.geom || (s.staleGeom && !lite)){
-    s.geom = fxGeom(s); fxBuildStatic(s); s.staleGeom = false;
+  /* quiz36: PC repaints only the dynamic layer's dirty band on
+     the single resident canvas — no full-viewport clear, no
+     full static blit, no extra composited sheet per frame.
+     Mobile keeps the combined redraw + static frame. */
+  var pcDirty = s.kind === "bg" && !mobileMQ.matches;
+  if (s.dirty || !s.geom){
+    s.geom = fxGeom(s); fxBuildStatic(s); s.prevRects = null;
   }
   var g = s.geom, hero = g.hero, f = g.f;
-  ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-  ctx.drawImage(s.staticCanvas, 0, 0, w, h);
-  /* travelling point */
+  /* travelling point + tangent/glow geometry first: the dirty
+     band must cover every dynamic mark before anything clears */
   var travel = fxPing(t, hero ? 11 : 15);
   var xa = g.xa, xb = g.xb;
   var xp = xa + (xb - xa) * travel.p, yp = f(xp);
-  /* integral area a..x: precomputed path, clipped to the point */
+  var m = (f(xp + 2) - f(xp - 2)) / 4, inv = 1 / Math.sqrt(1 + m * m);
+  var half = hero ? 84 : 56;
+  var tx1 = xp - half * inv, ty1 = yp - half * m * inv;
+  var tx2 = xp + half * inv, ty2 = yp + half * m * inv;
+  var glowSize = (hero ? 84 : 62) *
+    (lite ? 1 : 1 + 0.08 * Math.sin(t * 2.4));
+  ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+  if (pcDirty){
+    /* restore only last frame's + this frame's dynamic ink: the
+       curve band (full width, ~40% height) and the y-axis strip,
+       by blitting those slices of the pre-rendered static sheet */
+    var y0 = Math.min(g.ymin - 10, ty1 - 8, ty2 - 8,
+                      yp - glowSize / 2 - 2, 2);
+    var y1 = Math.max(g.ymax + 10, g.axisY + 26, ty1 + 8, ty2 + 8,
+                      yp + glowSize / 2 + 2);
+    var rects = [[0, y0, w, y1 - y0], [g.oy - 8, 0, 36, h]];
+    if (s.prevRects){
+      s.prevRects.concat(rects).forEach(function(r){
+        ctx.clearRect(r[0], r[1], r[2], r[3]);
+        ctx.drawImage(s.staticCanvas,
+          r[0] * s.dpr, r[1] * s.dpr, r[2] * s.dpr, r[3] * s.dpr,
+          r[0], r[1], r[2], r[3]);
+      });
+    } else {
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(s.staticCanvas, 0, 0, w, h);
+    }
+    s.prevRects = rects;
+  } else {
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(s.staticCanvas, 0, 0, w, h);
+  }
+  /* y-axis (dynamic since quiz36, under area/curve as before) */
+  ctx.strokeStyle = dark ? "rgba(205,232,255,.38)" : "rgba(23,58,86,.30)";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(g.oy + .5, h - 12); ctx.lineTo(g.oy + .5, 14);
+  ctx.moveTo(g.oy - 4, 22); ctx.lineTo(g.oy + .5, 13);
+  ctx.lineTo(g.oy + 5, 22);
+  ctx.stroke();
+  ctx.fillStyle = dark ? "rgba(205,232,255,.55)" : "rgba(23,58,86,.5)";
+  ctx.font = "italic 14px Georgia, serif";
+  ctx.fillText("y", g.oy + 9, 24);
+  /* integral area a..x */
   if (xp > xa + 4){
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(xa, 0, xp - xa, h);
-    ctx.clip();
-    ctx.fillStyle = s.areaGrad;
-    ctx.fill(g.area);
-    ctx.restore();
+    if (pcDirty && s.areaCanvas && s.areaBox){
+      /* blit the a..x slice of the pre-rendered area */
+      ctx.drawImage(s.areaCanvas, 0, 0, (xp - xa) * s.dpr,
+        s.areaCanvas.height, xa, s.areaBox.y, xp - xa, s.areaBox.h);
+    } else {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(xa, 0, xp - xa, h);
+      ctx.clip();
+      ctx.fillStyle = s.areaGrad;
+      ctx.fill(g.area);
+      ctx.restore();
+    }
   }
   /* main curve (precomputed Path2D) */
   ctx.strokeStyle = s.curveGrad;
@@ -6602,10 +6807,6 @@ function fxDrawScene(s, t, lite){
   ctx.fillText("a", xa - 4, g.axisY + 20);
   ctx.fillText("x", xp - 4, g.axisY + 20);
   /* tangent (derivative) rotating with the point */
-  var m = (f(xp + 2) - f(xp - 2)) / 4, inv = 1 / Math.sqrt(1 + m * m);
-  var half = hero ? 84 : 56;
-  var tx1 = xp - half * inv, ty1 = yp - half * m * inv;
-  var tx2 = xp + half * inv, ty2 = yp + half * m * inv;
   ctx.strokeStyle = dark ? "rgba(79,209,217,.95)" : "rgba(14,124,134,.95)";
   ctx.lineWidth = 2.6;
   ctx.beginPath(); ctx.moveTo(tx1, ty1); ctx.lineTo(tx2, ty2); ctx.stroke();
@@ -6627,8 +6828,6 @@ function fxDrawScene(s, t, lite){
   /* glowing point (pre-rendered sprite, no shadowBlur) */
   var key = dark ? "dark" : "light";
   if (!fxGlow[key]) fxGlow[key] = fxGlowSprite(dark);
-  var glowSize = (hero ? 84 : 62) *
-    (lite ? 1 : 1 + 0.08 * Math.sin(t * 2.4));
   ctx.drawImage(fxGlow[key], xp - glowSize / 2, yp - glowSize / 2, glowSize, glowSize);
   ctx.beginPath(); ctx.arc(xp, yp, hero ? 7.5 : 6, 0, Math.PI * 2);
   ctx.fillStyle = "#fffdf6"; ctx.fill();
@@ -8442,6 +8641,89 @@ function preloadMarkCritical(){
   var idle = window.requestIdleCallback ||
     function(f){ setTimeout(f, 600); };
   idle(function(){ ensureQuizBank().catch(function(){}); });
+  /* quiz36 PC: pre-render pass — measure every section's real
+     height in idle time (see measurePump) */
+  if (!mobileMQ.matches) measureStart();
+}
+/* quiz36 PC pre-render: a deep section jump used to cascade —
+   sections above the target are content-visibility-skipped at a
+   900px estimate while real heights run to 17000px, so the
+   landing pin jumped, the section above rendered at real height
+   and shoved the target down, and the pin re-jumped section by
+   section (the multi-hundred-ms switch hitch). In idle time
+   after preload, each pre-parsed section is laid out once in an
+   off-screen host at the live column width and its real height
+   is written as its contain-intrinsic-size; a later deep jump
+   then lands in one step with the sections above still skipped.
+   One section per idle slice, only while the user is not
+   interacting/scrolling/switching; mobile never runs this. */
+var measureQueue = null, measureHost = null, measureSkips = {};
+var measuredSecs = (typeof WeakSet !== "undefined") ? new WeakSet() : null;
+function measureStart(){
+  if (mobileMQ.matches || measureQueue || !measuredSecs) return;
+  measureQueue = META.map(function(_, i){ return i; });
+  measureSchedule();
+}
+function measureSchedule(){
+  if (!measureQueue || !measureQueue.length) return;
+  if (window.requestIdleCallback)
+    requestIdleCallback(measurePump, { timeout: 2500 });
+  else setTimeout(measurePump, 400);
+}
+function measurePump(deadline){
+  if (!measureQueue || !measureQueue.length) return;
+  if (document.hidden || preloadBusy() ||
+      performance.now() - lastInteractAt < 2500 ||
+      (deadline && deadline.timeRemaining &&
+       deadline.timeRemaining() < 8) ||
+      document.documentElement.classList.contains("splashing")){
+    setTimeout(measureSchedule, 700);
+    return;
+  }
+  var idx = measureQueue[0];
+  var built = parsedChapters.get(idx) || renderedChapters.get(idx);
+  if (!built || viewChapterIdx === idx){
+    /* not parsed yet / currently reading it: retry later, capped */
+    measureSkips[idx] = (measureSkips[idx] || 0) + 1;
+    measureQueue.shift();
+    if (measureSkips[idx] < 24) measureQueue.push(idx);
+    measureSchedule();
+    return;
+  }
+  var sec = null;
+  var scan = function(nodes){
+    for (var i = 0; i < nodes.length && !sec; i++){
+      var n = nodes[i];
+      if (n.nodeType === 1 && n.classList &&
+          n.classList.contains("section") && !measuredSecs.has(n))
+        sec = n;
+    }
+  };
+  scan(built.nodes);
+  for (var ci = 0; ci < built.chunks.length && !sec; ci++)
+    if (built.chunks[ci].nodes) scan(built.chunks[ci].nodes);
+  if (!sec){
+    measureQueue.shift();
+    measureSchedule();
+    return;
+  }
+  measuredSecs.add(sec);
+  if (!measureHost){
+    measureHost = document.createElement("div");
+    measureHost.setAttribute("aria-hidden", "true");
+    measureHost.style.cssText = "position:absolute;left:-100000px;" +
+      "top:0;visibility:hidden;pointer-events:none";
+    document.body.appendChild(measureHost);
+  }
+  measureHost.style.width = view.clientWidth + "px";
+  var prevCV = sec.style.contentVisibility;
+  sec.style.contentVisibility = "visible";
+  measureHost.appendChild(sec);
+  var h = sec.offsetHeight;
+  if (sec.parentNode === measureHost) measureHost.removeChild(sec);
+  sec.style.contentVisibility = prevCV;
+  if (h > 0) sec.style.containIntrinsicSize = "auto " + h + "px";
+  measureSchedule();
 }
 function preloadSchedule(){
   var urgent = preloadCur && preloadCur.urgent;
@@ -8642,6 +8924,11 @@ function warmUpChapters(){
   preloadQueue = order;
   preloadDecodeAhead();
   preloadSchedule();
+  /* quiz36 PC: decode the quiz bank in parallel behind the
+     splash too, so the first tap into 练习 never waits on it
+     (mobile keeps the after-chapters idle decode) */
+  if (!mobileMQ.matches)
+    setTimeout(function(){ ensureQuizBank().catch(function(){}); }, 900);
 }
 warmUpChapters();
 </script>
